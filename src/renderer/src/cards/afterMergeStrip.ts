@@ -3,8 +3,8 @@ import {
   type AfterMergeShown,
   afterMergeWaitWords,
 } from "@shared/afterMerge";
-import { mergeEffectOf } from "@shared/cardActionEffects";
-import type { Card, CardAction } from "@shared/cards";
+import { type Card, type CardAction, mergeEffectOf } from "@shared/cards";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import type { RequiredAction } from "@shared/requiredActions";
 import { escapeHtml } from "./prototypeSrcdoc";
@@ -46,7 +46,7 @@ export function afterMergeStrip(
     ? `<section aria-label="${text(requiredLead)}" data-inf-required-actions="">${lead("captain", requiredLead)}<ul>${actions
         .map(
           (action) =>
-            `<li><span>${text(`${action.title} · ${action.target}`)}</span><p>${text(action.consequence)}</p>${action.whyOnlyYou ? `<p>${text(m.cardWhyOnlyYou({ reason: action.whyOnlyYou }))}</p>` : ""}${stepMomentLines(action)}</li>`,
+            `<li><span>${text(`${action.title}${FACT_GAP}${action.target}`)}</span><p>${text(action.consequence)}</p>${action.whyOnlyYou ? `<p>${text(m.cardWhyOnlyYou({ reason: action.whyOnlyYou }))}</p>` : ""}${stepMomentLines(action)}</li>`,
         )
         .join("")}</ul></section>`
     : "";
