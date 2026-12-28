@@ -29,6 +29,18 @@ export type Check = {
   run: (bench: Bench) => Promise<string | undefined>;
 };
 
+/** Leases long enough to be renewed over the way to the provider, and how long its end may take to show. */
+const lease = ({ facts }: Bench) =>
+  facts.capabilities.paid ? { seconds: 40, late: 90 } : { seconds: 6, late: 10 };
+
+// With whatever a base has: BusyBox's programs, or a fuller system's.
+const LISTENS = (port: number) =>
+  `{ nc -z 127.0.0.1 ${port} 2>/dev/null || grep -qis ":${port.toString(16)} .* 0A " /proc/net/tcp; }`;
+const get = (port: number) => {
+  const page = `http://127.0.0.1:${port}/`;
+  return `{ if command -v wget >/dev/null; then wget -q -T 10 -O - ${page}; else curl -sf -m 10 ${page}; fi; }`;
+};
+
 const run = promisify(execFile);
 const sha256 = (data: Buffer | string) => createHash("sha256").update(data).digest("hex");
 const source = (path: string) => readFile(new URL(path, import.meta.url), "utf8");
@@ -381,13 +393,8 @@ const numbered: Check[] = [
       const stops = await Promise.all([relay("page", 8791), relay("not-granted", 8792)]);
       try {
         const listening = async () =>
-          (await bench.run(id, ["sh", "-c", "nc -z 127.0.0.1 8791 && nc -z 127.0.0.1 8792"]))
-            .code === 0;
+          (await bench.run(id, ["sh", "-c", `${LISTENS(8791)} && ${LISTENS(8792)}`])).code === 0;
         await until(listening, 10, "the relay's port");
-        // curl first: GNU's wget asks 20 times.
-        const get = (inside: number) => `fetch http://127.0.0.1:${inside}/`;
-        const fetch =
-          "fetch() { if command -v curl >/dev/null; then curl -sf -m 10 $1; else wget -q -T 10 -O - $1; fi; };";
         const digests = await bench.sh(
           id,
           `${DIGEST} ${fetch} ${get(8791)} | digest >one & ${get(8791)} | digest >two; wait; cat one two`,
@@ -443,6 +450,7 @@ function beyond(bench: Bench): [string, Partial<EnvironmentSpec>][] {
   const all: [boolean, string, Partial<EnvironmentSpec>][] = [
     [true, "resources.cpus", { resources: { cpus: 100_000 } }],
     [true, "resources.memoryMiB", { resources: { memoryMiB: 1_000_000_000 } }],
+    [!capabilities.base.includes("image"), "base.image", { base: { image: "any" } }],
     [!capabilities.disk, "resources.diskMiB", { resources: { diskMiB: 10_240 } }],
     [!capabilities.base.includes("image"), "base.image", { base: { image: "any" } }],
     [!capabilities.base.includes("template"), "base.template", { base: { template: "any" } }],
@@ -821,7 +829,7 @@ const rules: Check[] = [
     title: "A lease ends the environment unless renewed, with no driver running",
     claimed: (facts) => ["environment", "provider"].includes(facts.capabilities.lease),
     async run(bench) {
-      const seconds = 6;
+      const { seconds, late } = lease(bench);
       const renews = bench.facts.capabilities.methods.includes("lease/renew");
       const spec = bench.spec({ lease: { seconds } });
       const [left, renewed] = await Promise.all([bench.create(spec), bench.create(spec)]);
@@ -833,9 +841,9 @@ const rules: Check[] = [
         renewing = bench.connection.request("lease/renew", { id: renewed.id, owner: bench.owner });
         renewing.catch(() => {});
       };
-      const timer = renews ? setInterval(renew, 1500) : undefined;
+      const timer = renews ? setInterval(renew, seconds * 250) : undefined;
       try {
-        await until(async () => !(await ready(left.id)), seconds + 10, "the end of the lease");
+        await until(async () => !(await ready(left.id)), seconds + late, "the end of the lease");
         await renewing;
         if (renews) expect(await ready(renewed.id), "a renewed lease ended too");
       } finally {
@@ -876,17 +884,19 @@ const rules: Check[] = [
       capabilities.methods.includes("environment/start") &&
       (capabilities.lease !== "none" || isolation === "vm"),
     async run(bench) {
-      const seconds = 4;
-      const leased = bench.facts.capabilities.lease !== "none";
-      const { id } = await bench.create(bench.spec(leased ? { lease: { seconds } } : {}));
+      const { seconds, late } = lease(bench);
+      const { id } = await bench.create(bench.spec({ lease: { seconds } }));
       await bench.sh(id, "echo kept >kept.txt");
       // Without a lease a guest is turned off from inside, and its stream drops as it goes.
       if (!leased) {
         await bench.run(id, ["sh", "-c", "sync; exec $(command -v sudo) shutdown -h now"]);
       }
       const state = async () => (await bench.connection.request("environment/get", { id })).state;
-      const turnedOff = async () => (await state()) === "stopped";
-      await until(turnedOff, leased ? seconds + 15 : 60, "its end");
+      await until(
+        async () => (await state()) === "stopped",
+        seconds + late,
+        "the end of the lease",
+      );
       const { owner } = bench;
       const again = await bench.connection.request("environment/start", { id, owner });
       expect(again.state === "ready", `its state is ${again.state}`);
@@ -968,17 +978,13 @@ const rules: Check[] = [
       const { failure } = await bench.run(randomUUID(), ["true"]);
       expect(failure, "an exec in no environment gave no failure");
       requireShape(failure, "driver.schema.json#/$defs/failure", "failure");
-      const { image, vmImage } = bench.from.base;
-      const nobodys = (image ?? vmImage ?? "").replace(
-        /@.*|:[^/:]*$|$/,
-        `@sha256:${"0".repeat(64)}`,
-      );
-      const base = image === undefined ? { vmImage: nobodys } : { image: nobodys };
-      const missing = await failureOfCall(
-        bench.create(bench.spec({ base })),
-        "an image nobody has",
-      );
-      expect(missing.kind !== "task", "a missing image was called the task's failure");
+      const { image } = bench.base;
+      if (image) {
+        const absent = image.replace(/@.*|:[^/:]*$|$/, `@sha256:${"0".repeat(64)}`);
+        const spec = bench.spec({ base: { image: absent } });
+        const missing = await failureOfCall(bench.create(spec), "an image nobody has");
+        expect(missing.kind !== "task", "a missing image was called the task's failure");
+      }
       return undefined;
     },
   },
