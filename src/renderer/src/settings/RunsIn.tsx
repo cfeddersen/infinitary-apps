@@ -2,9 +2,10 @@ import * as m from "@shared/i18n/messages.generated";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import { type RepoView, runsHereOnly } from "@shared/repos";
 import {
+  CLOUD_PROVIDERS,
   CONTAINER_RUNTIMES,
   type ContainerRuntime,
-  isGuest,
+  isCloudProvider,
   type RunsIn,
   type RuntimeFact,
   runsInSchema,
@@ -51,29 +52,35 @@ export function useContainerApps(computer: string | null | undefined): RuntimeFa
 export function ProjectRunsIn({
   repo,
   computers,
+  cloud,
   onChoose,
 }: {
   repo: RepoView;
   computers: readonly DeviceSignIns[] | null;
+  /** Whether the first mate's computer offers cloud providers. */
+  cloud: boolean;
   onChoose: (runsIn: RunsIn) => void;
 }) {
   const apps = useContainerApps(markedComputer(repo, computers));
-  return <RunsInControl repo={repo} apps={apps} onChoose={onChoose} />;
+  return <RunsInControl repo={repo} apps={apps} cloud={cloud} onChoose={onChoose} />;
 }
 
 /**
  * A project's Runs in (design skill `components/devices/RunsIn`;
  * docs/worker-environments.md, "In the app"): whether its next task's
- * commands run in a working copy on the computer, in a local container or in a
- * virtual machine. A value this build does not know stays shown, as an option of its own.
+ * commands run in a working copy on the computer, in a local container or in
+ * a cloud provider's sandbox. A value this build does not know stays shown,
+ * as an option of its own.
  */
 export function RunsInControl({
   repo,
   apps,
+  cloud,
   onChoose,
 }: {
   repo: Pick<RepoView, "runsIn">;
   apps: readonly RuntimeFact[] | null;
+  cloud: boolean;
   onChoose: (runsIn: RunsIn) => void;
 }) {
   const chosen = repo.runsIn ?? null;
@@ -87,22 +94,27 @@ export function RunsInControl({
     <select
       aria-label={m.settingsProjectsRunsIn()}
       className="fm-runs-on"
+      data-runs-in=""
       value={chosen ?? ""}
       onChange={(event) => onChoose(runsInSchema.parse(event.target.value || null))}
     >
       <option value="">{runsInLabel(null)}</option>
-      {[false, true].map((guests) => (
-        <optgroup
-          key={String(guests)}
-          label={guests ? m.settingsProjectsRunsInGuest() : m.settingsProjectsRunsInContainer()}
-        >
-          {CONTAINER_RUNTIMES.filter((runtime) => isGuest(runtime) === guests).map((runtime) => (
-            <option key={runtime} value={runtime}>
-              {option(runtime)}
+      <optgroup label={m.settingsProjectsRunsInContainer()}>
+        {CONTAINER_RUNTIMES.map((runtime) => (
+          <option key={runtime} value={runtime}>
+            {option(runtime)}
+          </option>
+        ))}
+      </optgroup>
+      {(cloud || isCloudProvider(chosen)) && (
+        <optgroup label={m.settingsProjectsRunsInCloud()}>
+          {CLOUD_PROVIDERS.map((provider) => (
+            <option key={provider} value={provider}>
+              {runsInLabel(provider)}
             </option>
           ))}
         </optgroup>
-      ))}
+      )}
       {unknown && (
         <option value={chosen} disabled>
           {runsInLabel(chosen)}

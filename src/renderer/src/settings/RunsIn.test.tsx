@@ -22,10 +22,10 @@ const mini: DeviceSignIns = {
 };
 
 describe("Runs in's options", () => {
-  const labels = (apps: Parameters<typeof RunsInControl>[0]["apps"]) =>
+  const labels = (apps: Parameters<typeof RunsInControl>[0]["apps"], cloud = false) =>
     [
       ...renderToStaticMarkup(
-        <RunsInControl repo={project(null)} apps={apps} onChoose={() => {}} />,
+        <RunsInControl repo={project(null)} apps={apps} cloud={cloud} onChoose={() => {}} />,
       ).matchAll(/<option[^>]*>([^<]*)</g),
     ].map((match) => match[1]);
 
@@ -56,6 +56,19 @@ describe("Runs in's options", () => {
       "Apple container",
       "Tart (Linux)",
       "Tart (macOS)",
+    ]);
+  });
+
+  // INF-18770's approved plan, piece 6: E2B, boat.dev and Agent37.
+  it("name the cloud providers where the first mate's computer offers them", () => {
+    expect(labels(null, true)).toEqual([
+      "Working copy",
+      "Docker",
+      "Podman",
+      "Apple container",
+      "E2B",
+      "boat.dev",
+      "Agent37",
     ]);
   });
 });
