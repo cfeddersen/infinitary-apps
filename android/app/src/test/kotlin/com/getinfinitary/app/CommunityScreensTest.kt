@@ -155,17 +155,17 @@ private val FIND_PAGE = """
   "find": {"label":"Find a runbook or panel","kinds":{"name":"Which kind","choices":[{"value":"all","label":"All"},{"value":"runbook","label":"Runbooks"},{"value":"panel","label":"Panels"}],"value":"all"}},
   "sections": [
     { "id":"runbook","label":"Newest runbooks","more":{"label":"Show all 27 runbooks","alone":true}, "rows": [
-      { "id":"evening-recap","name":"Evening recap","lines":["by ana-r · v1.0.0","Gathers what each task did today into one evening note."], "presses": [
+      { "id":"evening-recap","name":"Evening recap","lines":["by ana-r\u2003v1.0.0","Gathers what each task did today into one evening note."], "presses": [
         {"kind":"add","id":"evening-recap","item":"runbook","label":"Add","name":"Add Evening recap"}
       ] },
-      { "id":"standup-notes","name":"Standup notes","lines":["by ana-r · v1.0.0","Gathers what each task did yesterday into one morning note."], "presses": [
+      { "id":"standup-notes","name":"Standup notes","lines":["by ana-r\u2003v1.0.0","Gathers what each task did yesterday into one morning note."], "presses": [
         {"kind":"update","id":"standup-notes","item":"runbook","label":"Update","name":"Update Standup notes to version 1.1.0"}
       ] }
     ] },
     { "id":"panel","label":"Newest panels","more":{"label":"Show all 14 panels","alone":true}, "rows": [
-      { "id":"tokyo-clock","name":"Tokyo clock","lines":["by ana-r · v1.0.0","The time in Tokyo, beside your own."],"state":"Added", "presses": [
+      { "id":"tokyo-clock","name":"Tokyo clock","lines":["by ana-r\u2003v1.0.0","The time in Tokyo, beside your own."],"state":"Added", "presses": [
       ] },
-      { "id":"world-clocks","name":"World clocks","lines":["by ana-r · v1.0.0","Four cities in one row."],"error":"Its files could not be fetched. Try again later.", "presses": [
+      { "id":"world-clocks","name":"World clocks","lines":["by ana-r\u2003v1.0.0","Four cities in one row."],"error":"Its files could not be fetched. Try again later.", "presses": [
         {"kind":"add","id":"world-clocks","item":"panel","label":"Add","name":"Add World clocks"}
       ] }
     ] }
@@ -184,16 +184,16 @@ private val ADDED_PAGE = """
   "sides": {"name":"Community","choices":[{"value":"find","label":"Find"},{"value":"added","label":"Added"},{"value":"mine","label":"Mine"}],"value":"added"},
   "sections": [
     { "id":"runbook","label":"Runbooks", "rows": [
-      { "id":"added-runbook-evening-recap","name":"Evening recap","lines":["By ana-r · https://github.com/ana-r/desk/evening-recap · version 1.0.0"], "presses": [
+      { "id":"added-runbook-evening-recap","name":"Evening recap","lines":["By ana-r\u2003https://github.com/ana-r/desk/evening-recap\u2003version 1.0.0"], "presses": [
         {"kind":"remove","id":"evening-recap","item":"runbook","label":"Remove","name":"Remove Evening recap","ask":{"question":"Remove Evening recap? Its files and its panels' saved data go with it.","confirm":"Remove","keep":"Keep"}}
       ] },
-      { "id":"added-runbook-standup-notes","name":"Standup notes","lines":["By ana-r · https://github.com/ana-r/desk/standup-notes · version 1.0.0","Version 1.1.0 is in Community."], "presses": [
+      { "id":"added-runbook-standup-notes","name":"Standup notes","lines":["By ana-r\u2003https://github.com/ana-r/desk/standup-notes\u2003version 1.0.0","Version 1.1.0 is in Community."], "presses": [
         {"kind":"update","id":"standup-notes","item":"runbook","label":"Update","name":"Update Standup notes to version 1.1.0"},
         {"kind":"remove","id":"standup-notes","item":"runbook","label":"Remove","name":"Remove Standup notes","ask":{"question":"Remove Standup notes? Its files and its panels' saved data go with it.","confirm":"Remove","keep":"Keep"}}
       ] }
     ] },
     { "id":"panel","label":"Panels", "rows": [
-      { "id":"added-panel-world-clocks","name":"World clocks","lines":["By ana-r · https://github.com/ana-r/desk/world-clocks · version 1.0.0"],"error":"Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on.", "presses": [
+      { "id":"added-panel-world-clocks","name":"World clocks","lines":["By ana-r\u2003https://github.com/ana-r/desk/world-clocks\u2003version 1.0.0"],"error":"Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on.", "presses": [
         {"kind":"turn-on","id":"world-clocks","item":"panel","label":"Turn back on","name":"Turn World clocks back on"},
         {"kind":"remove","id":"world-clocks","item":"panel","label":"Remove","name":"Remove World clocks","ask":{"question":"Remove World clocks? Its files and saved data go with it.","confirm":"Remove","keep":"Keep"}}
       ] }
