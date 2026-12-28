@@ -2,9 +2,9 @@ import { z } from "zod";
 
 /**
  * Where a project's crewmates run their commands (docs/worker-environments.md):
- * `null` is a working copy on the computer, the default, and each other name is
- * the local program that holds a container, or a Linux or macOS virtual
- * machine, for each task.
+ * `null` is a working copy on the computer, the default, and each name is the
+ * local container runtime or the cloud provider that holds an environment for
+ * each task.
  */
 export const containerRuntimeSchema = z.enum([
   "docker",
@@ -15,34 +15,36 @@ export const containerRuntimeSchema = z.enum([
 ]);
 export type ContainerRuntime = z.infer<typeof containerRuntimeSchema>;
 
-export const runsInSchema = containerRuntimeSchema.nullable();
+/** Providers whose machines run a task's commands for a price. Only the first mate's computer, which keeps their keys, reaches them. */
+export const cloudProviderSchema = z.enum(["e2b", "boat", "agent37"]);
+export type CloudProvider = z.infer<typeof cloudProviderSchema>;
+
+export const environmentKindSchema = z.enum([
+  ...containerRuntimeSchema.options,
+  ...cloudProviderSchema.options,
+]);
+export type EnvironmentKind = z.infer<typeof environmentKindSchema>;
+
+export const runsInSchema = environmentKindSchema.nullable();
 export type RunsIn = z.infer<typeof runsInSchema>;
 
 export const CONTAINER_RUNTIMES = containerRuntimeSchema.options;
+export const CLOUD_PROVIDERS = cloudProviderSchema.options;
 
-/** Whether it holds a task in a virtual machine, and not in a container. */
-export const isGuest = (runtime: ContainerRuntime) =>
-  runtime === "tart-linux" || runtime === "tart-macos";
-
-/** The program a person installs for each. */
+/** The runtimes' and providers' own names. */
 // i18n-exempt: product names, the same in every language
-export const RUNTIME_APPS: Readonly<Record<ContainerRuntime, string>> = {
+export const RUNTIME_NAMES: Readonly<Record<EnvironmentKind, string>> = {
   docker: "Docker",
   podman: "Podman",
   container: "Apple container",
-  "tart-linux": "Tart",
-  "tart-macos": "Tart",
+  e2b: "E2B",
+  boat: "boat.dev",
+  agent37: "Agent37",
 };
 
-/** Each choice's own name. */
-// i18n-exempt: product names, the same in every language
-export const RUNTIME_NAMES: Readonly<Record<ContainerRuntime, string>> = {
-  docker: "Docker",
-  podman: "Podman",
-  container: "Apple container",
-  "tart-linux": "Tart (Linux)",
-  "tart-macos": "Tart (macOS)",
-};
+export function isCloudProvider(kind: string | null | undefined): kind is CloudProvider {
+  return cloudProviderSchema.safeParse(kind).success;
+}
 
 /**
  * A saved value as read back. One this build does not know throws: read as a
