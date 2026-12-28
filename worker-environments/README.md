@@ -385,7 +385,7 @@ An optional capability is checked whenever a driver claims it, and reported as n
 ### Containers
 
 [`drivers/container`](drivers/container/main.ts) drives the `docker`, `podman` and Apple `container` command lines.
-It needs Node 24 and no package.
+Both drivers need Node 24 and no package.
 
 | | Docker and Podman | Apple container |
 | --- | --- | --- |
@@ -406,25 +406,28 @@ That record is how a retired id stays retired, so every process that drives one 
 
 It refuses to pass a variable whose name the runtime's own program reads, such as `PATH`, `HOME` or `DOCKER_HOST`.
 
-### Tart's virtual machines
+### Cloud providers
 
-[`drivers/tart`](drivers/tart/main.ts) drives the `tart` command line on a Mac with Apple silicon, for Linux and macOS guests.
-It needs Node 24 and no package, and an image with Tart's guest agent, as Cirrus Labs' have.
+[`drivers/cloud`](drivers/cloud/main.ts) drives [E2B](https://e2b.dev), [boat.dev](https://boat.dev) and [Agent37](https://agent37.com), and says that every environment there is paid.
+`--provider` names one, and its key is read from a variable.
 
-| | Tart 2.42 and later | Before 2.42 |
-| --- | --- | --- |
-| Isolation | `vm` | `vm` |
-| Workspace | `inside` | `inside` |
-| Network | `none`, `open` | `open` |
-| Optional methods | start, pause, resume | start |
-| Refused | a lease, `folders`, `diskMiB`, a list of hosts, every base but `vmImage`, another architecture | the same |
+| | E2B | boat.dev | Agent37 |
+| --- | --- | --- | --- |
+| Key | `E2B_API_KEY` | `BOAT_API_KEY` | `AGENT37_API_KEY` |
+| Isolation | `vm` | `vm` | `container` |
+| Exec face over | its process stream | SSH | SSH over a WebSocket |
+| Who ends a lease | the provider | the provider | a program inside, and then the provider's sleep |
 
-A guest that names no size gets 2 processors and 4096 MiB for Linux, and 4 processors and 8192 MiB for macOS.
-A macOS guest needs at least 4 processors and 4096 MiB.
-Commands run as the image's own user.
-Tart has no labels, so the machine's name holds a digest of its owner, and the driver's folder for the id holds the rest.
-macOS runs at most two macOS guests at a time on one Mac, and a create past that fails as the provider's.
-The driver never changes, stops or deletes a machine or an image it did not make.
+A stopped environment keeps its files and starts again.
+The network is `open`, the workspace is `inside`, and a size is met by the smallest the provider sells that holds it.
+An environment starts from a `template` the provider has, and the driver installs nothing.
+
+The key goes to the provider alone.
+It is in no program the driver starts, in nothing inside and in no error.
+A command and its variables travel on the stream's input, so neither is on a command line or in what a provider keeps of the commands it started.
+For SSH the driver makes a key of its own, reads none of the person's settings or keys, and checks each machine's host key.
+
+`WORKENV_CLOUD_ADDRESS` names one address that answers in the provider's place, for a run without an account.
 
 ## Security considerations
 
