@@ -27,7 +27,7 @@ import {
   validMemoryUsedBytes,
   validResourceMemory,
 } from "@shared/resources";
-import { type RunsIn, runtimeTool } from "@shared/runsIn";
+import { isCloudProvider, type RunsIn, runtimeTool } from "@shared/runsIn";
 import type { ComputerResourceReading } from "../placed/computerResources";
 import { resourceCapacity } from "../placed/resourceCapacity";
 import type { RoutePreview, RouteResult } from "./router";
@@ -85,7 +85,7 @@ export function resolvePlacementRequirements(input: {
     tools: [
       ...new Set([
         ...(input.workingCopy ? ["git"] : []),
-        ...(input.runsIn ? [runtimeTool(input.runsIn)] : []),
+        ...(input.runsIn && !isCloudProvider(input.runsIn) ? [runtimeTool(input.runsIn)] : []),
         ...(project?.tools ?? []),
         ...(task?.tools ?? []),
       ]),

@@ -1,5 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
-import { type ContainerRuntime, RUNTIME_NAMES, savedRunsIn } from "@shared/runsIn";
+import { cloudRunsOnlyHere } from "@shared/repos";
+import { type ContainerRuntime, isCloudProvider, RUNTIME_NAMES, savedRunsIn } from "@shared/runsIn";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
 import type { PlacedCopiesOptions } from "./placedCopies";
 import { runsInChange } from "./placedSpecs";
@@ -71,7 +72,10 @@ export function workingCopyRunsIn(
 ): { runsIn?: ContainerRuntime } {
   const runsIn = savedRunsIn(options.tasks.get(taskId)?.runsIn);
   if (!runsIn) return {};
-  if (!listsChange(options.devices.version(deviceId)?.changes, runsInChange(runsIn)))
+  if (isCloudProvider(runsIn))
+    // i18n-exempt: served to the first mate, which words it for the captain.
+    throw new Error(`${cloudRunsOnlyHere(runsIn)} It cannot move.`);
+  if (!listsChange(options.devices.version(deviceId)?.changes, PROJECT_RUNS_IN))
     throw new ComputerBehindError(
       // i18n-exempt: served to the first mate, which words it for the captain.
       `${options.deviceName(deviceId)} must be updated before it can run this task's commands in ${RUNTIME_NAMES[runsIn]}.`,
