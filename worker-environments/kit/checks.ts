@@ -96,6 +96,10 @@ async function putWorker(bench: Bench): Promise<void> {
   await put(`${WORKER_HOME}/task.json`, JSON.stringify(task));
 }
 
+/** A provider's own template may have no BusyBox, whose nc relay.sh needs. */
+const RELAY = `if nc --help 2>&1 | grep -q BusyBox; then exec sh ${WORKER_HOME}/relay.sh "$@"; fi
+exec perl ${WORKER_HOME}/relay.pl "$@"`;
+
 const WORKER_VALUES = {
   WORKENV_TASK: `${WORKER_HOME}/task.json`,
   WORKENV_HOME: WORKER_HOME,
@@ -381,8 +385,14 @@ const numbered: Check[] = [
       const choose = `if nc --help 2>&1 | grep -q BusyBox; then exec sh ${WORKER_HOME}/relay.sh "$@"; fi
         exec perl ${WORKER_HOME}/relay.pl "$@"`;
       const relay = async (service: string, inside: number) => {
-        const command = ["sh", "-c", choose, "relay", service, String(inside)];
-        const { child, ended } = await bench.start(id, command);
+        const { child, ended } = await bench.start(id, [
+          "sh",
+          "-c",
+          RELAY,
+          "relay",
+          service,
+          String(inside),
+        ]);
         const streams = { output: child.stdout as Readable, input: child.stdin as Writable };
         const carried = carryServices(streams, { page: port });
         return async () => {
