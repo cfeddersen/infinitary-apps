@@ -68,7 +68,7 @@ class World {
         registerBroker: () => {},
         forgetHidden: async (ref: string) => this.keys.delete(ref),
       } as never,
-      taskOf: (task) => ({ repoId: task, projectId: task, key: task, title: task }),
+      taskOf: (task) => ({ repoId: task, projectId: task, key: task, title: task, open: true }),
       standing: (id, project) =>
         this.connected.has(id as Name)
           ? {

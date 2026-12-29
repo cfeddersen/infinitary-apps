@@ -6,7 +6,7 @@ import { PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.
 import { wordSaid } from "../../shared/i18n/said";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import { type AppDatabase, openInMemoryDatabase } from "../storage/db";
-import { type CloudSandboxes, cloudSandboxes } from "./cloudSandboxes";
+import { type CloudSandboxes, type CloudTask, cloudSandboxes } from "./cloudSandboxes";
 import { TaskEnvironments } from "./taskEnvironments";
 
 /**
@@ -59,10 +59,7 @@ beforeEach(async () => {
     secrets: secrets.keys,
     dataDir,
     resourcesDir: ".",
-    taskOf: (taskId) =>
-      taskId === "task"
-        ? { repoId: "website", projectId: "shop", key: "SHOP-1", title: "Fix the cart" }
-        : undefined,
+    taskOf: (taskId) => tasks[taskId],
     standing: (id) => ({
       name: id === "e2b" ? "E2B" : id,
       paused: paused.has(id),
@@ -83,10 +80,18 @@ const none = {
 
 afterEach(async () => {
   on.platform = "darwin";
+  vi.useRealTimers();
   cloud.dispose();
   await stand.close();
   db.close();
 });
+
+const shop = { repoId: "website", projectId: "shop" };
+const tasks: Record<string, CloudTask> = {
+  task: { ...shop, key: "SHOP-1", title: "Fix the cart", open: true },
+  stopped: { ...shop, key: "SHOP-2", title: "Write the help page", open: true },
+  closed: { ...shop, key: "SHOP-3", title: "Rename the button", open: false },
+};
 
 const e2b = { provider: "e2b", key: KEY } as const;
 const chosen = () => {
@@ -101,14 +106,13 @@ const refused = () => {
   return said && wordSaid(said);
 };
 /** Another task's machine of E2B's default size, running for this many hours. */
-const spend = (connection: string, hours: number) => {
+const spend = (connection: string, hours: number, id = `another-${connection}`) => {
   const { price, size } = PROVIDERS.e2b({
     withKey: () => Promise.reject(),
     folder: ".",
     env: () => ({}),
   });
   const spent = new CloudSpendingStore(db);
-  const id = `another-${connection}`;
   expect(spent.reserve(connection, id, price(size({})), hours * 3_600_000)).toEqual({ ok: true });
 };
 
@@ -121,7 +125,7 @@ describe("an account at a cloud provider", () => {
       limitUsd: 10,
       leaseMinutes: 30,
       usedUsd: 0,
-      running: [],
+      tasks: [],
       allowed: [],
     });
     const [entry] = await secrets.entries();
@@ -158,6 +162,21 @@ describe("an account at a cloud provider", () => {
     await expect(cloud.remove("e2b")).rejects.toThrow("nothing was removed");
     expect(cloud.connections()).toHaveLength(1);
     expect(await secrets.entries()).toHaveLength(1);
+  });
+
+  // The approved row's Running now, and Remove, which "names the tasks and asks": a task whose
+  // machine stopped still has its work there, and a closed one has none.
+  it("names the open tasks that work there, the running ones first", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await cloud.add(e2b);
+    spend("e2b", 0.5, "stopped-00000000");
+    spend("e2b", 0.5, "closed-00000000");
+    vi.setSystemTime(Date.now() + 3_600_000);
+    spend("e2b", 0.5, "task-00000000");
+    expect(cloud.view("e2b")?.tasks).toEqual([
+      { task: "SHOP-1", title: "Fix the cart", running: true },
+      { task: "SHOP-2", title: "Write the help page", running: false },
+    ]);
   });
 
   // Found in review: a window that had read an older limit put it back as it saved the lease.

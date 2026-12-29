@@ -36,6 +36,8 @@ export type CloudTask = {
   projectId: string | null;
   key: string | undefined;
   title: string;
+  /** Neither done nor dropped, so a machine asked for it may still be there. */
+  open: boolean;
 };
 
 /** One machine of an account as the list action tells it. */
@@ -266,6 +268,19 @@ export function cloudSandboxes(options: {
       throw new Error(m.integrationsCloudUnreachable({ provider: name }));
   };
 
+  const tasksAt = (id: string): IntegrationCloudView["tasks"] => {
+    const running = new Set(spending.running(id).map(({ environment }) => environment));
+    const all = [...new Set([...running, ...spending.environments(id)])];
+    return all
+      .flatMap((environment) => {
+        const task = taskOf(taskOfEnvironment(environment));
+        const runs = running.has(environment);
+        if (!task || !(runs || task.open)) return [];
+        return [{ task: task.key ?? "", title: task.title.slice(0, 200), running: runs }];
+      })
+      .slice(0, 200);
+  };
+
   // Machines an earlier run of the app left running.
   wind();
 
@@ -281,10 +296,7 @@ export function cloudSandboxes(options: {
           limitUsd: one.limitUsd,
           leaseMinutes: one.leaseMinutes,
           usedUsd: spending.usedUsd(id),
-          running: spending.running(id).flatMap(({ environment }) => {
-            const task = taskOf(taskOfEnvironment(environment));
-            return task ? [{ task: task.key ?? "", title: task.title.slice(0, 200) }] : [];
-          }),
+          tasks: tasksAt(id),
           allowed: store.allowed(id),
         }
       );

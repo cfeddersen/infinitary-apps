@@ -157,7 +157,7 @@ export class IntegrationsService {
   private readonly yeses: IntegrationYeses;
   private readonly names: IntegrationConnectionNames;
   /** Use on (docs/integrations.md, "Use on"), read before any rule or yes. */
-  private readonly useOn: ConnectionUseOnGate;
+  readonly useOn: ConnectionUseOnGate;
   private readonly keeps: IntegrationPlaceKeeps;
   private readonly placeNames: KeptPlaceNames;
   private readonly grants: PanelGrants;
@@ -1665,11 +1665,6 @@ Do not repeat this call; read ${name} to check what happened first.`
     const row = this.byId(id);
     await row.binding.check(row.connection.id);
     return this.changed();
-  }
-
-  /** `ConnectionUseOnGate.standing`. */
-  standing(id: string, project: string | null): ReturnType<ConnectionUseOnGate["standing"]> {
-    return this.useOn.standing(id, project);
   }
 
   /** Something a row reads changed (a sign-in, its health): push the whole view. */

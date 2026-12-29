@@ -726,10 +726,11 @@ async function buildServices(
           projectId: task.projectId ?? null,
           key: task.key ?? undefined,
           title: task.title,
+          open: task.status === "open" || task.status === "active",
         }
       );
     },
-    standing: (id, projectId) => integrations.standing(id, projectId),
+    standing: (id, projectId) => integrations.useOn.standing(id, projectId),
     environments: () => environments,
     changed: () => integrations.changed(),
     address: standIns.cloudAddress,

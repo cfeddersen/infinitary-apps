@@ -35,9 +35,15 @@ export const integrationCloudViewSchema = cloudLimitsSchema.extend({
   provider: cloudProviderSchema,
   /** What its machines cost this month, with what the running ones may still cost. */
   usedUsd: z.number().nonnegative(),
-  /** The tasks whose machine runs now. */
-  running: z
-    .array(z.strictObject({ task: z.string().max(64), title: z.string().max(200) }))
+  /** The open tasks that work in the account, those whose machine runs now first. */
+  tasks: z
+    .array(
+      z.strictObject({
+        task: z.string().max(64),
+        title: z.string().max(200),
+        running: z.boolean(),
+      }),
+    )
     .max(200),
   /** The repositories whose code the person said may go there, by id. */
   allowed: z.array(z.string().max(128)),
