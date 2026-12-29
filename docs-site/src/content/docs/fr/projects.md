@@ -166,7 +166,7 @@ Votre équipage ne travaille jamais directement dans le dossier de votre projet.
 Chaque équipier travaille dans sa propre copie de travail de votre projet, sur sa propre branche.
 Vos fichiers restent tels quels jusqu’à ce que vous fusionniez un changement.
 
-Sur la page du projet, dans **Réglages → Projets**, **S’exécute dans** choisit où votre équipage exécute ses commandes : **Copie de travail**, le choix par défaut, un conteneur local avec **Docker**, **Podman** ou **Apple container**, ou une sandbox cloud chez **E2B**, **boat.dev** ou **Agent37**.
+Sur la page du projet, dans **Réglages → Projets**, **S’exécute dans** choisit où votre équipage exécute ses commandes : **Copie de travail**, le choix par défaut, un conteneur local avec **Docker**, **Podman** ou **Apple container**, ou une **Sandbox cloud**.
 Dans un conteneur, les commandes atteignent le réseau ainsi que la copie et les dossiers de la tâche, pas les autres fichiers de votre ordinateur.
 Installez vous-même l’app de conteneurs et gardez-la lancée sur chaque ordinateur qui exécute les tâches du projet, sinon ces tâches ne démarrent pas.
 Antigravity exécute ses commandes sur l’ordinateur lui-même, il ne prend donc aucune tâche dans un tel projet.
@@ -177,15 +177,12 @@ Une tâche déjà commencée reste où elle est quand vous changez ce réglage.
 ### Sandbox cloud {#cloud-sandboxes}
 
 Une sandbox cloud exécute les commandes de votre équipage sur les ordinateurs d’un fournisseur, avec votre propre compte chez lui.
-Quand vous choisissez un fournisseur, Infinitary demande sa clé API, une limite mensuelle et combien de temps une sandbox inutilisée continue de tourner.
-Dès que vous l’autorisez, le code de ce projet y est envoyé, et le fournisseur facture votre compte tant qu’une sandbox tourne.
-Infinitary demande une fois par projet et par fournisseur, et n’y envoie rien avant.
+Connectez E2B, boat.dev ou Agent37 une seule fois dans **Réglages → Intégrations**, et n’importe lequel de vos projets peut l’utiliser (voir [comment en connecter un](/fr/integrations/#cloud-sandboxes)).
 
-- **Limite mensuelle** est le maximum que les sandbox de ce projet peuvent coûter sur un mois civil.
-  Elle compte les prix publics du fournisseur, donc ni les taxes ni les autres frais de votre compte.
-- **S’arrête après** est la durée pendant laquelle une sandbox continue de tourner après le dernier travail de l’équipier.
-  Elle redémarre quand le travail reprend, et elle est supprimée à la fermeture de sa tâche.
-  E2B et Agent37 suppriment aussi une sandbox 14 jours après son arrêt.
+Quand vous choisissez **Sandbox cloud** pour un projet, Infinitary nomme les fournisseurs à qui son code serait envoyé et qui facturent votre compte chez eux tant qu’une sandbox tourne.
+Il n’y envoie rien avant que vous appuyiez sur **Autoriser**, et un fournisseur connecté plus tard demande son propre accord.
+Une nouvelle tâche va au premier de ces fournisseurs, dans votre ordre, dont la clé fonctionne et dont la limite mensuelle laisse de la place.
+Une tâche commencée reste chez son fournisseur.
 
 La clé API reste dans [Secrets](/fr/secrets/), sur l’ordinateur où vit votre second, c’est donc cet ordinateur qui exécute ces tâches.
 Pour l’instant, ce doit être un Mac ou un ordinateur Linux.
