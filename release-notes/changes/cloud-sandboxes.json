@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "id": "cloud-sandboxes",
+      "kind": "feature",
+      "title": "Run a project's crew commands in a cloud sandbox",
+      "body": "Runs in on a project's page now also offers E2B, boat.dev and Agent37. Your crew's commands then run on a machine there, in your own account, instead of on your computer. Infinitary asks once before a project's code first goes to a provider, with its API key, a monthly limit and how long an idle sandbox runs on. A sandbox stops when nobody works in it, starts again with the work, and is deleted when its task closes. Models whose own tools work only on the computer, such as Claude's, take no tasks there. The computer where your first mate lives has to be a Mac or run Linux for now.",
+      "area": "projects",
+      "picture": {
+        "dark": "cloud-sandboxes-dark.webp",
+        "light": "cloud-sandboxes-light.webp",
+        "alt": "A project's page in Settings with Runs in set to E2B, and its monthly limit, Stops after and API key under it"
+      },
+      "docsSite": [
+        "projects",
+        "secrets",
+        "what-leaves-your-computer"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}
