@@ -61,6 +61,8 @@ export class CloudStandIn {
   readonly machines = new Map<string, Machine>();
   /** Every call that changed something, as `POST /path`. */
   readonly calls: string[] = [];
+  /** The person's key was revoked, so nothing asked with it is answered. */
+  revoked = false;
   readonly #runtime: string;
   readonly #image: string;
   /** E2B's templates by name. Those of the person's own are built from another, and ready once asked about twice. */
@@ -215,7 +217,8 @@ export class CloudStandIn {
       return reply(response, open ? 200 : 403, {});
     }
     if (url.pathname.startsWith("/process.Process/")) return this.#process(url, request, response);
-    if (headers["x-api-key"] !== KEY && headers.authorization !== `Bearer ${KEY}`) {
+    const known = headers["x-api-key"] === KEY || headers.authorization === `Bearer ${KEY}`;
+    if (!known || this.revoked) {
       return reply(response, 401, { message: "no such key" });
     }
     if (method !== "GET") this.calls.push(`${method} ${url.pathname}`);

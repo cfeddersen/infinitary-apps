@@ -17,6 +17,18 @@ export async function openE2bForm(app: ElectronApplication, page: Page): Promise
   return form;
 }
 
+/** Presses one item of an account's own menu. */
+export async function fromCloudMenu(page: Page, account: string, item: string): Promise<void> {
+  const label = m.settingsIntegrationsActionsLabel({ name: account });
+  await pressKey(page.getByRole("button", { name: label }), "Enter");
+  const items = page.getByRole("menu", { name: label }).locator('[role^="menuitem"]');
+  await pressKey(items.filter({ hasText: item }), "Enter");
+}
+
+/** Where the row of an account whose key was refused takes another. */
+export const cloudNewKey = (page: Page, id: string): Locator =>
+  settingsSection(page, "integrations").locator(`[data-integration-cloud-new-key="${id}"]`);
+
 /** Types a key into the open form and connects with Enter. */
 export async function typeE2bKey(form: Locator, key: string): Promise<void> {
   const field = form.getByLabel(m.integrationsCloudKeyField({ provider: "E2B" }));

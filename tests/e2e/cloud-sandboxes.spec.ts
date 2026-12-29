@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { INTEGRATIONS_MCP_WORDS } from "../../src/shared/integrations";
 import { type KeyedService, keyedService } from "../helpers/keyedServices";
 import { pathWithStoppedPodman } from "../helpers/podmanStandIn";
-import { cloudRow, openE2bForm, typeE2bKey } from "./cloudAccounts";
+import { cloudNewKey, cloudRow, fromCloudMenu, openE2bForm, typeE2bKey } from "./cloudAccounts";
 import type { LaunchedApp } from "./launch";
 import { openProject } from "./projects";
 import { launchSecrets } from "./secretsHarness";
@@ -87,6 +87,31 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
     m.integrationsCloudAllowWords({ projects, providers, count });
   const yes = page.locator("[data-cloud-yes]");
   const allow = yes.locator("[data-cloud-allow]");
+  /** Another account of the provider's, serving every project, whose yes then waits under its row. */
+  const connectAnother = async (called: string) => {
+    const form = await openE2bForm(app, page);
+    const name = form.getByLabel(m.integrationsCloudNameField());
+    await expect(name).toBeFocused();
+    await typeInto(name, called);
+    await typeE2bKey(form, KEY);
+    const picker = tab.locator(`[data-use-on="${called}"]`);
+    await expect(picker).toBeVisible();
+    await expect(yes).toHaveCount(0);
+    await pressKey(
+      picker.getByRole("button", { name: m.projectsPickerSave(), exact: true }),
+      "Enter",
+    );
+    await expect(yes).toContainText(called);
+    await expect(yes).toContainText("website");
+    await expect(yes).toContainText("shop");
+  };
+  const where = async () => (await project(repo.id)).locator("[data-runs-in-cloud]");
+  const fromMenu = async (account: string, item: string) => {
+    await runFromSearch(app, page, "settings.integrations");
+    await fromCloudMenu(page, account, item);
+  };
+  const keysKept = () =>
+    page.evaluate(async () => (await window.infinitary.secrets.view()).entries.length);
 
   await test.step("with no provider connected, a project takes the choice and leads to Integrations", async () => {
     const settings = await project(repo.id);
@@ -173,28 +198,13 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
   });
 
   await test.step("a second account takes a name, asks for its projects in one step, and can go first", async () => {
-    const form = await openE2bForm(app, page);
-    const name = form.getByLabel(m.integrationsCloudNameField());
-    await expect(name).toBeFocused();
-    await typeInto(name, "Client work");
-    await typeE2bKey(form, KEY);
-    const picker = tab.locator('[data-use-on="Client work"]');
-    await expect(yes).toHaveCount(0);
-    await pressKey(
-      picker.getByRole("button", { name: m.projectsPickerSave(), exact: true }),
-      "Enter",
-    );
-    await expect(yes).toContainText("Client work");
-    await expect(yes).toContainText("website");
-    await expect(yes).toContainText("shop");
+    await connectAnother("Client work");
     await pressKey(allow, "Enter");
     await expect(yes).toHaveCount(0);
-    const where = async () => (await project(repo.id)).locator("[data-runs-in-cloud]");
     await expect(await where()).toContainText(
       m.settingsRunsInCloudThen({ first: "E2B", next: "Client work" }),
     );
-    await runFromSearch(app, page, "settings.integrations");
-    await fromMenu(page, "Client work", m.integrationsCloudUseFirst());
+    await fromMenu("Client work", m.integrationsCloudUseFirst());
     await expect.poll(async () => (await accounts()).map(({ id }) => id)).toEqual(["e2b-2", "e2b"]);
     await expect(await where()).toContainText(
       m.settingsRunsInCloudThen({ first: "Client work", next: "E2B" }),
@@ -202,21 +212,45 @@ test("a person connects accounts once, and a project says only Cloud sandbox and
   });
 
   await test.step("a paused account takes none, and one with no work is removed with its key", async () => {
-    await runFromSearch(app, page, "settings.integrations");
-    await fromMenu(page, "Client work", m.settingsMenuPaused());
-    const settings = await project(repo.id);
-    await expect(settings.locator("[data-runs-in-cloud]")).not.toContainText("Client work");
-    await runFromSearch(app, page, "settings.integrations");
-    await fromMenu(page, "Client work", INTEGRATIONS_MCP_WORDS.remove);
+    await fromMenu("Client work", m.settingsMenuPaused());
+    await expect(await where()).not.toContainText("Client work");
+    expect(await keysKept()).toBe(2);
+    await fromMenu("Client work", INTEGRATIONS_MCP_WORDS.remove);
     await expect(cloudRow(page, "e2b-2")).toHaveCount(0);
     expect((await accounts()).map(({ id }) => id)).toEqual(["e2b"]);
+    expect(await keysKept()).toBe(1);
+  });
+
+  // Found in review: the line said every provider was paused while one only lacked the yes.
+  await test.step("with its one allowed account paused, the project asks for the yes another still lacks", async () => {
+    await connectAnother("Spare");
+    await pressKey(yes.getByRole("button", { name: m.integrationsConfirmNotNow() }), "Enter");
+    await expect(await where()).not.toContainText("Spare");
+    await expect(yes).toHaveCount(0);
+    await fromMenu("E2B", m.settingsMenuPaused());
+    await project(repo.id);
+    await expect(yes).toContainText(words("website", "Spare"));
+    await pressKey(allow, "Enter");
+    await expect(await where()).toContainText("Spare");
+  });
+
+  // INF-23026's approved design: a refused key "takes a new key in place".
+  await test.step("a key refused later is said on the row and the project, and the row takes another", async () => {
+    const newer = "e2b_a-newer-key-for-the-journey";
+    stand.takes(newer);
+    await fromMenu("Spare", m.settingsIntegrationsCheckNow());
+    const form = cloudNewKey(page, "e2b-2");
+    const refused = m.integrationsCloudNewKeyWords({ provider: "Spare" });
+    await expect(form).toContainText(refused);
+    await expect(await where()).toContainText(refused);
+    await runFromSearch(app, page, "settings.integrations");
+    await typeE2bKey(form, KEY);
+    await expect(form.getByRole("alert")).toHaveText(m.integrationsCloudKeyRefused(E2B));
+    await typeE2bKey(form, newer);
+    await expect(form).toHaveCount(0);
+    expect(await accounts()).toMatchObject([{ id: "e2b" }, { id: "e2b-2", allowed: [repo.id] }]);
+    expect(await keysKept()).toBe(2);
+    await expect(await where()).not.toContainText(refused);
+    await expect(await where()).toContainText("Spare");
   });
 });
-
-/** Presses one item of an account's own menu. */
-async function fromMenu(page: Page, account: string, item: string): Promise<void> {
-  const label = m.settingsIntegrationsActionsLabel({ name: account });
-  await pressKey(page.getByRole("button", { name: label }), "Enter");
-  const items = page.getByRole("menu", { name: label }).locator('[role^="menuitem"]');
-  await pressKey(items.filter({ hasText: item }), "Enter");
-}

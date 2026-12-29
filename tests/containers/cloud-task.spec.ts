@@ -3,12 +3,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { cloudRow, openE2bForm, typeE2bKey } from "../e2e/cloudAccounts";
+import { INTEGRATIONS_MCP_WORDS } from "../../src/shared/integrations";
+import * as accounts from "../e2e/cloudAccounts";
 import { SPAWN_PROMPT_MARKER } from "../e2e/mockProvider";
 import { openProject } from "../e2e/projects";
 import { promptInput } from "../e2e/prompt";
 import { pressRow, recordBar, reportLine, taskKey } from "../e2e/rails";
 import { launchSecrets } from "../e2e/secretsHarness";
+import { settingsSection } from "../e2e/settings";
 import { onPage } from "../e2e/taskBrowser";
 import { focusOn, pressKey, runFromSearch } from "../e2e/windowKeys";
 import { cleanGitEnv } from "../helpers/gitHttpHost";
@@ -60,8 +62,8 @@ test("a crewmate works at a cloud provider after one yes, and its machine is gon
       }).trim();
 
     await test.step("the person connects the account, then allows this project's code there", async () => {
-      await typeE2bKey(await openE2bForm(app, page), KEY);
-      await expect(cloudRow(page, "e2b")).toBeVisible();
+      await accounts.typeE2bKey(await accounts.openE2bForm(app, page), KEY);
+      await expect(accounts.cloudRow(page, "e2b")).toBeVisible();
       await page.getByRole("tab", { name: "Projects", exact: true }).click();
       const settings = await openProject(page, repo.id);
       const runsIn = settings.getByRole("combobox", { name: m.settingsProjectsRunsIn() });
@@ -127,6 +129,38 @@ test("a crewmate works at a cloud provider after one yes, and its machine is gon
       expect(tasks).toEqual([{ task: key, title: CLOUD_TITLE, running: true }]);
       expect(usedUsd).toBeGreaterThan(0);
       expect(usedUsd).toBeLessThan(limitUsd);
+    });
+
+    // INF-23026's approved design: Remove "names the tasks and asks", and where the work cannot come
+    // home "nothing is forgotten and the row says which task's work could not come home".
+    await test.step("Remove names the task, and forgets nothing while its work cannot come home", async () => {
+      await runFromSearch(app, page, "settings.integrations");
+      const asks = page.locator('[data-integration-remove="e2b"]');
+      const words = { provider: "E2B", tasks: key };
+      const ask = async () => {
+        await accounts.fromCloudMenu(page, "E2B", INTEGRATIONS_MCP_WORDS.remove);
+        await expect(asks).toContainText(m.integrationsCloudRemoveWords(words));
+      };
+      await ask();
+      const cancel = asks.getByRole("button", { name: m.integrationsSignInCancel() });
+      await expect(cancel).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(asks).toHaveCount(0);
+
+      standIn.revoked = true;
+      await ask();
+      const remove = asks.getByRole("button", { name: INTEGRATIONS_MCP_WORDS.remove });
+      await pressKey(remove, "Enter");
+      const tab = settingsSection(page, "integrations");
+      await expect(tab).toContainText(m.integrationsCloudRemoveStuck(words), { timeout: 30_000 });
+      await expect(accounts.cloudRow(page, "e2b")).toBeVisible();
+      expect([...standIn.machines.keys()]).toEqual([machine.id]);
+
+      standIn.revoked = false;
+      const again = accounts.cloudNewKey(page, "e2b");
+      await accounts.typeE2bKey(again, KEY);
+      await expect(again).toHaveCount(0);
+      await page.keyboard.press("Escape");
     });
 
     await test.step("closing the task runs its stop there, then deletes the machine", async () => {
