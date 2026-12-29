@@ -45,6 +45,7 @@
     "plural": "count",
     "other": "{projects}의 코드가 {providers}로 가고, 샌드박스가 실행되는 동안 그곳의 내 계정에 요금이 청구돼요."
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "클라우드 샌드박스",
   "integrationsCloudKeyField": "{provider} API 키",
   "integrationsCloudKeyHint": "Infinitary는 키를 비밀 정보에 보관하고 {provider}에만 보내요.",

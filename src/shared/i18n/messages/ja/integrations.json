@@ -45,6 +45,7 @@
     "plural": "count",
     "other": "{projects} のコードは {providers} に送られ、サンドボックスが動いている間、そちらのアカウントに課金されます。"
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "クラウドサンドボックス",
   "integrationsCloudKeyField": "{provider} の API キー",
   "integrationsCloudKeyHint": "Infinitary はキーをシークレットに保管し、{provider} にだけ送ります。",

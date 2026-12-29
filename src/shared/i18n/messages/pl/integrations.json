@@ -48,6 +48,7 @@
     "many": "Kod projektu {projects} trafia do dostawców {providers}, którzy obciążają tam twoje konta, gdy piaskownica działa.",
     "other": "Kod projektu {projects} trafia do dostawców {providers}, którzy obciążają tam twoje konta, gdy piaskownica działa."
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "Piaskownice w chmurze",
   "integrationsCloudKeyField": "Klucz API {provider}",
   "integrationsCloudKeyHint": "Infinitary przechowuje klucz w Sekretach i wysyła go tylko do dostawcy {provider}.",

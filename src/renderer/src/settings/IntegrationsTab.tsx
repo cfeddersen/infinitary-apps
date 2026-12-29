@@ -1552,7 +1552,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                       onClick={() => openCloudSetup(provider)}
                     >
                       <ChipLead name={CLOUD_NAMES[provider]} plus={plusIcon} />
-                      <span>{CLOUD_NAMES[provider]}</span>
+                      <span>{m.integrationsCloudChip({ provider: CLOUD_NAMES[provider] })}</span>
                     </button>
                   ))}
                 </div>

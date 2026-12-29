@@ -46,6 +46,7 @@
     "one": "Der Code von {projects} geht an {providers}. Dein Konto dort wird belastet, solange eine Sandbox läuft.",
     "other": "Der Code von {projects} geht an {providers}. Deine Konten dort werden belastet, solange eine Sandbox läuft."
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "Cloud-Sandboxes",
   "integrationsCloudKeyField": "API-Schlüssel für {provider}",
   "integrationsCloudKeyHint": "Infinitary bewahrt den Schlüssel in Geheimnisse auf und sendet ihn nur an {provider}.",

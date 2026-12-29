@@ -47,6 +47,7 @@
     "many": "El código de {projects} va a {providers}, que cobran a tus cuentas allí mientras un sandbox está en marcha.",
     "other": "El código de {projects} va a {providers}, que cobran a tus cuentas allí mientras un sandbox está en marcha."
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "Sandboxes en la nube",
   "integrationsCloudKeyField": "Clave de API de {provider}",
   "integrationsCloudKeyHint": "Infinitary guarda la clave en Secretos y la envía solo a {provider}.",

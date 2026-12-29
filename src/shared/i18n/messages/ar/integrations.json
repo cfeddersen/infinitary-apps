@@ -50,6 +50,7 @@
     "many": "تُرسَل شيفرة {projects} إلى {providers}، ويُخصم من حساباتك هناك ما دامت بيئة معزولة تعمل.",
     "other": "تُرسَل شيفرة {projects} إلى {providers}، ويُخصم من حساباتك هناك ما دامت بيئة معزولة تعمل."
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "البيئات السحابية المعزولة",
   "integrationsCloudKeyField": "مفتاح API لـ {provider}",
   "integrationsCloudKeyHint": "يحفظ Infinitary المفتاح في الأسرار ولا يرسله إلا إلى {provider}.",

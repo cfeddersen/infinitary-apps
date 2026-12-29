@@ -48,6 +48,7 @@
     "many": "Код проекта {projects} отправляется в {providers}, и пока песочница работает, деньги списываются с ваших аккаунтов там.",
     "other": "Код проекта {projects} отправляется в {providers}, и пока песочница работает, деньги списываются с ваших аккаунтов там."
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "Облачные песочницы",
   "integrationsCloudKeyField": "Ключ API {provider}",
   "integrationsCloudKeyHint": "Infinitary хранит ключ в Секретах и отправляет его только в {provider}.",

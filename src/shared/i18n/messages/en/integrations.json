@@ -46,6 +46,7 @@
     "one": "{projects}’s code goes to {providers}, which charges your account there while a sandbox runs.",
     "other": "{projects}’s code goes to {providers}, which charge your accounts there while a sandbox runs."
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "Cloud sandboxes",
   "integrationsCloudKeyField": "{provider} API key",
   "integrationsCloudKeyHint": "Infinitary keeps the key in Secrets and sends it only to {provider}.",

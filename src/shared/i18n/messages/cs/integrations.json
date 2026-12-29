@@ -48,6 +48,7 @@
     "many": "Kód projektu {projects} jde k poskytovatelům {providers}, kteří vám tam účtují, dokud sandbox běží.",
     "other": "Kód projektu {projects} jde k poskytovatelům {providers}, kteří vám tam účtují, dokud sandbox běží."
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "Cloudové sandboxy",
   "integrationsCloudKeyField": "Klíč API {provider}",
   "integrationsCloudKeyHint": "Infinitary klíč uchovává v Tajných údajích a posílá ho jen poskytovateli {provider}.",

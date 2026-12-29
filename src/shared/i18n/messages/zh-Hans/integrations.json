@@ -45,6 +45,7 @@
     "plural": "count",
     "other": "{projects} 的代码会发送到 {providers}，沙盒运行期间会从你在那里的账户扣费。"
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "云沙盒",
   "integrationsCloudKeyField": "{provider} API 密钥",
   "integrationsCloudKeyHint": "Infinitary 将密钥保存在机密中，只发送给 {provider}。",

@@ -45,6 +45,7 @@
     "plural": "count",
     "other": "Mã của {projects} được gửi tới {providers}, nơi tính phí vào tài khoản của bạn trong lúc sandbox chạy."
   },
+  "integrationsCloudChip": "{provider}",
   "integrationsCloudHeading": "Sandbox đám mây",
   "integrationsCloudKeyField": "Khóa API {provider}",
   "integrationsCloudKeyHint": "Infinitary giữ khóa trong Bí mật và chỉ gửi nó tới {provider}.",
