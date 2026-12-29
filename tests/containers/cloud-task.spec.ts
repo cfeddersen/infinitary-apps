@@ -65,6 +65,8 @@ test("a crewmate works at a cloud provider after one yes, and its machine is gon
       await page.getByRole("tab", { name: "Projects", exact: true }).click();
       const settings = await openProject(page, repo.id);
       const runsIn = settings.getByRole("combobox", { name: m.settingsProjectsRunsIn() });
+      // The menu offers providers only once the home has answered, after the page itself is up.
+      await expect(runsIn.locator('option[value="e2b"]')).toHaveCount(1);
       await focusOn(runsIn);
       await runsIn.pressSequentially("E2B");
       const key = settings.getByLabel(m.settingsCloudKeyField(E2B));
