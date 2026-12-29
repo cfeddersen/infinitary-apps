@@ -54,8 +54,8 @@ let opened: TaskEnvironments[];
 let hooks: MachineHooks;
 /** The key the app holds. */
 let key: string;
-/** How often the driver has asked the provider for something. */
-let keyUses: number;
+/** How often the provider has answered the driver. */
+let answers: number;
 let projectOfTask: string;
 /** The app's git endpoint, for a task's key alone. */
 let endpoint: GitHttpHost;
@@ -67,7 +67,7 @@ beforeEach(async () => {
   vi.stubEnv("TMPDIR", scratch);
   opened = [];
   key = KEY;
-  keyUses = 0;
+  answers = 0;
   projectOfTask = REPO;
   mkdirSync(join(root, "scripts/drivers"), { recursive: true });
   // The folder of a used provider, by which a sweep knows to ask it.
@@ -146,9 +146,10 @@ function environments(): TaskEnvironments {
           stateDir,
           execScript: resolve("worker-environments/drivers/cloud/exec.sh"),
           owner: "this-app",
-          withKey: (use) => {
-            keyUses++;
-            return use(key);
+          withKey: async (use) => {
+            const answer = await use(key);
+            answers++;
+            return answer;
           },
           spending,
           repoOf: () => projectOfTask,
@@ -220,8 +221,10 @@ async function fetched(enter: string, cwd: string): Promise<string> {
 async function leaseEnds(): Promise<void> {
   await hooks.rest(environmentId(), () => true);
   const [machine] = standIn.machines.values();
-  if (machine) machine.endsAt = Date.now();
-  await expect.poll(() => machine?.state, { timeout: 5_000 }).toBe("stopped");
+  if (machine) {
+    await standIn.stop(machine);
+    machine.endsAt = Date.now();
+  }
   standIn.calls.length = 0;
 }
 const machineStarts = () => standIn.calls.filter((call) => call.endsWith("/connect"));
@@ -305,10 +308,11 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     const { enter } = await environments().open(task);
     expect(await fetched(enter, cwd)).toBe("base\n");
     const [machine] = standIn.machines.values();
-    keyUses = 0;
-    if (machine) machine.endsAt = Date.now();
+    // Asked about it any sooner, the app would find it running and renew its lease in time.
+    if (machine) await standIn.stop(machine);
+    answers = 0;
     // The relay's stream ends with the machine, and the app asks the provider why.
-    await expect.poll(() => keyUses, { timeout: 5_000 }).toBeGreaterThan(0);
+    await expect.poll(() => answers, { timeout: 5_000 }).toBeGreaterThan(0);
     expect(await fetched(enter, cwd)).toBe("base\n");
     expect(machineStarts()).toHaveLength(1);
   });

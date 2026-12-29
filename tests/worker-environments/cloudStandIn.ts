@@ -137,12 +137,13 @@ export class CloudStandIn {
   async #endLeases(): Promise<void> {
     for (const machine of this.machines.values()) {
       if (machine.state === "running" && machine.endsAt && machine.endsAt <= Date.now()) {
-        await this.#stop(machine);
+        await this.stop(machine);
       }
     }
   }
 
-  async #stop(machine: Machine): Promise<void> {
+  /** Freezes a machine with its programs. Its streams are cut once this is done. */
+  async stop(machine: Machine): Promise<void> {
     machine.state = "stopped";
     await this.#run("pause", machine.name).catch(() => {});
     this.cutStreams(machine);
@@ -359,7 +360,7 @@ export class CloudStandIn {
     const machine = this.machines.get(id);
     if (!machine) return reply(response, 404, { error: { code: "not_found", message: "gone" } });
     if (method === "DELETE") await this.#remove(machine);
-    if (what === "sleep") await this.#stop(machine);
+    if (what === "sleep") await this.stop(machine);
     if (what === "start") await this.#start(machine);
     return reply(response, 200, shown(machine));
   }
