@@ -125,8 +125,8 @@ const spend = (connection: string, hours: number, id = `another-${connection}`) 
 };
 
 describe("an account at a cloud provider", () => {
-  it("opens with a key the provider took, kept in Secrets alone and trimmed", async () => {
-    expect(await cloud.add({ ...e2b, key: `  ${KEY}\n` })).toBe("e2b");
+  it("opens with a key the provider took, kept in Secrets alone", async () => {
+    expect(await cloud.add(e2b)).toBe("e2b");
     expect(stand.asked.map(({ key }) => key)).toEqual([KEY]);
     expect(cloud.view("e2b")).toEqual({
       provider: "e2b",
@@ -141,6 +141,12 @@ describe("an account at a cloud provider", () => {
     expect(db.serialize().toString("latin1")).not.toContain(KEY);
     // The person's own click on Connect was the consent.
     expect(secrets.cards).toEqual([]);
+  });
+
+  // A bearer header carries the spaces before a pasted key, where E2B's own header drops them.
+  it("sends a pasted key without the spaces around it", async () => {
+    await expect(cloud.add({ provider: "boat", key: `  ${KEY}\n` })).rejects.toThrow();
+    expect(stand.asked[0]?.headers.authorization).toBe(`Bearer ${KEY}`);
   });
 
   it("does not open with a key the provider refuses, which is kept nowhere", async () => {
