@@ -429,7 +429,12 @@ and `src/core/environments/driverHost.bounded.test.ts` the real host over a care
 The driver's checks let the actors run between choices only until their promise jobs are done (`settle: "microtasks"`), since the memory runtime answers through promises alone.
 
 Four are for cloud sandboxes.
-`src/core/environments/cloudSandboxes.bounded.test.ts` checks that no order of connecting, allowing, pausing, removing and working sends a project's code to an account the person did not allow, passes an account's limit, or leaves a machine or a key behind Remove.
+`src/core/environments/cloudSandboxes.bounded.test.ts` checks that no order of connecting,
+allowing,
+pausing,
+removing and working sends a project's code to an account the person did not allow,
+passes an account's limit,
+or leaves a machine or a key behind Remove.
 `src/core/storage/cloudSpending.bounded.test.ts` checks that no order of reserving, settling and ending passes the monthly limit,
 `src/core/environments/cloudMachines.bounded.test.ts` that no order of work, reading, time, a restart, a failed request and changed limits gives a machine more time or cost than the person allows,
 and `tests/worker-environments/cloudDriver.bounded.test.ts` holds the cloud driver to the container driver's rules.

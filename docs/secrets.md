@@ -1208,7 +1208,8 @@ MCP servers' keys,
 the sign-ins of MCP servers at an address ([Integrations](integrations.md#keys)),
 the sign-ins where projects live ([The forge seam](forge.md#where-a-sign-in-is-kept)),
 the reporting connection's headers ([The usage report](usage-report.md#the-persons-reporting-connection)),
-the keys of the search services a person adds ([Web search](web-search.md#services-you-add)), the keys a person gives native decision models ([Decision models](decision-models.md#egress-and-opt-in)) and the keys of cloud sandbox providers ([Integrations](integrations.md#cloud-sandboxes)) are such services today.
+the keys of the search services a person adds ([Web search](web-search.md#services-you-add)),
+the keys a person gives native decision models ([Decision models](decision-models.md#egress-and-opt-in)) and the keys of cloud sandbox providers ([Integrations](integrations.md#cloud-sandboxes)) are such services today.
 
 ### App sign-ins
 

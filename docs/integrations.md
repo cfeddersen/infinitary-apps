@@ -537,7 +537,13 @@ The integration's actions keep their own approvals ("The rules").
 A run without Secrets, such as a computer with no system secret store, keeps no key, so a kind that needs one cannot sign in there.
 A key the binding holds in memory, such as an access key, is replaced by "[a kept key]" in every answer and refusal that leaves the service (`IntegrationBinding.redact`), so a place that echoes it back cannot pass it to a caller.
 Removing an integration forgets its key in Secrets.
-No kind takes a key typed into its row except a signed-out Discord row, which takes its bot's new token in a field under it through `inf:integrations:discord` ("Discord"), and a cloud sandbox row whose key was refused, which takes another through `inf:integrations:cloud` ("Cloud sandboxes"); the older request that set a key, `inf:integrations:secret`, refuses every slot.
+No kind takes a key typed into its row except a signed-out Discord row,
+which takes its bot's new token in a field under it through `inf:integrations:discord` ("Discord"),
+and a cloud sandbox row whose key was refused,
+which takes another through `inf:integrations:cloud` ("Cloud sandboxes");
+the older request that set a key,
+`inf:integrations:secret`,
+refuses every slot.
 An MCP server's keys move into Secrets too, and its Runs line keeps only references to them ("MCP servers").
 
 The app starts its panels before it builds Secrets, which raises its cards through the crew, and attaches the code-host sign-ins after Secrets.
@@ -1297,7 +1303,10 @@ Its `read` and `write` take the server's own REST paths, starting with `/rest/`,
 
 ## Cloud sandboxes
 
-E2B, boat.dev and Agent37 are connected once and serve every project: one row of kind `cloud-sandboxes` per account, over `src/core/environments/cloudSandboxes.ts` (`providers/cloud/cloudIntegration.ts`).
+E2B,
+boat.dev and Agent37 are connected once and serve every project:
+one row of kind `cloud-sandboxes` per account,
+over `src/core/environments/cloudSandboxes.ts` (`providers/cloud/cloudIntegration.ts`).
 A project never names one: its Runs in says only Cloud sandbox ([Worker environments](worker-environments.md#cloud-sandboxes)).
 The kind is addable where the first mate's computer runs macOS or Linux, and a view that does not list the `cloud-sandboxes` change is given neither the rows nor the kind, as with Discord's.
 

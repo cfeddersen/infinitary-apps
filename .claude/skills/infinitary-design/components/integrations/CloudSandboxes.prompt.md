@@ -35,7 +35,8 @@ There is no action that makes, stops or deletes a sandbox: a task's start and cl
 Paused's detail is "No sandbox starts there until you resume it; running ones go on until they stop".
 "Use first" follows Use on, on every cloud row but the first: new tasks try the accounts in the rows' order.
 Remove, in danger, acts at once when no task has work there.
-Otherwise it opens a question in place that names the tasks: "The work of SHOP-41 comes home from E2B first. Then Infinitary deletes the sandboxes there and forgets the key.", with Remove in danger and the focus on Cancel.
+Otherwise it opens a question in place that names the tasks: "The work of SHOP-41 comes home from E2B first.
+Then Infinitary deletes the sandboxes there and forgets the key.", with Remove in danger and the focus on Cancel.
 When work could not come home, or the provider does not answer, the row stays and its error says which task's or why.
 
 ## The yes

@@ -2,7 +2,14 @@
 
 The migration `src/core/storage/migration-steps/cloud-sandboxes.ts` adds three tables (`docs/worker-environments.md`, "Cloud sandboxes"):
 
-- `cloud_connections`: each account a person connected at a provider, with its name where they gave one, the reference of the entry in Secrets that holds its key, never the key, whether the provider turned that key down, its place in the order, its monthly limit in US dollars and its lease in minutes.
+- `cloud_connections`:
+  each account a person connected at a provider,
+  with its name where they gave one,
+  the reference of the entry in Secrets that holds its key,
+  never the key,
+  whether the provider turned that key down,
+  its place in the order,
+  its monthly limit in US dollars and its lease in minutes.
 - `cloud_yes`: the projects whose code may go to each account, and when the person said so.
   A project with no row has no yes.
 - `cloud_spending`:
