@@ -27,7 +27,8 @@ export type CloudKey = z.infer<typeof cloudKeySchema>;
 export const cloudAccountsSchema = z.object({
   /** Whether the first mate's computer can keep a key at all. */
   canKeep: z.boolean(),
-  keys: z.record(cloudProviderSchema, cloudKeySchema),
+  // Not a record: its JSON Schema requires names it never defines, which a strict validator refuses.
+  keys: z.object({ e2b: cloudKeySchema, boat: cloudKeySchema, agent37: cloudKeySchema }),
 });
 export type CloudAccounts = z.infer<typeof cloudAccountsSchema>;
 
