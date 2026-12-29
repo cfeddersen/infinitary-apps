@@ -196,12 +196,12 @@ async function project() {
   return { task, cwd, evidence, commits };
 }
 
-const environmentId = () =>
-  (
-    JSON.parse(readFileSync(join(root, "tasks", TASK, "environment.json"), "utf8")) as {
-      id: string;
-    }
-  ).id;
+/** The app's own record of the task's machine and of the account it is in. */
+const record = () =>
+  JSON.parse(readFileSync(join(root, "tasks", TASK, "environment.json"), "utf8")) as {
+    id: string;
+    connection: string;
+  };
 
 async function run(enter: string, command: string, cwd: string): Promise<string> {
   const child = spawn(enter, ["-c", `{ ${command}\n} 2>&1`], {
@@ -233,7 +233,7 @@ async function fetched(enter: string, cwd: string): Promise<string> {
 
 /** Its lease ends: the work comes home, and then the provider stops it. */
 async function leaseEnds(): Promise<void> {
-  await hooks.rest(environmentId(), () => true);
+  await hooks.rest(record().id, () => true);
   const [machine] = standIn.machines.values();
   if (machine) {
     await standIn.stop(machine);
@@ -284,10 +284,12 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     const { task, cwd } = await project();
     const { enter } = await environments().open(task);
     await run(enter, "echo here >note.txt", cwd);
+    const machines = [...standIn.machines.keys()];
     first = "e2b-2";
     const again = await environments().open(task);
     expect(await run(again.enter, "cat note.txt", cwd)).toBe("here\n");
-    expect(standIn.machines.size).toBe(1);
+    expect(record().connection).toBe("e2b");
+    expect([...standIn.machines.keys()]).toEqual(machines);
   });
 
   // INF-23026's approved design, Remove: "brings their work home, deletes the sandboxes, then forgets
@@ -307,6 +309,7 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     expect(log && (await text(log.child.stdout as Readable))).toBe("first\n");
     expect([...standIn.machines.keys()]).not.toContain(before);
     expect(standIn.machines.size).toBe(1);
+    expect(record().connection).toBe("e2b-2");
   });
 
   it("keeps the machine and its record when its work could not come home as the account was removed", async () => {

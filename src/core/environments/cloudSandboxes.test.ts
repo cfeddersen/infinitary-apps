@@ -32,6 +32,7 @@ let stand: KeyedService;
 let secrets: ReturnType<typeof integrationKeys>;
 let db: AppDatabase;
 let cloud: CloudSandboxes;
+let environments: TaskEnvironments;
 /** What the integrations' own settings say, by connection. */
 let paused: Set<string>;
 let served: Set<string>;
@@ -39,7 +40,7 @@ let served: Set<string>;
 /** The accounts as the app opens them when it starts, on the platform of that moment. */
 const open = () => {
   const dataDir = scratchDir("cloud-accounts-");
-  const environments = new TaskEnvironments({
+  environments = new TaskEnvironments({
     stateDir: dataDir,
     scriptsDir: "worker-environments",
     owner: "this-app",
@@ -62,6 +63,7 @@ const open = () => {
       served: served.has(id),
     }),
     environments: () => environments,
+    now: () => Date.now(),
     changed: () => {},
     address: stand.url,
     log: () => {},
@@ -87,6 +89,7 @@ afterEach(async () => {
   on.platform = "darwin";
   vi.useRealTimers();
   cloud.dispose();
+  void environments.dispose();
   await stand.close();
   db.close();
 });
@@ -161,7 +164,10 @@ describe("an account at a cloud provider", () => {
     expect(cloud.connections()).toEqual([]);
   });
 
-  it("forgets nothing on Remove while its provider does not answer", async () => {
+  // The driver asks a provider that does not answer five times over five seconds.
+  it("forgets nothing on Remove while its provider does not answer", {
+    timeout: 20_000,
+  }, async () => {
     await cloud.add(e2b);
     await stand.close();
     await expect(cloud.remove("e2b")).rejects.toThrow("nothing was removed");
@@ -173,7 +179,6 @@ describe("an account at a cloud provider", () => {
   // machine stopped still has its work there, and a closed one has none.
   it("names the open tasks that work there, the running ones first", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    cloud = open();
     await cloud.add(e2b);
     spend("e2b", 0.5, "stopped-00000000");
     spend("e2b", 0.5, "closed-00000000");
@@ -283,6 +288,7 @@ describe("a task that no cloud provider can take", () => {
     expect(refused()).toBeUndefined();
     on.platform = "win32";
     cloud.dispose();
+    secrets.restart();
     cloud = open();
     expect(refused()).toBe(
       "This computer runs Windows, where Infinitary cannot run a task in a cloud sandbox yet. In the project’s settings, set Runs in to Working copy, then start the task again.",

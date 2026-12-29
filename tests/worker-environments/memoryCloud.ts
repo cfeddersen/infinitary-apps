@@ -37,6 +37,10 @@ export class MemoryCloud extends MemoryComputer {
     return one;
   }
 
+  #each(): Machine[] {
+    return [...this.machines.keys()].flatMap((handle) => this.#at(handle) ?? []);
+  }
+
   /** One driver process's provider. `step` runs before each operation and again before its answer arrives. */
   provider(
     by: string,
@@ -88,13 +92,13 @@ export class MemoryCloud extends MemoryComputer {
       },
       list: async (tag, value) => {
         await step();
-        return [...this.machines.values()]
+        return this.#each()
           .filter(({ handle, tags }) => tags[tag] === value && !this.unlisted.has(handle))
           .map(found);
       },
       all: async () => {
         await step();
-        return [...this.machines.values()].map(found);
+        return this.#each().map(found);
       },
       remove: async (handle) => {
         await step();
