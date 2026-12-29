@@ -4,7 +4,6 @@ import {
   type CrewActionsView,
   crewApprovalMode,
 } from "@shared/approvalMode";
-import type { CloudChoice } from "@shared/cloudSandboxes";
 import type { HooksChange } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
 import type { ImageGenerationRow } from "@shared/imageGeneration";
@@ -12,7 +11,6 @@ import type { ShareRequest } from "@shared/listingShare";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { projectPanelItemOf } from "@shared/projectPanels";
 import { projectRunbookOf } from "@shared/runbooks";
-import type { CloudProvider } from "@shared/runsIn";
 import type { SummaryPoint, SummaryPointView } from "@shared/summaryPoint";
 import type { VideoGenerationChoice } from "@shared/videoGeneration";
 import {
@@ -173,20 +171,6 @@ export function plainSettingsChannels(
     ): Promise<WebSearchAdded> => {
       const added = await services.webSearchKeys.add(service, key);
       return added.added ? { added: true, view: webSearchSettingsView(services) } : added;
-    },
-    "inf:settings:cloud:get": () => services.cloudSandboxes.accounts(),
-    "inf:settings:cloud:add-key": (provider: CloudProvider, key: string) =>
-      services.cloudSandboxes.addKey(provider, key),
-    "inf:settings:cloud:remove-key": async (provider: CloudProvider) => {
-      await services.cloudSandboxes.removeKey(provider);
-      return services.cloudSandboxes.accounts();
-    },
-    "inf:settings:cloud:project": (repoId: string) => services.cloudSandboxes.project(repoId),
-    "inf:settings:cloud:choose": (repoId: string, choice: CloudChoice) => {
-      if (services.repos.get(repoId)?.kind !== "project")
-        // i18n-exempt: only a hand-made call names no project of the list
-        throw new Error("No such project.");
-      return services.cloudSandboxes.choose(repoId, choice);
     },
     "inf:settings:web-search:remove": async (service: SearchService) => {
       await services.webSearchKeys.remove(service);

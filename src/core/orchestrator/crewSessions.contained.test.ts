@@ -85,7 +85,7 @@ it.each([
   ],
   [
     "its project's code may not go to the provider",
-    "e2b",
+    "cloud",
     saidPart("crewmateCloudNotAllowed", { provider: "E2B" }),
   ],
 ] as const)("opens no session and makes no copy where %s", async (_why, runsIn, refusal) => {
@@ -108,7 +108,7 @@ it("refuses a begun cloud task a model that cannot work there and another comput
     served: async () => ({ accounts: { has: () => true }, modelAccounts: { has: () => true } }),
     moveIn,
   } as unknown as CrewMachines;
-  const { h, opened, crewmate, taskId, task } = await started("e2b", undefined, {
+  const { h, opened, crewmate, taskId, task } = await started("cloud", undefined, {
     machines,
     routedModel: CODEX,
     movePick: ({ override_model_id: named = "" }) => {
@@ -122,11 +122,11 @@ it("refuses a begun cloud task a model that cannot work there and another comput
   for (const model of ["anthropic-claude/claude-opus-5-5", "google-antigravity/gemini-3-pro"])
     expect(await h.supervisor.moves.requestMove(taskId, { by: "captain", model }), model).toEqual({
       ok: false,
-      text: "This model’s own tools work only on the computer, and this task’s commands run at E2B. Choose another model for it.",
+      text: "This model’s own tools work only on the computer, and this task’s commands run in a cloud sandbox. Choose another model for it.",
     });
   const away = await h.supervisor.moves.requestComputerMove(taskId, "mini", "captain");
   expect(away.ok).toBe(false);
-  expect(!away.ok && away.text).toContain("Its tasks run at E2B, which only");
+  expect(!away.ok && away.text).toContain("Its tasks run in a cloud sandbox, which only");
   await tick();
   expect(task()?.model).toBe("openai-codex/gpt-6.1-sol");
   expect(h.sessionSpecs).toHaveLength(1);

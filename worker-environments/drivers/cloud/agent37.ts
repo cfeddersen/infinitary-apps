@@ -128,8 +128,12 @@ export class Agent37 implements Provider {
   }
 
   async list(tag: string, value: string): Promise<Found[]> {
+    return (await this.all()).filter(({ tags }) => tags[tag] === value);
+  }
+
+  async all(): Promise<Found[]> {
     const { body } = await this.#api.ask("/v1/instances");
-    return (body as { data: Listed[] }).data.map(foundIn).filter(({ tags }) => tags[tag] === value);
+    return (body as { data: Listed[] }).data.map(foundIn);
   }
 
   async remove(handle: string): Promise<void> {

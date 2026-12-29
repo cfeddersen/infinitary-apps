@@ -168,6 +168,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:integrations:remove": SAVED_VIEW,
   "inf:integrations:other-account": SAVED_VIEW,
   "inf:integrations:discord": SAVED_VIEW,
+  "inf:integrations:cloud": SAVED_VIEW,
   "inf:integrations:check": HOME_ASKS,
   "inf:integrations:secret": CHECKED_FIRST,
   "inf:integrations:client": CHECKED_FIRST,

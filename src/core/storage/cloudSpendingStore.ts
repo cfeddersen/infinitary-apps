@@ -1,12 +1,3 @@
-import {
-  type CloudChoice,
-  type CloudLimits,
-  type CloudProject,
-  cloudLimitsSchema,
-  DEFAULT_LEASE_MINUTES,
-  DEFAULT_LIMIT_USD,
-} from "@shared/cloudSandboxes";
-import { type CloudProvider, cloudProviderSchema } from "@shared/runsIn";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
 
@@ -24,15 +15,15 @@ type Row = {
   environment: string;
   from_at: number;
   until_at: number;
-  repo_id: string;
+  connection: string;
   month: string;
   hour_micros: number;
   after_micros: number;
 };
 
 /**
- * Each project's yes and limits at cloud providers, and one row for each
- * stretch of time a machine of its runs (docs/saved-data/cloud-sandboxes.md).
+ * One row for each stretch of time a machine runs in an account a person
+ * connected, whichever project it is for (docs/saved-data/cloud-sandboxes.md).
  *
  * A stretch is written before the provider is asked to run or renew a
  * machine, so the bill can never be ahead of the record: whatever becomes of
@@ -46,61 +37,47 @@ export class CloudSpendingStore {
     private readonly now: () => number = Date.now,
   ) {}
 
-  /** What a person set for the project; the defaults, with nobody allowed, until then. */
-  terms(repoId: string): CloudLimits & { allowed: CloudProvider[] } {
-    const row = prepared(
+  /** What the account's machines cost this month, with what the running ones may still cost, in US dollars. */
+  usedUsd(connection: string): number {
+    return this.used(connection, monthOf(this.now())) / MICROS;
+  }
+
+  /** Each machine's share of that, by its environment. */
+  eachUsd(connection: string): Map<string, number> {
+    const month = monthOf(this.now());
+    const each = new Map<string, number>();
+    for (const row of this.reaching(connection, month))
+      each.set(row.environment, (each.get(row.environment) ?? 0) + share(row, month) / MICROS);
+    return each;
+  }
+
+  /** The machines that run now, and the latest each stops. */
+  running(connection: string): { environment: string; until: number }[] {
+    const rows = prepared(
       this.db,
       // i18n-exempt: SQL, never shown
-      "SELECT allowed_json, limit_usd, lease_minutes FROM cloud_terms WHERE repo_id = ?",
-    ).get(repoId) as { allowed_json: string; limit_usd: number; lease_minutes: number } | undefined;
-    if (!row)
-      return { allowed: [], limitUsd: DEFAULT_LIMIT_USD, leaseMinutes: DEFAULT_LEASE_MINUTES };
-    const limits = cloudLimitsSchema.parse({
-      limitUsd: row.limit_usd,
-      leaseMinutes: row.lease_minutes,
-    });
-    const allowed = Object.keys(JSON.parse(row.allowed_json)).flatMap(
-      (name) => cloudProviderSchema.safeParse(name).data ?? [],
-    );
-    return { ...limits, allowed };
+      `SELECT environment, MAX(until_at) AS until FROM cloud_spending
+       WHERE connection = ? AND until_at > ? GROUP BY environment ORDER BY MIN(from_at), environment`,
+    ).all(connection, this.now()) as { environment: string; until: number }[];
+    return rows;
   }
 
-  /** The person's own click: a limit it leaves out stays, whatever the window that sent it last read. */
-  setTerms(repoId: string, { limitUsd, leaseMinutes, allow }: CloudChoice): void {
-    this.db.transaction(() => {
-      const before = this.terms(repoId);
-      const kept = prepared(
-        this.db,
-        // i18n-exempt: SQL, never shown
-        "SELECT allowed_json FROM cloud_terms WHERE repo_id = ?",
-      ).get(repoId) as { allowed_json: string } | undefined;
-      const allowed = JSON.parse(kept?.allowed_json ?? "{}");
-      if (allow) allowed[allow] ??= this.now();
-      prepared(
-        this.db,
-        // i18n-exempt: SQL, never shown
-        `INSERT INTO cloud_terms (repo_id, allowed_json, limit_usd, lease_minutes) VALUES (?, ?, ?, ?)
-         ON CONFLICT (repo_id) DO UPDATE SET allowed_json = excluded.allowed_json,
-           limit_usd = excluded.limit_usd, lease_minutes = excluded.lease_minutes`,
-      ).run(
-        repoId,
-        JSON.stringify(allowed),
-        limitUsd ?? before.limitUsd,
-        leaseMinutes ?? before.leaseMinutes,
-      );
-    })();
-  }
-
-  view(repoId: string): CloudProject {
-    return { ...this.terms(repoId), usedUsd: this.used(repoId, monthOf(this.now())) / MICROS };
+  /** Every machine ever asked of the account, those long gone among them. */
+  environments(connection: string): string[] {
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      "SELECT DISTINCT environment FROM cloud_spending WHERE connection = ?",
+    ).all(connection) as { environment: string }[];
+    return rows.map(({ environment }) => environment);
   }
 
   /**
    * Sets a machine's running time aside from now for `ms`, or longer where an
    * earlier stretch already runs longer. It refuses, and writes nothing, when
-   * any month it reaches into would pass the project's limit.
+   * any month it reaches into would pass the account's limit.
    */
-  reserve(repoId: string, environment: string, price: MachinePrice, ms: number): Reserved {
+  reserve(connection: string, environment: string, price: MachinePrice, ms: number): Reserved {
     return this.db.transaction((): Reserved => {
       const now = this.now();
       const rows = this.stretches(environment);
@@ -126,7 +103,7 @@ export class CloudSpendingStore {
             environment,
             from_at: from,
             until_at: until,
-            repo_id: repoId,
+            connection,
             month: monthOf(from),
             hour_micros: hour,
             after_micros: 0,
@@ -135,9 +112,9 @@ export class CloudSpendingStore {
       }
       (wanted.at(-1) as Row).after_micros = Math.ceil(price.afterLease * MICROS);
 
-      const { limitUsd } = this.terms(repoId);
+      const limitUsd = this.limitUsd(connection);
       for (const month of new Set(wanted.flatMap(monthsOf))) {
-        const used = this.used(repoId, month);
+        const used = this.used(connection, month);
         const total = used - (last ? share(last, month) : 0) + sum(wanted, month);
         if (total > limitUsd * MICROS) return { ok: false, limitUsd, usedUsd: used / MICROS };
       }
@@ -176,13 +153,27 @@ export class CloudSpendingStore {
     })();
   }
 
-  private used(repoId: string, month: string): number {
-    const rows = prepared(
+  /** None for an account that was removed. */
+  private limitUsd(connection: string): number {
+    const row = prepared(
       this.db,
       // i18n-exempt: SQL, never shown
-      "SELECT * FROM cloud_spending WHERE repo_id = ? AND month IN (?, ?)",
-    ).all(repoId, month, monthBefore(month)) as Row[];
-    return sum(rows, month);
+      "SELECT limit_usd FROM cloud_connections WHERE id = ?",
+    ).get(connection) as { limit_usd: number } | undefined;
+    return row?.limit_usd ?? 0;
+  }
+
+  private used(connection: string, month: string): number {
+    return sum(this.reaching(connection, month), month);
+  }
+
+  /** Every stretch that can cost something in the month. */
+  private reaching(connection: string, month: string): Row[] {
+    return prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      "SELECT * FROM cloud_spending WHERE connection = ? AND month IN (?, ?)",
+    ).all(connection, month, monthBefore(month)) as Row[];
   }
 
   private stretches(environment: string): Row[] {
@@ -198,8 +189,8 @@ export class CloudSpendingStore {
       this.db,
       // i18n-exempt: SQL, never shown
       `INSERT OR REPLACE INTO cloud_spending
-         (environment, from_at, until_at, repo_id, month, hour_micros, after_micros)
-       VALUES (@environment, @from_at, @until_at, @repo_id, @month, @hour_micros, @after_micros)`,
+         (environment, from_at, until_at, connection, month, hour_micros, after_micros)
+       VALUES (@environment, @from_at, @until_at, @connection, @month, @hour_micros, @after_micros)`,
     ).run(row);
   }
 

@@ -200,16 +200,24 @@ export class E2b implements Provider {
 
   async list(tag: string, value: string): Promise<Found[]> {
     const metadata = new URLSearchParams({ [tag]: value }).toString();
+    return (await this.#listed({ metadata })).filter(({ tags }) => tags[tag] === value);
+  }
+
+  all(): Promise<Found[]> {
+    return this.#listed({});
+  }
+
+  async #listed(wanted: { metadata?: string }): Promise<Found[]> {
     const all: Found[] = [];
     let next: string | undefined;
     do {
-      const query = new URLSearchParams({ metadata, state: "running,paused", limit: "100" });
+      const query = new URLSearchParams({ ...wanted, state: "running,paused", limit: "100" });
       if (next) query.set("nextToken", next);
       const { body, next: after } = await this.#page(`/v2/sandboxes?${query}`);
       all.push(...(body as Listed[]).map(foundIn));
       next = after;
     } while (next);
-    return all.filter(({ tags }) => tags[tag] === value);
+    return all;
   }
 
   async #page(path: string): Promise<{ body: unknown; next?: string }> {

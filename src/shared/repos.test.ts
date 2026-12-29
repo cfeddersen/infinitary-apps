@@ -235,8 +235,8 @@ describe("Runs on (docs/helper.md)", () => {
   });
 
   // INF-18980's goal, "Each provider's key is kept in Secrets": no other computer is given one.
-  it("keeps a project whose commands run at a cloud provider where that provider's key is", () => {
-    expect(runsHereOnly({ kind: "project", runsIn: "e2b" })).toContain("E2B");
+  it("keeps a project whose commands run in a cloud sandbox where its account's key is", () => {
+    expect(runsHereOnly({ kind: "project", runsIn: "cloud" })).toContain("in a cloud sandbox");
     expect(runsHereOnly({ kind: "project", runsIn: "docker" })).toBe(null);
   });
 

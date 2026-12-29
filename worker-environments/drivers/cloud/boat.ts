@@ -108,10 +108,19 @@ export class Boat implements Provider {
   }
 
   async list(tag: string, value: string): Promise<Found[]> {
+    const tagged = await this.#listed({ label: `${tag}=${value}` });
+    return tagged.filter(({ tags }) => tags[tag] === value);
+  }
+
+  all(): Promise<Found[]> {
+    return this.#listed({});
+  }
+
+  async #listed(wanted: { label?: string }): Promise<Found[]> {
     const all: Found[] = [];
     let cursor: string | undefined;
     do {
-      const query = new URLSearchParams({ label: `${tag}=${value}`, limit: "200" });
+      const query = new URLSearchParams({ ...wanted, limit: "200" });
       if (cursor) query.set("cursor", cursor);
       const { body } = await this.#api.ask(`/sandboxes?${query}`);
       const page = body as {
@@ -121,7 +130,7 @@ export class Boat implements Provider {
       all.push(...page.sandboxes.map(foundIn));
       cursor = page.pageInfo?.hasMore ? (page.pageInfo.nextCursor ?? undefined) : undefined;
     } while (cursor);
-    return all.filter(({ tags }) => tags[tag] === value);
+    return all;
   }
 
   /**

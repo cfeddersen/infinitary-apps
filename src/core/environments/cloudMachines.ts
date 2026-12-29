@@ -1,4 +1,3 @@
-import type { CloudProvider } from "@shared/runsIn";
 import type { CloudDriver, Running } from "../../../worker-environments/drivers/cloud/driver.ts";
 import type { Size } from "../../../worker-environments/drivers/cloud/provider.ts";
 import {
@@ -29,12 +28,21 @@ export type MachineHooks = {
   works(id: string): Promise<void>;
 };
 
+/** What a machine costs time for: a new one, a stopped one's next start, or more time for one that runs. */
+export type MachineTime = "create" | "start" | "renew";
+
 export type CloudMachinesOptions = {
   driver: CloudDriver;
   spending: CloudSpendingStore;
-  /** The project an environment's task belongs to; none for one the record no longer has. */
-  repoOf: (id: string) => string | undefined;
+  /** The account its machines run in, which its costs count against. */
+  connection: string;
+  /** Why the person lets this machine have no such time now; undefined when they do. */
+  refusal: (id: string, time: MachineTime) => string | undefined;
+  /** How long a machine runs on after its last work, as the person has it now. */
+  leaseMinutes: () => number;
   hooks: MachineHooks;
+  /** A machine's running or its cost is not what it was. */
+  changed?: () => void;
   log?: (line: string) => void;
   /** Stand in for this computer's clock in a test. */
   now?: () => number;
@@ -59,11 +67,8 @@ type Machine = {
 // i18n-exempt: said to the crewmate and the first mate as a command's own failure
 const WORDS = {
   shorter: "the person has set a shorter lease since",
-  noProject: "this task's project is no longer on the record",
-  notAllowed: (title: string) =>
-    `the person has not said in Settings that this project's code may go to ${title}`,
   limit: (title: string, used: number, limit: number) =>
-    `this project's machines have used or set aside $${used.toFixed(2)} of the $${limit.toFixed(2)} a month the person allows in Settings, so ${title} starts none now`,
+    `the person's machines at ${title} have used or set aside $${used.toFixed(2)} of the $${limit.toFixed(2)} a month they allow in Settings, so it starts none now`,
 };
 
 const later = (ms: number, run: () => void) => {
@@ -72,10 +77,11 @@ const later = (ms: number, run: () => void) => {
 };
 
 /**
- * One provider's machines within what the person allows
+ * The machines of one account within what the person allows
  * (docs/worker-environments.md, "Cloud sandboxes"). It stands before the
  * driver's create, start, renew and exec, and gives a machine time only when
- * the project's limit has room for all of it.
+ * its project may use the account and the account's limit has room for all of
+ * it.
  *
  * A machine stops one lease after the crewmate last worked in it, by its
  * provider's own clock, whatever becomes of this app. Work moves that end
@@ -109,6 +115,7 @@ export class CloudMachines {
           await driver.destroy(id, owner);
           this.#of.spending.ended(id);
           this.#drop(id);
+          this.#of.changed?.();
           return {};
         }),
     };
@@ -172,9 +179,10 @@ export class CloudMachines {
     }
   }
 
-  /** The lease a new environment's project has now. */
-  leaseSeconds(id: string): number {
-    return this.#terms(id).leaseMs / 1000;
+  /** The lease a new environment gets now. */
+  leaseSeconds(): number {
+    const { leaseMinutes, driver } = this.#of;
+    return Math.min(leaseMinutes() * 60, driver.provider.longestLeaseSeconds);
   }
 
   dispose(): void {
@@ -186,24 +194,24 @@ export class CloudMachines {
     this.#machines.delete(id);
   }
 
-  #terms(id: string): { repoId: string; leaseMs: number } {
-    const { spending, repoOf, driver } = this.#of;
-    const { provider } = driver;
-    const repoId = repoOf(id);
-    if (repoId === undefined) throw providerFailed(WORDS.noProject, false);
-    const { allowed, leaseMinutes } = spending.terms(repoId);
-    if (!allowed.includes(provider.name as CloudProvider))
-      throw providerFailed(WORDS.notAllowed(provider.title), false);
-    return { repoId, leaseMs: Math.min(leaseMinutes * 60, provider.longestLeaseSeconds) * 1000 };
+  #allowed(id: string, time: MachineTime): void {
+    const refusal = this.#of.refusal(id, time);
+    if (refusal !== undefined) throw providerFailed(refusal, false);
   }
 
   /** Sets the cost of a lease that began at `from` aside before anyone asks the provider for it, and gives what is left of it. */
-  #reserve(id: string, size: Size, from = this.#now()): { leaseMs: number; ms: number } {
-    const { spending, driver } = this.#of;
-    const { repoId, leaseMs } = this.#terms(id);
+  #reserve(
+    id: string,
+    time: MachineTime,
+    size: Size,
+    from = this.#now(),
+  ): { leaseMs: number; ms: number } {
+    const { spending, driver, connection } = this.#of;
+    this.#allowed(id, time);
+    const leaseMs = this.leaseSeconds() * 1000;
     const ms = from + leaseMs - this.#now();
     const price = driver.provider.price(size);
-    const reserved = spending.reserve(repoId, id, price, ms + GRANT_MS);
+    const reserved = spending.reserve(connection, id, price, ms + GRANT_MS);
     if (!reserved.ok) {
       const { usedUsd, limitUsd } = reserved;
       throw providerFailed(WORDS.limit(driver.provider.title, usedUsd, limitUsd), false);
@@ -216,17 +224,20 @@ export class CloudMachines {
     // One this app already made is only finished or found again; its time was set aside as it began.
     const already = await this.#seen(id);
     // Left from before the person set a shorter one; its task asks again with that.
-    if (!already && (spec.lease?.seconds ?? 0) > this.leaseSeconds(id))
+    if (!already && (spec.lease?.seconds ?? 0) > this.leaseSeconds())
       throw refused("lease.seconds", WORDS.shorter);
-    const { leaseMs } = already
-      ? this.#terms(id)
-      : this.#reserve(id, driver.provider.size(spec.resources));
+    let leaseMs = this.leaseSeconds() * 1000;
+    if (already) this.#allowed(id, "create");
+    else ({ leaseMs } = this.#reserve(id, "create", driver.provider.size(spec.resources)));
     let environment: Environment;
     try {
       environment = await driver.create(id, spec);
     } catch (error) {
       // Only the provider's own word that there is no machine takes its cost back.
-      if (!mayHaveArrived(error) && !(await this.#seen(id).catch(() => true))) spending.ended(id);
+      if (!mayHaveArrived(error) && !(await this.#seen(id).catch(() => true))) {
+        spending.ended(id);
+        this.#of.changed?.();
+      }
       throw error;
     }
     this.#granted(id, environment, leaseMs);
@@ -248,7 +259,7 @@ export class CloudMachines {
     const known = this.#machines.get(id);
     if (known && !known.doubted) return known;
     const environment = await this.#of.driver.get(id);
-    return this.#granted(id, environment, this.#terms(id).leaseMs);
+    return this.#granted(id, environment, this.leaseSeconds() * 1000);
   }
 
   /** Notes the time a provider gave, and that its cost ends with it. */
@@ -262,6 +273,7 @@ export class CloudMachines {
     Object.assign(machine, { until, leaseMs, doubted: false });
     this.#machines.set(id, machine);
     this.#wind(id, machine);
+    this.#of.changed?.();
     return machine;
   }
 
@@ -296,7 +308,7 @@ export class CloudMachines {
     if (this.#machines.get(id) !== machine || until <= now) return false;
     try {
       // The person can have set another lease since this one was given.
-      if (workedAt + this.#terms(id).leaseMs - until < WORTH_MS) return false;
+      if (workedAt + this.leaseSeconds() * 1000 - until < WORTH_MS) return false;
       await this.#renew(id, workedAt);
       return true;
     } catch (error) {
@@ -309,7 +321,7 @@ export class CloudMachines {
   async #renew(id: string, from?: number): Promise<Environment> {
     const { driver } = this.#of;
     const { size } = await driver.get(id);
-    return this.#give(id, "renew", this.#reserve(id, size, from));
+    return this.#give(id, "renew", this.#reserve(id, "renew", size, from));
   }
 
   /** Asks the provider for the time just set aside. */
@@ -348,7 +360,7 @@ export class CloudMachines {
     const { size, state } = await this.#of.driver.get(id);
     // Its provider's clock can run a little behind this one, and starting a running machine gives it no time.
     const how = state === "ready" ? "renew" : "start";
-    const environment = await this.#give(id, how, this.#reserve(id, size));
+    const environment = await this.#give(id, how, this.#reserve(id, "start", size));
     await this.#of.hooks.woke(id);
     return environment;
   }

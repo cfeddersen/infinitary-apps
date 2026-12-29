@@ -57,9 +57,9 @@ export const REVERSE_MIGRATION_102 =
 export const REVERSE_MIGRATION_68 = `${REVERSE_MIGRATION_102}ALTER TABLE captain_asks DROP COLUMN reply;\n`;
 /** INF-1288's conversation associations, removed before a pre-sessions schema comparison. */
 export const REVERSE_TASK_SESSIONS = "DROP TABLE task_sessions;\n";
-/** Cloud sandboxes' keys, terms and spending, undone: its three tables. */
+/** Cloud sandboxes' accounts, yeses and spending, undone: its three tables. */
 export const REVERSE_CLOUD_SANDBOXES =
-  "DROP TABLE cloud_keys; DROP TABLE cloud_spending; DROP TABLE cloud_terms;\n";
+  "DROP TABLE cloud_connections; DROP TABLE cloud_yes; DROP TABLE cloud_spending;\n";
 /** INF-1296 piece 2's relationship rows, undone: each name back into its shape field. */
 export const REVERSE_TASK_REFERENCES = [
   ["basis", "basis"],

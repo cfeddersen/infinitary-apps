@@ -15,7 +15,7 @@ import { resetWhen } from "@shared/modelWhy";
 import type { ComputerMove } from "@shared/placement";
 import { leftBehindSaid, moveOutOfReachSaid } from "@shared/recordBar";
 import { cloudRunsHereFacts, RUNS_ON_THIS_MAC } from "@shared/repos";
-import { isCloudProvider } from "@shared/runsIn";
+import { CLOUD } from "@shared/runsIn";
 import type { ComputerMoveView, TaskView } from "@shared/tasks";
 import { noSuchComputerWords, takesNoNewWorkSaid } from "@shared/workComputer";
 import { seatTool } from "../axi/appToolWords";
@@ -283,10 +283,10 @@ export class ComputerMoveEligibility {
       return refused && { ...refused, kind: refused.unanswered ? "reach" : "placement" };
     };
     if (to === RUNS_ON_THIS_MAC) return eligible();
-    if (isCloudProvider(record.runsIn))
+    if (record.runsIn === CLOUD)
       return {
         kind: "placement",
-        ...saidLine(saidPart("settingsRunsOnCloudHere", cloudRunsHereFacts(record.runsIn))),
+        ...saidLine(saidPart("settingsRunsOnCloudHere", cloudRunsHereFacts())),
       };
     const machines = this.options.machines;
     if (!machines?.computers().includes(to))

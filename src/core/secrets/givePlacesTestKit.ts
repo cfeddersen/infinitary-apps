@@ -9,11 +9,10 @@ import { OWN_CLIENT_ID, startGoogleStandIn } from "../../../tests/helpers/google
 import { keyedService } from "../../../tests/helpers/keyedServices";
 import { serveSignInNotes } from "../../../tests/helpers/mcpSignInStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.ts";
 import { liveVoiceKeys } from "../call/liveVoiceKeys";
 import { openAiVoiceKey } from "../call/openAiVoiceKey";
 import { decisionPlace } from "../decisions/decisionPlaceTestKit";
-import { cloudKeys } from "../environments/cloudKeys";
+import { cloudSandboxes } from "../environments/cloudSandboxes";
 import { forgeSignInServers } from "../forge";
 import { ForgeSignInStore, ForgeSignIns } from "../forge/signIns";
 import { startHomeSignIns } from "../forge/signInValues";
@@ -26,9 +25,9 @@ import {
   mcpIntegration,
 } from "../integrations";
 import type { IntegrationBinding } from "../integrations/binding";
+import { cloudIntegration } from "../integrations/providers/cloud/cloudIntegration";
 import { discordIntegration } from "../integrations/providers/discord/discordIntegration";
 import { searchKeys } from "../search/searchKeys";
-import { CloudKeyStore } from "../storage/cloudKeyStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { USAGE_CONNECTION_FILE, usageConnection } from "../usageReport/usageConnection";
 import type { GiveConnections, SecretGiveEnded, SecretGiveRequest } from "./give";
@@ -72,7 +71,7 @@ export function home() {
   const settings = new SettingsStore(db);
   return {
     f,
-    cloudStore: new CloudKeyStore(db),
+    db,
     heard,
     failures,
     settings,
@@ -169,23 +168,37 @@ export const PLACES: Record<string, (h: GiveHome) => Promise<Joined>> = {
   },
   "cloud-sandboxes": async (h) => {
     const stand = await keyed("e2b");
-    const keys = cloudKeys({
+    const sandboxes = cloudSandboxes({
+      db: h.db,
       secrets: h.f.settings,
-      store: h.cloudStore,
+      dataDir: h.root,
+      resourcesDir: h.root,
+      taskOf: () => undefined,
+      standing: () => undefined,
+      environments: () => ({ account, leave: async () => {} }),
+      changed: () => {},
       address: stand.url,
+      log: () => {},
     });
-    const machines = PROVIDERS.e2b({
-      withKey: keys.withKey("e2b"),
-      folder: h.root,
-      env: () => hostEnv(),
-      address: stand.url,
-    });
+    const account = async (id: string) => {
+      const none = async () => {};
+      const hosts = sandboxes.clouds.hosts(id, { woke: none, rest: none, works: none });
+      // i18n-exempt: a test's own failure, never shown to a person
+      if (!hosts) throw new Error(`No account ${id}`);
+      return hosts.account().finally(() => hosts.close());
+    };
+    stops.push(sandboxes.dispose);
+    integrated(h, (changed) =>
+      cloudIntegration({ sandboxes, projectName: () => undefined, changed }),
+    );
     return {
       ...stand,
-      to: { place: "cloud-sandboxes", name: "e2b" },
+      to: { place: "cloud-sandboxes", with: { provider: "e2b" } },
+      // i18n-exempt: a test connection's own name, never shown to a person
+      saved: { place: "cloud-sandboxes", name: "E2B" },
       // i18n-exempt: the words the card must show, never shown from here
       shown: { name: "E2B", field: "API key" },
-      use: () => stand.took(() => machines.list("environment", "none")),
+      use: () => stand.took(() => sandboxes.reaches("e2b")),
     };
   },
   "decision-model": async (h) => {

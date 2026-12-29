@@ -1,6 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { backendEnters } from "@shared/providers";
-import { RUNTIME_NAMES } from "@shared/runsIn";
+import { CLOUD } from "@shared/runsIn";
 import { SaidError } from "../../shared/i18n/saidError";
 import { containedCrewSpec } from "../axi/crewCommandTool";
 import { APP_COMMAND_TOOL_NAME } from "../axi/names";
@@ -9,8 +9,7 @@ import type { BoundTool, ToolOutput } from "../session/tools";
 import { type BranchApart, syncTaskClone } from "../workspace/taskClone";
 import { PROJECT_BRANCH_REF } from "../workspace/workspaceRefs";
 import { notEntered } from "./runtimeFacts";
-import type { TaskEnvironments } from "./taskEnvironments";
-import type { TaskFiles } from "./taskFiles";
+import type { InsideTaskFiles, TaskEnvironments } from "./taskEnvironments";
 
 // i18n-exempt: said to the first mate and an agent as an open's failure
 const NOT_HERE =
@@ -33,7 +32,7 @@ export async function containedOpen(
   if (!backendEnters(spec.binding.backend, runtime)) throw new SaidError(notEntered(runtime));
   // A runtime makes a missing shared folder itself, as root on some computers.
   for (const folder of folders) await mkdir(folder, { recursive: true, mode: 0o700 });
-  const { enter, inside } = await environments
+  const { name, enter, inside } = await environments
     .open({
       taskId: spec.owner,
       runtime,
@@ -48,7 +47,7 @@ export async function containedOpen(
     });
   const contained = containedCrewSpec(spec, {
     enter,
-    runtime,
+    ...(runtime === CLOUD ? { runtime, name } : { runtime }),
     ...(inside ? { inside: { start: inside.start, give: () => inside.files.give() } } : {}),
   });
   const withFiles = (tool: BoundTool) => (inside ? aroundFiles(tool, inside.files) : tool);
@@ -82,7 +81,7 @@ function afterSync(tool: BoundTool, cwd: string): BoundTool {
 }
 
 /** Any of the app's tools can name a file, and the task's are inside (`TaskFiles`). */
-function aroundFiles(tool: BoundTool, files: TaskFiles): BoundTool {
+function aroundFiles(tool: BoundTool, files: InsideTaskFiles): BoundTool {
   return {
     ...tool,
     run: async (params, signal) => {

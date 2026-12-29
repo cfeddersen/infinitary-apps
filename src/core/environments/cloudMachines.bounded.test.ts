@@ -2,13 +2,14 @@ import { afterAll, describe, expect, it } from "vitest";
 import { MemoryCloud } from "../../../tests/worker-environments/memoryCloud";
 import { CloudDriver, type Running } from "../../../worker-environments/drivers/cloud/driver.ts";
 import { EnvironmentError, providerFailed } from "../../../worker-environments/lib/protocol.ts";
+import { CloudConnectionStore } from "../storage/cloudConnectionStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import { type AppDatabase, openInMemoryDatabase } from "../storage/db";
 import { CloudMachines } from "./cloudMachines";
 
-// Formal verification (bounded check), intent: INF-18980's goal - "Each project has a spending limit
-// and a lease the person sets", "spending and lease renewals never pass the person's limits",
-// "nothing keeps billing after a task closes".
+// Formal verification (bounded check), intent: INF-18980's goal - "spending and lease
+// renewals never pass the person's limits", "nothing keeps billing after a task closes" - and
+// INF-23026's design, by which the limit and the lease are the account's.
 // Rules: 1. A machine is never given longer than the lease the person has set. 2. With no command
 // running, it stops at the latest one lease after the crewmate last worked in it, or the app started
 // it to read what is inside. 3. What it was given never costs more than the limit the person has
@@ -24,7 +25,7 @@ const START = new Date(2026, 5, 10, 9).getTime();
 /** Two leases of half an hour and a half fit, at a dollar an hour. */
 const LIMIT = 1.25;
 const ID = "task-1a2b3c4d";
-const REPO = "project";
+const ACCOUNT = "e2b";
 
 /** A clock that runs what is due, in order. */
 class Clock {
@@ -63,6 +64,7 @@ type Given = { from: number; until: number };
 class World {
   readonly clock = new Clock();
   readonly cloud = new MemoryCloud(this.clock.now);
+  readonly accounts: CloudConnectionStore;
   readonly store: CloudSpendingStore;
   readonly given: Given[] = [];
   machines: CloudMachines;
@@ -76,7 +78,9 @@ class World {
   broken: string[] = [];
 
   constructor(db: AppDatabase) {
-    db.exec("DELETE FROM cloud_spending; DELETE FROM cloud_terms");
+    db.exec("DELETE FROM cloud_spending; DELETE FROM cloud_connections");
+    this.accounts = new CloudConnectionStore(db);
+    this.accounts.add({ id: ACCOUNT, provider: "e2b", ref: "kept" });
     this.store = new CloudSpendingStore(db, this.clock.now);
     this.set();
     this.cloud.granting = (seconds) => {
@@ -94,7 +98,7 @@ class World {
 
   set() {
     const { limitUsd, leaseMinutes } = this;
-    this.store.setTerms(REPO, { limitUsd, leaseMinutes, allow: "e2b" });
+    this.accounts.setLimits(ACCOUNT, { limitUsd, leaseMinutes });
   }
 
   make(): CloudMachines {
@@ -112,7 +116,9 @@ class World {
     return new CloudMachines({
       driver,
       spending: this.store,
-      repoOf: () => REPO,
+      connection: ACCOUNT,
+      refusal: () => undefined,
+      leaseMinutes: () => this.leaseMinutes,
       hooks: { woke: async () => {}, rest: async () => {}, works: async () => {} },
       now: this.clock.now,
       later: this.clock.later,

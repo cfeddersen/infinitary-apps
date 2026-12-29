@@ -307,8 +307,11 @@ export class CloudStandIn {
       return reply(response, 200, { operation: { id, status: "pending" } });
     }
     if (!id && method === "GET") {
-      const [name = "", value] = (url.searchParams.get("label") ?? "").split("=");
-      const all = [...this.machines.values()].filter(({ tags }) => tags[name] === value);
+      const label = url.searchParams.get("label");
+      const [name = "", value] = (label ?? "").split("=");
+      const all = [...this.machines.values()].filter(
+        ({ tags }) => label === null || tags[name] === value,
+      );
       return reply(response, 200, {
         sandboxes: all.map((machine) => shown(machine).sandbox),
         pageInfo: { hasMore: false, nextCursor: null },

@@ -12,7 +12,7 @@ import { englishOf, type Said, type SaidPart, said } from "./i18n/said";
 import { placementRequirementsSchema } from "./placement";
 import { repoFileSettingsSchema } from "./projectFiles";
 import { rigorSchema } from "./rigor";
-import { type CloudProvider, isCloudProvider, RUNTIME_NAMES, runsInSchema } from "./runsIn";
+import { CLOUD, runsInSchema } from "./runsIn";
 import { goesIntoOwnBranch, type WorkingBranchProject, workingBranchSchema } from "./workingBranch";
 
 /**
@@ -651,24 +651,20 @@ export function ownsBatches(delivery: RepoDelivery, repo: Pick<RepoView, "host">
   return delivery === "queue-pr" && hostTakesBatches(repo.host);
 }
 
-/** Why nothing but the first mate's computer runs a task whose commands run at a cloud provider. */
-export const cloudRunsHereFacts = (provider: CloudProvider) => ({
-  provider: RUNTIME_NAMES[provider],
-  here: hereWords().this,
-});
-export const cloudRunsOnlyHere = (provider: CloudProvider): string =>
-  m.settingsRunsOnCloudHere(cloudRunsHereFacts(provider));
+/** Why nothing but the first mate's computer runs a task whose commands run in a cloud sandbox. */
+export const cloudRunsHereFacts = () => ({ here: hereWords().this });
+export const cloudRunsOnlyHere = (): string => m.settingsRunsOnCloudHere(cloudRunsHereFacts());
 
 /**
  * Why a project's tasks can run only on this Mac, or null when its Runs on
  * may name another computer: the personal workspace builds in place here,
- * and a cloud provider is reached from here alone, where its key is kept.
+ * and a cloud sandbox is reached from here alone, where its account's key is kept.
  * A project with no origin runs elsewhere too, its history sent there from
  * this Mac (docs/helper.md, "Its working copies").
  */
 export function runsHereOnly(repo: Pick<RepoView, "kind" | "runsIn">): string | null {
   if (repo.kind === "personal") return `The personal workspace stays on ${HERE.this}.`;
-  if (isCloudProvider(repo.runsIn)) return cloudRunsOnlyHere(repo.runsIn);
+  if (repo.runsIn === CLOUD) return cloudRunsOnlyHere();
   return null;
 }
 

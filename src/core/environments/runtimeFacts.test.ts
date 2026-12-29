@@ -93,8 +93,8 @@ describe("a start whose commands run in a container", () => {
   // INF-18980's goal: "Only Pi-run crewmates reach cloud sandboxes in this piece."
   it("goes to a cloud provider only with a model the app itself runs the tools of", async () => {
     const open = { refusal: async () => undefined };
-    expect(await refusal("e2b", "openai-codex", open)).toBeUndefined();
+    expect(await refusal("cloud", "openai-codex", open)).toBeUndefined();
     for (const provider of ["anthropic-claude", "google-antigravity"])
-      expect(await refusal("e2b", provider, open), provider).toMatch(/E2B/);
+      expect(await refusal("cloud", provider, open), provider).toMatch(/cloud sandbox/);
   });
 });

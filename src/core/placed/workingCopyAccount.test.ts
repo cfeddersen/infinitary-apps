@@ -146,9 +146,9 @@ describe("a placed start for a task whose commands run in a container", () => {
   });
 
   // INF-18980's goal, "Each provider's key is kept in Secrets": no other computer is given one.
-  it("sends no other computer a task that runs at a cloud provider", async () => {
-    const { start, sent } = copies(["project-runs-in"], made, "e2b");
-    await expect(start()).rejects.toThrow(/run at E2B/);
+  it("sends no other computer a task that runs in a cloud sandbox", async () => {
+    const { start, sent } = copies(["project-runs-in"], made, "cloud");
+    await expect(start()).rejects.toThrow(/run in a cloud sandbox/);
     expect(sent).toEqual([]);
   });
 

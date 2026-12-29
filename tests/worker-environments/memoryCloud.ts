@@ -92,6 +92,10 @@ export class MemoryCloud extends MemoryComputer {
           .filter(({ handle, tags }) => tags[tag] === value && !this.unlisted.has(handle))
           .map(found);
       },
+      all: async () => {
+        await step();
+        return [...this.machines.values()].map(found);
+      },
       remove: async (handle) => {
         await step();
         if (this.machines.delete(handle)) saw("remove", handle);

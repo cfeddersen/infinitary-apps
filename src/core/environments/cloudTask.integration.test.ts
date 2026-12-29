@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
+import type { Readable } from "node:stream";
 import { text } from "node:stream/consumers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apartExec } from "../../../tests/helpers/apartExec";
@@ -16,6 +17,7 @@ import { type GitHttpHost, startGitHttpHost } from "../../../tests/helpers/gitHt
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CloudStandIn, KEY } from "../../../tests/worker-environments/cloudStandIn";
 import { configureGitRoute } from "../hostEnv";
+import { CloudConnectionStore } from "../storage/cloudConnectionStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import { type AppDatabase, openInMemoryDatabase } from "../storage/db";
 import { git } from "../workspace/git";
@@ -23,7 +25,7 @@ import { configureInsideCopies } from "../workspace/insideCopy";
 import { makeTaskClone, syncTaskClone } from "../workspace/taskClone";
 import { cloudHosts } from "./cloudDriver";
 import type { MachineHooks } from "./cloudMachines";
-import { TaskEnvironments } from "./taskEnvironments";
+import { TaskEnvironments, TasksStay } from "./taskEnvironments";
 
 /**
  * A task at a cloud provider from open to close (INF-18980's goal: "Destroy
@@ -42,7 +44,8 @@ vi.mock("../utilityQos", async (importOriginal) =>
 );
 
 const TASK = "t1";
-const REPO = "project";
+/** Two accounts at E2B, whose machines the stand-in keeps together. */
+const ACCOUNTS = ["e2b", "e2b-2"];
 const ME = ["-c", "user.name=Crew", "-c", "user.email=crew@example.test"];
 
 let root: string;
@@ -56,7 +59,10 @@ let hooks: MachineHooks;
 let key: string;
 /** How often the provider has answered the driver. */
 let answers: number;
-let projectOfTask: string;
+/** Why the task may start nowhere now, as the account's own rules say. */
+let barred: string | undefined;
+/** The account a new task starts in. */
+let first: string;
 /** The app's git endpoint, for a task's key alone. */
 let endpoint: GitHttpHost;
 
@@ -68,10 +74,9 @@ beforeEach(async () => {
   opened = [];
   key = KEY;
   answers = 0;
-  projectOfTask = REPO;
+  barred = undefined;
+  first = "e2b";
   mkdirSync(join(root, "scripts/drivers"), { recursive: true });
-  // The folder of a used provider, by which a sweep knows to ask it.
-  mkdirSync(join(root, "state/e2b"), { recursive: true });
   symlinkSync(resolve("worker-environments/helpers"), join(root, "scripts/helpers"));
   endpoint = await startGitHttpHost((sent) => sent === `Basic ${btoa("infinitary:the-tasks-key")}`);
   endpoint.setRoot(join(root, "hosted"));
@@ -80,7 +85,8 @@ beforeEach(async () => {
   address = await standIn.open(join(root, "ssh"));
   db = openInMemoryDatabase();
   spending = new CloudSpendingStore(db);
-  spending.setTerms(REPO, { limitUsd: 10, leaseMinutes: 15, allow: "e2b" });
+  const accounts = new CloudConnectionStore(db);
+  for (const id of ACCOUNTS) accounts.add({ id, provider: "e2b", ref: id });
   writeFileSync(join(root, "key"), "the-tasks-key\n");
   gitRouteHere(Number(port), join(root, "key"));
 });
@@ -138,11 +144,18 @@ function environments(): TaskEnvironments {
     folderOf: (taskId) => join(root, "tasks", taskId),
     runsInside: () => true,
     cloud: {
+      connections: () => ACCOUNTS,
+      name: () => "E2B",
       refusal: () => undefined,
-      hosts: (provider, given) => {
+      choose: () => {
+        if (barred) throw new Error(barred);
+        return first;
+      },
+      hosts: (connection, given) => {
         hooks = given;
         return cloudHosts({
-          provider,
+          provider: "e2b",
+          connection,
           stateDir,
           execScript: resolve("worker-environments/drivers/cloud/exec.sh"),
           owner: "this-app",
@@ -152,7 +165,8 @@ function environments(): TaskEnvironments {
             return answer;
           },
           spending,
-          repoOf: () => projectOfTask,
+          refusal: () => barred,
+          leaseMinutes: () => 15,
           hooks: given,
           address,
         });
@@ -177,7 +191,7 @@ async function project() {
   const evidence = join(folder, "evidence");
   mkdirSync(evidence, { recursive: true });
   await makeTaskClone({ cwd, repoDir: repo, branch: "inf/task", taskId: TASK });
-  const task = { taskId: TASK, runtime: "e2b" as const, cwd, folders: [evidence] };
+  const task = { taskId: TASK, runtime: "cloud" as const, cwd, folders: [evidence] };
   const commits = () => git(repo, ["log", "--format=%s", "main..inf/task"]);
   return { task, cwd, evidence, commits };
 }
@@ -253,16 +267,59 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     expect(standIn.machines.size).toBe(0);
   });
 
-  // INF-18980's goal: "The app asks once per project before that project's code first leaves the computer."
-  it("asks the provider for nothing before the project's own yes, though another project has one", async () => {
+  // INF-23026's approved design: "A project's code goes only to a connected provider that is not
+  // paused and serves it by Use on. A yes the captain clicked must also name that provider."
+  it("asks the provider for nothing while no account may take the task", async () => {
     const { task } = await project();
-    projectOfTask = "another-project";
-    await expect(environments().open(task)).rejects.toThrow(/E2B/);
+    barred = "not yet";
+    await expect(environments().open(task)).rejects.toThrow("not yet");
     expect(standIn.calls).toEqual([]);
-    expect(standIn.machines.size).toBe(0);
-    spending.setTerms(projectOfTask, { allow: "e2b" });
+    barred = undefined;
     await environments().open(task);
     expect(standIn.machines.size).toBe(1);
+  });
+
+  // INF-23026's approved design: "A started task keeps its provider."
+  it("stays in its account though another comes first since", async () => {
+    const { task, cwd } = await project();
+    const { enter } = await environments().open(task);
+    await run(enter, "echo here >note.txt", cwd);
+    first = "e2b-2";
+    const again = await environments().open(task);
+    expect(await run(again.enter, "cat note.txt", cwd)).toBe("here\n");
+    expect(standIn.machines.size).toBe(1);
+  });
+
+  // INF-23026's approved design, Remove: "brings their work home, deletes the sandboxes, then forgets
+  // the key"; its tasks go on in the next account.
+  it("has its work home when the person removes its account, and goes on in another", async () => {
+    const { task, cwd, commits } = await project();
+    const app = environments();
+    const { enter, inside } = await app.open(task);
+    await run(enter, "git commit -q --allow-empty -m first", cwd);
+    const [before] = standIn.machines.keys();
+    first = "e2b-2";
+    await app.leave("e2b", [TASK], false);
+    expect(await commits()).toBe("first");
+    expect(standIn.machines.size).toBe(0);
+
+    const log = await inside?.start(["git", "-C", cwd, "log", "-1", "--format=%s"]);
+    expect(log && (await text(log.child.stdout as Readable))).toBe("first\n");
+    expect([...standIn.machines.keys()]).not.toContain(before);
+    expect(standIn.machines.size).toBe(1);
+  });
+
+  it("keeps the machine and its record when its work could not come home as the account was removed", async () => {
+    const { task, cwd, commits } = await project();
+    const app = environments();
+    const { enter } = await app.open(task);
+    await run(enter, "git commit -q --allow-empty -m first", cwd);
+    key = "a key the provider refuses";
+    await expect(app.leave("e2b", [TASK], true)).rejects.toThrow(TasksStay);
+    expect(standIn.machines.size).toBe(1);
+    key = KEY;
+    await app.close(TASK);
+    expect(await commits()).toBe("first");
   });
 
   it("starts again with the crewmate's next command, whose work is brought home before the close destroys it", async () => {
@@ -335,7 +392,7 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     await run(enter, "git commit -q --allow-empty -m inside", cwd);
     key = "a key the provider refuses";
     await expect(first.close(TASK)).rejects.toThrow();
-    expect(await environments().sweep(() => false)).toEqual(["e2b"]);
+    expect(await environments().sweep(() => false)).toEqual(["cloud"]);
     expect(standIn.machines.size).toBe(1);
     key = KEY;
     expect(await environments().sweep(() => false)).toEqual([]);

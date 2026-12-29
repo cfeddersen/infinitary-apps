@@ -1,13 +1,15 @@
 import { afterAll, describe, expect, it } from "vitest";
+import { CloudConnectionStore } from "./cloudConnectionStore";
 import { CloudSpendingStore, type MachinePrice } from "./cloudSpendingStore";
 import { type AppDatabase, openInMemoryDatabase } from "./db";
 
-// Formal verification (bounded check), intent: INF-18980's goal - "Each project has a spending limit
-// and a lease the person sets", "spending and lease renewals never pass the person's limits".
+// Formal verification (bounded check), intent: INF-23026's approved design - "With the
+// limit on the provider, all its projects' sandboxes never cost more in a month than that limit, by
+// list prices" - and INF-18980's goal, "spending and lease renewals never pass the person's limits".
 // Rule: whatever order machines are started, renewed, stopped early, closed or left alone in, and
-// whatever the person sets meanwhile, what a project's machines can cost in a calendar month never
+// whatever the person sets meanwhile, what an account's machines can cost in a calendar month never
 // passes the limit that stood when the last of that cost was allowed.
-// Bound: every order of up to 5 of the steps below, on two machines of one project and the real
+// Bound: every order of up to 5 of the steps below, on two machines of one account and the real
 // store, from an ordinary day and from the last hour of a month.
 // Not reached: a provider that charges more than its published price or runs a machine past its
 // lease, and a computer whose clock is set back. The lease itself is checked where it is given
@@ -58,9 +60,9 @@ class Bill {
   }
 }
 
-type World = { bill: Bill; store: CloudSpendingStore };
-const set = ({ bill, store }: World) =>
-  store.setTerms("project", {
+type World = { bill: Bill; accounts: CloudConnectionStore; store: CloudSpendingStore };
+const set = ({ bill, accounts }: World) =>
+  accounts.setLimits("e2b", {
     limitUsd: bill.limitUsd,
     leaseMinutes: (bill.leaseMs / 60_000) as 15 | 30 | 60,
   });
@@ -71,7 +73,7 @@ const run =
   ({ bill, store }: World) => {
     const machine = bill.machines[name] as Machine;
     if (machine.gone !== undefined) return;
-    if (!store.reserve("project", name, PRICE, bill.leaseMs).ok) return;
+    if (!store.reserve("e2b", name, PRICE, bill.leaseMs).ok) return;
     const until = bill.now + bill.leaseMs;
     const last = machine.runs.at(-1);
     if (last && last[1] > bill.now) last[1] = Math.max(last[1], until);
@@ -122,18 +124,20 @@ function* orders(length: number): Generator<string[]> {
     for (const step of Object.keys(STEPS)) yield [...rest, step];
 }
 
-describe("a project's limits at a cloud provider", () => {
+describe("an account's limit at a cloud provider", () => {
   const db: AppDatabase = openInMemoryDatabase();
   afterAll(() => db.close());
 
-  it.each(Object.entries(STARTS))("are never passed in any order from %s", (_, from) => {
+  it.each(Object.entries(STARTS))("is never passed in any order from %s", (_, from) => {
     let checked = 0;
     let refused = 0;
     for (const order of orders(5)) {
-      db.exec("DELETE FROM cloud_spending; DELETE FROM cloud_terms");
+      db.exec("DELETE FROM cloud_spending; DELETE FROM cloud_connections");
       const bill = new Bill(from);
       const store = new CloudSpendingStore(db, () => bill.now);
-      const world = { bill, store };
+      const accounts = new CloudConnectionStore(db);
+      accounts.add({ id: "e2b", provider: "e2b", ref: "kept" });
+      const world = { bill, accounts, store };
       set(world);
       for (const name of order) {
         const before = MONTHS.map(([start, end]) => bill.cost(start, end));

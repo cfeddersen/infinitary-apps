@@ -1589,7 +1589,8 @@ Do not repeat this call; read ${name} to check what happened first.`
    * Forget the connection's sign-in and its settings, and for a kind that
    * keeps words from outside, what agents read through it. The binding first
    * tells the place to forget it where it can (Google's revocation), and
-   * the row goes whatever the place answered.
+   * the row goes whatever the place answered, unless the binding refuses
+   * because work of the person's would be lost with it.
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
@@ -1604,6 +1605,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     try {
       await row.binding.remove(row.connection.id);
     } catch (error) {
+      if (error instanceof IntegrationRefusal) throw error;
       console.warn(
         `[integrations] ${id} could not be signed out where it lives; forgetting it here: ${error instanceof Error ? error.message : String(error)}`,
       );
@@ -1665,6 +1667,11 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.changed();
   }
 
+  /** `ConnectionUseOnGate.standing`. */
+  standing(id: string, project: string | null): ReturnType<ConnectionUseOnGate["standing"]> {
+    return this.useOn.standing(id, project);
+  }
+
   /** Something a row reads changed (a sign-in, its health): push the whole view. */
   changed(): IntegrationsView {
     const view = this.view();
@@ -1719,6 +1726,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.blocked ? { blocked: true as const } : {}),
       ...(row.connection.outOfCredits ? { outOfCredits: true as const } : {}),
       ...(row.connection.discord ? { discord: row.connection.discord } : {}),
+      ...(row.connection.cloud ? { cloud: row.connection.cloud } : {}),
       ...(row.binding.client ? { client: row.binding.client(row.connection.id) } : {}),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       groupRules: [...(reads.groupRules()[row.ref]?.allow ?? [])],

@@ -1025,7 +1025,12 @@ const actionLines = {
     "integrations",
     "hands",
     "The captain enters or removes an integration's key in Settings → Integrations, never in a message, a card or a task; integrations shows only whether each is kept.",
-    ["inf:integrations:secret", "inf:integrations:client", "inf:integrations:discord"],
+    [
+      "inf:integrations:secret",
+      "inf:integrations:client",
+      "inf:integrations:discord",
+      "inf:integrations:cloud",
+    ],
     "settings",
     "integration key changed",
   ),

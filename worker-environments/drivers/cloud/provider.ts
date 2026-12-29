@@ -65,6 +65,8 @@ export interface Provider {
   inspect(handle: string): Promise<Found | undefined>;
   /** Every machine of this account that carries the tag. */
   list(tag: string, value: string): Promise<Found[]>;
+  /** Every machine of this account, whoever made it. */
+  all(): Promise<Found[]>;
   /** Resolves once the provider has let the machine and its disk go; one already gone is no failure. */
   remove(handle: string): Promise<void>;
   start(handle: string, leaseSeconds: number): Promise<void>;

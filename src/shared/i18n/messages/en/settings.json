@@ -2620,7 +2620,7 @@
   "settingsRunsOnAnotherUser": "As another user",
   "settingsRunsOnAutomaticDescription": "Choose a compatible computer with room for each new task. A started task stays there unless that computer's hours end or its heavy run waits too long in line.",
   "settingsRunsOnAutomatically": "automatically",
-  "settingsRunsOnCloudHere": "Its tasks run at {provider}, which only {here} reaches, since it keeps the key.",
+  "settingsRunsOnCloudHere": "Its tasks run in a cloud sandbox, which only {here} reaches, since it keeps the key.",
   "settingsRunsOnDescription": "Where its tasks run. While that computer is out of reach they wait, and never run on this computer instead.",
   "settingsRunsOnLabel": "Runs on",
   "settingsRunsOnNoSignIns": "no sign-ins yet",

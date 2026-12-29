@@ -470,10 +470,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     },
   },
   "src/shared/cloudSandboxes.ts": {
-    // It stands filled in on the form whose button is the person's yes (docs/worker-environments.md, "What a person allows").
+    // It stands in the row of an account the person connected (docs/integrations.md, "Cloud sandboxes").
     DEFAULT_LIMIT_USD: {
       rests: "consent",
-      way: "the person sets another amount as they allow the provider, or later in the project's settings",
+      way: "the person sets another amount in the account's row in Settings → Integrations",
     },
   },
   "src/shared/feedback.ts": {

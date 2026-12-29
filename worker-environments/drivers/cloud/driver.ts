@@ -63,6 +63,11 @@ function factsOf({ tags }: Found): Facts | undefined {
   }
 }
 
+export type Account = {
+  environments: Environment[];
+  others: Pick<Found, "handle" | "running">[];
+};
+
 export type Running = Stream & {
   /** Ends the command and everything it started. */
   stop(): Promise<void>;
@@ -302,7 +307,25 @@ export class CloudDriver {
   }
 
   async list(owner: string): Promise<Environment[]> {
-    const tagged = await this.provider.list(OWNER, sha256(owner));
+    return this.#told(owner, await this.provider.list(OWNER, sha256(owner)));
+  }
+
+  /** The whole account: the owner's environments, and of every other machine only its name and whether it runs. */
+  async account(owner: string): Promise<Account> {
+    const mine = sha256(owner);
+    const all = await this.provider.all();
+    return {
+      environments: await this.#told(
+        owner,
+        all.filter(({ tags }) => tags[OWNER] === mine),
+      ),
+      others: all
+        .filter(({ tags }) => tags[OWNER] !== mine)
+        .map(({ handle, running }) => ({ handle, running })),
+    };
+  }
+
+  async #told(owner: string, tagged: readonly Found[]): Promise<Environment[]> {
     const all = [...tagged, ...(await this.#unlisted(owner, tagged))];
     const listed = await Promise.all(
       all.map(async (found) => {

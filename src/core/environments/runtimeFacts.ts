@@ -1,9 +1,9 @@
 import { providerEnters } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import {
+  CLOUD,
   type ContainerRuntime,
   type EnvironmentKind,
-  isCloudProvider,
   RUNTIME_NAMES,
   type RuntimeFact,
 } from "@shared/runsIn";
@@ -82,9 +82,7 @@ export async function refuseUncontained(
 
 /** What a person reads when a model's provider does not work in the task's environment (`backendEnters`). */
 export function notEntered(runtime: EnvironmentKind): SaidPart {
-  return isCloudProvider(runtime)
-    ? saidPart("crewmateCloudOtherModel", { provider: RUNTIME_NAMES[runtime] })
-    : saidPart("crewmateContainerNoAntigravity");
+  return saidPart(runtime === CLOUD ? "crewmateCloudOtherModel" : "crewmateContainerNoAntigravity");
 }
 
 /**

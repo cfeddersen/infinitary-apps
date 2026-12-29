@@ -1,103 +1,403 @@
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import type {
-  CloudAccounts,
-  CloudChoice,
-  CloudKeyAdded,
-  CloudProject,
+import {
+  CLOUD_NAMES,
+  type CloudLimits,
+  type CloudProvider,
+  type IntegrationCloudView,
 } from "@shared/cloudSandboxes";
 import { formatUsd } from "@shared/costLimit";
-import { type CloudProvider, RUNTIME_NAMES } from "@shared/runsIn";
+import { formatList } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
+import type { Account } from "../../../worker-environments/drivers/cloud/driver.ts";
+import type { Price } from "../../../worker-environments/drivers/cloud/provider.ts";
 import { PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.ts";
-import { type SaidPart, saidPart } from "../../shared/i18n/said";
+import { englishOf, type SaidPart, saidPart } from "../../shared/i18n/said";
+import { SaidError } from "../../shared/i18n/saidError";
 import { hostEnv } from "../hostEnv";
+import type { IntegrationKeys } from "../integrations/secrets";
 import { hostPlatform } from "../platform";
-import { CloudKeyStore } from "../storage/cloudKeyStore";
+import { type CloudConnection, CloudConnectionStore } from "../storage/cloudConnectionStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import type { AppDatabase } from "../storage/db";
-import { type CloudHosts, cloudHosts } from "./cloudDriver";
-import { type CloudKeysDeps, cloudKeys } from "./cloudKeys";
-import { GRANT_MS, type MachineHooks } from "./cloudMachines";
+import { cloudFolder, cloudHosts } from "./cloudDriver";
+import { CLOUD_CONSUMER, cloudKeys } from "./cloudKeys";
+import { GRANT_MS, type MachineTime } from "./cloudMachines";
 import { containerOwner, ENVIRONMENTS_DIR } from "./environmentFolders";
+import { taskOfEnvironment } from "./environmentId";
+import { type EnvironmentClouds, type TaskEnvironments, TasksStay } from "./taskEnvironments";
 
-/** The cloud providers of the person's first mate, on the one computer that holds their keys. */
-export type CloudSandboxes = {
-  /** The ways into a provider's machines, for `TaskEnvironments`. */
-  hosts(provider: CloudProvider, hooks: MachineHooks): CloudHosts;
-  /** What a person has to do before this task can start there; undefined when nothing. */
-  refusal(provider: CloudProvider, taskId: string): SaidPart | undefined;
-  accounts(): CloudAccounts;
-  addKey(provider: CloudProvider, key: string): Promise<CloudKeyAdded>;
-  removeKey(provider: CloudProvider): Promise<void>;
-  project(repoId: string): CloudProject;
-  /** The person's own click, and nothing else, calls it. */
-  choose(repoId: string, choice: CloudChoice): CloudProject;
+/** What the integrations say of a connection: its name, its pause, and whether its Use on serves the project. */
+export type CloudStanding = { name: string; paused: boolean; served: boolean };
+
+/** A task as a machine's row and list name it. */
+export type CloudTask = {
+  repoId: string | undefined;
+  projectId: string | null;
+  key: string | undefined;
+  title: string;
 };
 
-/** The driver's ways in are POSIX programs, and `TaskEnvironments` opens nothing on Windows. */
-const unsupported = () => hostPlatform() === "win32";
+/** One machine of an account as the list action tells it. */
+export type CloudMachineLine =
+  | {
+      ours: true;
+      task: string;
+      projectId: string | null;
+      running: boolean;
+      until?: string;
+      usd: number;
+    }
+  | { ours: false; id: string; running: boolean };
+
+/** Keeps a key's value in Secrets under a label, and answers its reference. */
+export type KeepCloudKey = (label: string) => Promise<string>;
+
+/** The accounts a person connected at cloud providers, on the one computer that holds their keys. */
+export type CloudSandboxes = {
+  /** The driver's ways in are POSIX programs, so none is offered on Windows. */
+  supported: boolean;
+  /** For `TaskEnvironments`: which account takes a task, and the ways into its machines. */
+  clouds: EnvironmentClouds;
+  connections(): CloudConnection[];
+  view(id: string): IntegrationCloudView | undefined;
+  /** Where a key of this provider is sent. */
+  origin(provider: CloudProvider): string;
+  /** Tries the key with its provider, keeps it, and answers the new connection's id. It throws words. */
+  add(
+    given: { provider: CloudProvider; key: string; name?: string | undefined },
+    claim?: (id: string) => boolean,
+    keep?: KeepCloudKey,
+  ): Promise<string>;
+  /** The same for another key of an account that has one. */
+  setKey(id: string, key: string, keep?: KeepCloudKey): Promise<void>;
+  /** The person replaced the value kept there, so its refusal was of the earlier one. */
+  keyReplaced(ref: string): void;
+  setLimits(
+    id: string,
+    limits: { [Name in keyof CloudLimits]?: CloudLimits[Name] | undefined },
+  ): void;
+  first(id: string): void;
+  /** The person's own click, and nothing else, calls it. */
+  allow(ids: readonly string[], repoIds: readonly string[]): void;
+  /** Whether the provider answers now. */
+  reaches(id: string): Promise<boolean>;
+  /** Every machine of the account now. */
+  machines(id: string): Promise<CloudMachineLine[]>;
+  /** What this month cost, by the task's project. */
+  cost(id: string): { usedUsd: number; limitUsd: number; projects: Map<string | null, number> };
+  /** Brings each task's work home, deletes the machines, then forgets the key. It throws words and forgets nothing. */
+  remove(id: string): Promise<void>;
+  dispose(): void;
+};
 
 export function cloudSandboxes(options: {
   db: AppDatabase;
-  secrets: CloudKeysDeps["secrets"];
+  secrets: IntegrationKeys;
   dataDir: string;
   resourcesDir: string;
-  /** The project of a task. */
-  repoOf: (taskId: string) => string | undefined;
+  taskOf: (taskId: string) => CloudTask | undefined;
+  /** Both built after this, and asked only once something runs. */
+  standing: (id: string, projectId: string | null) => CloudStanding | undefined;
+  environments: () => Pick<TaskEnvironments, "leave" | "account">;
+  /** A connection's row is not what it was. */
+  changed: () => void;
   /** Answers in every provider's place in a development run. */
   address?: string | undefined;
+  now?: () => number;
   log: (line: string) => void;
 }): CloudSandboxes {
-  const { db, secrets, dataDir, resourcesDir, repoOf, address, log } = options;
-  const spending = new CloudSpendingStore(db);
-  const store = new CloudKeyStore(db);
-  const keys = cloudKeys({ secrets, store, address });
+  const { db, secrets, dataDir, resourcesDir, taskOf, standing, address, log } = options;
+  const now = options.now ?? Date.now;
+  const spending = new CloudSpendingStore(db, now);
+  const store = new CloudConnectionStore(db, now);
+  const keys = cloudKeys({ secrets, store, address, marked: () => changed() });
   const stateDir = join(dataDir, ENVIRONMENTS_DIR);
-  return {
-    hosts: (provider, hooks) =>
-      cloudHosts({
-        provider,
-        stateDir,
-        execScript: join(resourcesDir, "worker-environments", "drivers", "cloud", "exec.sh"),
-        owner: containerOwner(dataDir),
-        withKey: keys.withKey(provider),
-        spending,
-        repoOf,
-        hooks,
-        log,
-        ...(address ? { address } : {}),
-      }),
-    refusal(kind, taskId) {
-      const provider = RUNTIME_NAMES[kind];
-      if (unsupported()) return saidPart("crewmateCloudWindowsHere", { provider });
-      const key = store.stateOf(kind);
-      if (key === "none") return saidPart("crewmateCloudNoKey", { provider });
-      if (key === "refused") return saidPart("crewmateCloudKeyRefused", { provider });
-      const repoId = repoOf(taskId);
-      const terms = repoId === undefined ? undefined : spending.view(repoId);
-      if (!terms?.allowed.includes(kind)) return saidPart("crewmateCloudNotAllowed", { provider });
-      const { price, size } = PROVIDERS[kind]({
-        withKey: keys.withKey(kind),
+  const supported = hostPlatform() !== "win32";
+  /** Those being removed: nothing new starts there, though what brings their tasks' work home still can. */
+  const leaving = new Set<string>();
+  const nameOf = (one: CloudConnection) =>
+    standing(one.id, null)?.name ?? one.name ?? CLOUD_NAMES[one.provider];
+
+  // A machine that stops by its lease tells nobody, so its row is drawn again as that ends.
+  let clock: NodeJS.Timeout | undefined;
+  const changed = () => {
+    options.changed();
+    wind();
+  };
+  const wind = () => {
+    clearTimeout(clock);
+    const ends = store.all().flatMap(({ id }) => spending.running(id).map(({ until }) => until));
+    if (!ends.length) return;
+    clock = setTimeout(changed, Math.max(0, Math.min(...ends) - now()) + 1000);
+    clock.unref();
+  };
+
+  const prices = new Map<CloudProvider, Price>();
+  const priceOf = (provider: CloudProvider): Price => {
+    let price = prices.get(provider);
+    if (!price) {
+      const of = PROVIDERS[provider]({
+        // i18n-exempt: never reached, since a price is on no provider's own list to ask
+        withKey: () => Promise.reject(new Error("A price asks nothing.")),
         folder: stateDir,
         env: () => hostEnv(),
       });
-      const { hour, afterLease } = price(size({}));
-      const hours = (terms.leaseMinutes * 60_000 + GRANT_MS) / 3_600_000;
-      if (terms.usedUsd + hour * hours + afterLease > terms.limitUsd)
-        return saidPart("crewmateCloudLimit", { limit: formatUsd(terms.limitUsd) });
-      return undefined;
+      price = of.price(of.size({}));
+      prices.set(provider, price);
+    }
+    return price;
+  };
+
+  /** Why a project's code may not go there, or go on there; undefined when it may. */
+  const barred = (one: CloudConnection, taskId: string): SaidPart | undefined => {
+    const provider = nameOf(one);
+    const task = taskOf(taskId);
+    if (!task || !standing(one.id, task.projectId)?.served)
+      return saidPart("crewmateCloudNotServed", { provider });
+    if (task.repoId === undefined || !store.allows(one.id, task.repoId))
+      return saidPart("crewmateCloudNotAllowed", { provider });
+    return undefined;
+  };
+  /** Why the account starts no machine now, whoever's it is. */
+  const idle = (one: CloudConnection): SaidPart | undefined => {
+    const provider = nameOf(one);
+    // A row that is not there says nothing of a pause, so nothing starts.
+    if (standing(one.id, null)?.paused !== false)
+      return saidPart("crewmateCloudPaused", { provider });
+    if (one.refused) return saidPart("crewmateCloudKeyRefused", { provider });
+    return undefined;
+  };
+  const full = (one: CloudConnection): SaidPart | undefined => {
+    const { hour, afterLease } = priceOf(one.provider);
+    const hours = (one.leaseMinutes * 60_000 + GRANT_MS) / 3_600_000;
+    if (spending.usedUsd(one.id) + hour * hours + afterLease <= one.limitUsd) return undefined;
+    return saidPart("crewmateCloudLimit", {
+      provider: nameOf(one),
+      limit: formatUsd(one.limitUsd),
+    });
+  };
+
+  /** The account a task with no sandbox starts in: the first in the person's order that can take it. */
+  const choice = (taskId: string): { id: string } | { refused: SaidPart } => {
+    if (!supported) return { refused: saidPart("crewmateCloudWindowsHere") };
+    const connected = store.all().filter(({ id }) => !leaving.has(id));
+    let refused: { said: SaidPart; near: number } | undefined;
+    for (const one of connected) {
+      const no = barred(one, taskId);
+      const why = no ?? idle(one) ?? full(one);
+      if (!why) return { id: one.id };
+      // The words that help are those of the account nearest to taking it, the first of them in the order.
+      const near = no ? Number(no.m !== "crewmateCloudNotServed") : 2;
+      if (!refused || near > refused.near) refused = { said: why, near };
+    }
+    return { refused: refused?.said ?? saidPart("crewmateCloudNone") };
+  };
+
+  const timeRefusal = (connection: string, id: string, time: MachineTime): string | undefined => {
+    const one = store.get(connection);
+    if (!one || (time === "create" && leaving.has(connection)))
+      return englishOf(saidPart("crewmateCloudNone"));
+    const why = barred(one, taskOfEnvironment(id)) ?? (time === "renew" ? undefined : idle(one));
+    return why && englishOf(why);
+  };
+
+  const clouds: EnvironmentClouds = {
+    connections: () => store.all().map(({ id }) => id),
+    name: (id) => {
+      const one = store.get(id);
+      return one ? nameOf(one) : undefined;
     },
-    accounts() {
-      // Settings offers no provider where this read is refused, so nobody gives a key it cannot use.
-      // i18n-exempt: Settings reads the refusal and shows none of it
-      if (unsupported()) throw new Error("Cloud sandboxes do not run from a Windows computer yet.");
-      return keys.accounts();
+    choose(taskId) {
+      const chosen = choice(taskId);
+      if ("refused" in chosen) throw new SaidError(chosen.refused);
+      return chosen.id;
     },
-    addKey: keys.add,
-    removeKey: keys.remove,
-    project: (repoId) => spending.view(repoId),
-    choose(repoId, choice) {
-      spending.setTerms(repoId, choice);
-      return spending.view(repoId);
+    refusal(taskId, at) {
+      const one = at && store.get(at.connection);
+      if (!one) {
+        const chosen = choice(taskId);
+        return "refused" in chosen ? chosen.refused : undefined;
+      }
+      // A machine that runs goes on until its lease ends, whatever the settings say since.
+      const runs = spending.running(one.id).some(({ environment }) => environment === at.id);
+      if (!runs) return barred(one, taskId) ?? idle(one) ?? full(one);
+      return one.refused
+        ? saidPart("crewmateCloudKeyRefused", { provider: nameOf(one) })
+        : undefined;
     },
+    hosts(id, hooks) {
+      const one = store.get(id);
+      if (!one) return undefined;
+      return cloudHosts({
+        provider: one.provider,
+        connection: id,
+        stateDir,
+        execScript: join(resourcesDir, "worker-environments", "drivers", "cloud", "exec.sh"),
+        owner: containerOwner(dataDir),
+        withKey: keys.withKey(id),
+        spending,
+        refusal: (environment, time) => timeRefusal(id, environment, time),
+        leaseMinutes: () => store.get(id)?.leaseMinutes ?? 0,
+        hooks,
+        changed,
+        log,
+        ...(address ? { address } : {}),
+      });
+    },
+  };
+
+  const labelOf = (provider: CloudProvider, name?: string) =>
+    m.integrationsCloudKeyLabel({ provider: name ?? CLOUD_NAMES[provider] });
+  const keepTyped =
+    (key: string): KeepCloudKey =>
+    async (label) => {
+      const value = Buffer.from(key, "utf8");
+      const ref = await secrets.keepHidden({ label, value, consumer: CLOUD_CONSUMER });
+      if (!ref) throw new Error(m.integrationsCloudNoSecrets());
+      return ref;
+    };
+  const test = async (provider: CloudProvider, key: string) => {
+    const name = CLOUD_NAMES[provider];
+    if (!secrets.shown()) throw new Error(m.integrationsCloudNoSecrets());
+    const answer = key ? await keys.tried(provider, key) : "refused";
+    if (answer === "refused") throw new Error(m.integrationsCloudKeyRefused({ provider: name }));
+    if (answer === "unanswered")
+      throw new Error(m.integrationsCloudUnreachable({ provider: name }));
+  };
+
+  // Machines an earlier run of the app left running.
+  wind();
+
+  return {
+    supported,
+    clouds,
+    connections: () => store.all(),
+    view(id) {
+      const one = store.get(id);
+      return (
+        one && {
+          provider: one.provider,
+          limitUsd: one.limitUsd,
+          leaseMinutes: one.leaseMinutes,
+          usedUsd: spending.usedUsd(id),
+          running: spending.running(id).flatMap(({ environment }) => {
+            const task = taskOf(taskOfEnvironment(environment));
+            return task ? [{ task: task.key ?? "", title: task.title.slice(0, 200) }] : [];
+          }),
+          allowed: store.allowed(id),
+        }
+      );
+    },
+    origin: keys.origin,
+    async add({ provider, key: given, name }, claim, keep) {
+      const key = given.trim();
+      await test(provider, key);
+      let id: string | undefined;
+      for (let n = 1; n < 100 && id === undefined; n++) {
+        const candidate = n === 1 ? provider : `${provider}-${n}`;
+        if (!store.has(candidate) && (claim?.(candidate) ?? true)) id = candidate;
+      }
+      // i18n-exempt: never reached with fewer than 99 accounts of one provider
+      if (id === undefined) throw new Error("Too many accounts.");
+      const others = store.all().filter((one) => one.provider === provider).length;
+      const called = name ?? (others ? `${CLOUD_NAMES[provider]} ${others + 1}` : undefined);
+      const ref = await (keep ?? keepTyped(key))(labelOf(provider, called));
+      store.add({ id, provider, ref, ...(called === undefined ? {} : { name: called }) });
+      changed();
+      return id;
+    },
+    async setKey(id, given, keep) {
+      const one = store.get(id);
+      // i18n-exempt: a window that named a connection removed since; it draws the rows again
+      if (!one) throw new Error(`No cloud connection ${id}.`);
+      const key = given.trim();
+      await test(one.provider, key);
+      const replaced = store.setKey(
+        id,
+        await (keep ?? keepTyped(key))(labelOf(one.provider, one.name)),
+      );
+      // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
+      if (replaced) await secrets.forgetHidden(replaced).catch(() => false);
+      changed();
+    },
+    keyReplaced(ref) {
+      if (store.mark(ref, false)) changed();
+    },
+    setLimits(id, limits) {
+      store.setLimits(id, limits);
+      changed();
+    },
+    first(id) {
+      store.first(id);
+      changed();
+    },
+    allow(ids, repoIds) {
+      store.allow(ids, repoIds);
+      changed();
+    },
+    async reaches(id) {
+      return options
+        .environments()
+        .account(id)
+        .then(
+          () => true,
+          () => false,
+        );
+    },
+    async machines(id) {
+      const { environments, others }: Account = await options.environments().account(id);
+      const costs = spending.eachUsd(id);
+      return [
+        ...environments.map((one): CloudMachineLine => {
+          const taskId = taskOfEnvironment(one.id);
+          const task = taskOf(taskId);
+          const running = one.state !== "stopped" && one.state !== "failed";
+          return {
+            ours: true,
+            task: task?.key ?? taskId,
+            projectId: task?.projectId ?? null,
+            running,
+            ...(running && one.leaseEndsAt ? { until: one.leaseEndsAt } : {}),
+            usd: costs.get(one.id) ?? 0,
+          };
+        }),
+        ...others.map(
+          ({ handle, running }): CloudMachineLine => ({ ours: false, id: handle, running }),
+        ),
+      ];
+    },
+    cost(id) {
+      const projects = new Map<string | null, number>();
+      for (const [environment, usd] of spending.eachUsd(id)) {
+        const project = taskOf(taskOfEnvironment(environment))?.projectId ?? null;
+        projects.set(project, (projects.get(project) ?? 0) + usd);
+      }
+      return { usedUsd: spending.usedUsd(id), limitUsd: store.get(id)?.limitUsd ?? 0, projects };
+    },
+    async remove(id) {
+      const one = store.get(id);
+      if (!one || leaving.has(id)) return;
+      leaving.add(id);
+      try {
+        const tasks = new Set(spending.environments(id).map(taskOfEnvironment));
+        await options.environments().leave(id, tasks, one.refused);
+        store.remove(id);
+        // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
+        await secrets.forgetHidden(one.ref).catch(() => false);
+        await rm(cloudFolder(stateDir, id), { recursive: true, force: true });
+      } catch (error) {
+        log(`${id} stays: ${String(error)}`);
+        const provider = nameOf(one);
+        if (!(error instanceof TasksStay))
+          throw new Error(m.integrationsCloudRemoveUnanswered({ provider }));
+        const names = error.tasks.map((task) => taskOf(task)?.key ?? taskOf(task)?.title ?? task);
+        throw new Error(m.integrationsCloudRemoveStuck({ provider, tasks: formatList(names) }));
+      } finally {
+        leaving.delete(id);
+        changed();
+      }
+    },
+    dispose: () => clearTimeout(clock),
   };
 }

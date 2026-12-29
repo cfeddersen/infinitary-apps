@@ -469,7 +469,7 @@ export type CoreServices = {
   deviceSignIns: DeviceSignIns;
   /** The search services the person added to the Web search list, their keys in Secrets (docs/web-search.md). */
   webSearchKeys: SearchKeys;
-  /** The person's keys, limits and yeses at cloud providers. */
+  /** The person's accounts at cloud sandbox providers (docs/integrations.md, "Cloud sandboxes"). */
   cloudSandboxes: CloudSandboxes;
   /** Live voice models in Settings, and the one call with the first mate (docs/live-voice.md). */
   liveVoice: LiveVoiceModels;

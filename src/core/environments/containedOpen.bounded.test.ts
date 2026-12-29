@@ -22,7 +22,7 @@ import { runtimeRefusal } from "./runtimeFacts";
 // Rule: the shell command of a crewmate's Pi or Claude session runs in its task's container exactly
 // when its task has one, and a container that cannot be had opens no session. A cloud provider's
 // environment is had by Pi's sessions alone.
-// Bound: a working copy, each runtime and one cloud provider; each kind of session; a computer that opens containers,
+// Bound: a working copy, each runtime and a cloud sandbox; each kind of session; a computer that opens containers,
 // one that cannot, a runtime that stopped and a start that failed; a person with and without a
 // shell prefix of their own. The container here is a script that marks each command it is given.
 // Not reached: the commands the app starts itself, such as stops and page starts, and a container
@@ -31,7 +31,7 @@ import { runtimeRefusal } from "./runtimeFacts";
 // Integration budget: some twenty short real shells.
 vi.setConfig({ testTimeout: 30_000 });
 
-const RUNS_IN: RunsIn[] = [null, "docker", "podman", "container", "e2b"];
+const RUNS_IN: RunsIn[] = [null, "docker", "podman", "container", "cloud"];
 const BINDINGS: SessionBinding[] = [
   { backend: "pi", runtime: {} as never },
   { backend: "claude", accountId: "acct-1" },
@@ -127,7 +127,7 @@ describe("a crewmate's session on a task that may have a container", () => {
               (error: unknown) => error as Error,
             );
             const enters =
-              runsIn === "e2b" ? binding.backend === "pi" : binding.backend !== "antigravity";
+              runsIn === "cloud" ? binding.backend === "pi" : binding.backend !== "antigravity";
             const opens = !runsIn || (kind === "opens" && enters);
             expect(opened instanceof Error, label).toBe(!opens);
             const outcome = !opens ? "refused" : runsIn ? "in the container" : "on the computer";
