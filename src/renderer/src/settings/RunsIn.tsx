@@ -2,10 +2,9 @@ import * as m from "@shared/i18n/messages.generated";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import { type RepoView, runsHereOnly } from "@shared/repos";
 import {
-  CLOUD_PROVIDERS,
+  CLOUD,
   CONTAINER_RUNTIMES,
   type ContainerRuntime,
-  isCloudProvider,
   type RunsIn,
   type RuntimeFact,
   runsInSchema,
@@ -58,7 +57,7 @@ export function ProjectRunsIn({
 }: {
   repo: RepoView;
   computers: readonly DeviceSignIns[] | null;
-  /** Whether the first mate's computer offers cloud providers. */
+  /** Whether the first mate's computer offers cloud sandboxes. */
   cloud: boolean;
   onKeyDown?: KeyboardEventHandler | undefined;
   onChoose: (runsIn: RunsIn) => void;
@@ -79,7 +78,7 @@ export function ProjectRunsIn({
  * A project's Runs in (design skill `components/devices/RunsIn`;
  * docs/worker-environments.md, "In the app"): whether its next task's
  * commands run in a working copy on the computer, in a local container or in
- * a cloud provider's sandbox. A value this build does not know stays shown,
+ * a cloud sandbox, at whichever provider the person connected. A value this build does not know stays shown,
  * as an option of its own.
  */
 export function RunsInControl({
@@ -119,15 +118,7 @@ export function RunsInControl({
           </option>
         ))}
       </optgroup>
-      {(cloud || isCloudProvider(chosen)) && (
-        <optgroup label={m.settingsProjectsRunsInCloud()}>
-          {CLOUD_PROVIDERS.map((provider) => (
-            <option key={provider} value={provider}>
-              {runsInLabel(provider)}
-            </option>
-          ))}
-        </optgroup>
-      )}
+      {(cloud || chosen === CLOUD) && <option value={CLOUD}>{runsInLabel(CLOUD)}</option>}
       {unknown && (
         <option value={chosen} disabled>
           {runsInLabel(chosen)}

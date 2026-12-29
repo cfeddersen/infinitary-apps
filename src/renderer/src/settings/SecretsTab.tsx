@@ -36,7 +36,6 @@ import {
   openDecisionModels,
   openIntegrations,
   openLiveVoiceKey,
-  openProjects,
   openUsageConnection,
   openWebSearchServices,
 } from "../app/shellCommands";
@@ -1080,8 +1079,8 @@ const KEPT_FOR: Record<
   "custom-api": { note: m.settingsSecretsKeptCustomApi, open: openCustomApis },
   "cloud-sandboxes": {
     note: m.settingsSecretsKeptCloud,
-    open: openProjects,
-    where: m.settingsSecretsManageInProjects,
+    open: openIntegrations,
+    where: m.settingsSecretsManageInIntegrations,
   },
 };
 

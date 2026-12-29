@@ -59,16 +59,15 @@ describe("Runs in's options", () => {
     ]);
   });
 
-  // INF-18770's approved plan, piece 6: E2B, boat.dev and Agent37.
-  it("name the cloud providers where the first mate's computer offers them", () => {
+  // INF-23026's approved design: "Runs in offers Working copy, the local containers and one Cloud
+  // sandbox. No provider name can be chosen on a project."
+  it("offer one cloud sandbox where the first mate's computer offers them", () => {
     expect(labels(null, true)).toEqual([
       "Working copy",
       "Docker",
       "Podman",
       "Apple container",
-      "E2B",
-      "boat.dev",
-      "Agent37",
+      "Cloud sandbox",
     ]);
   });
 });

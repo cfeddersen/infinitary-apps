@@ -576,6 +576,7 @@ function RepositoryPanel({
             words={words}
             actions={panelActions}
             withName
+            projectId={into?.id ?? null}
             projectRows={several ? null : projectRows}
             move={{ targets: moveTargets, ownOffered: members.length > 1 }}
           />
@@ -616,6 +617,7 @@ function RepositorySettings({
   words,
   actions,
   withName,
+  projectId = null,
   projectRows,
   move,
 }: {
@@ -625,6 +627,8 @@ function RepositorySettings({
   actions: ProjectPageActions;
   /** Details holds the repository's own Name: in a project of several. */
   withName: boolean;
+  /** The project a connection's Use on names; none for the personal workspace. */
+  projectId?: string | null;
   /** The project's own rows, for a project of one repository. */
   projectRows?: ReactNode;
   /** Where its Move line can take it; the personal workspace has none. */
@@ -909,6 +913,7 @@ function RepositorySettings({
         <RunsInRows
           key={repo.id}
           repo={repo}
+          projectId={projectId}
           computers={computers}
           error={refusal("runsIn")}
           onChoose={(runsIn) => onPatch({ runsIn })}
