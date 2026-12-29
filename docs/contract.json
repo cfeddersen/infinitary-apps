@@ -12000,9 +12000,7 @@
                       "docker",
                       "podman",
                       "container",
-                      "e2b",
-                      "boat",
-                      "agent37"
+                      "cloud"
                     ]
                   },
                   {
@@ -75238,6 +75236,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -75719,6 +75718,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -75802,6 +75878,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -76011,6 +76088,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -76148,6 +76226,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -76629,6 +76708,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -76712,6 +76868,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -76921,6 +77078,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -76999,6 +77157,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -77480,6 +77639,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -77563,6 +77799,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -77772,6 +78009,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -77854,6 +78092,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -78335,6 +78574,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -78418,6 +78734,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -78627,6 +78944,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -79096,6 +79414,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -79577,6 +79896,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -79660,6 +80056,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -79869,6 +80266,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -79935,6 +80333,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -80416,6 +80815,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -80499,6 +80975,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -80708,6 +81185,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -80790,6 +81268,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -81271,6 +81750,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -81354,6 +81910,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -81563,6 +82120,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -81607,6 +82165,7 @@
               "bitbucket",
               "google",
               "discord",
+              "cloud-sandboxes",
               "mcp",
               "panel",
               "inbox",
@@ -81675,6 +82234,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -82156,6 +82716,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -82239,6 +82876,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -82448,6 +83086,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -82492,6 +83131,7 @@
               "bitbucket",
               "google",
               "discord",
+              "cloud-sandboxes",
               "mcp",
               "panel",
               "inbox",
@@ -82544,6 +83184,7 @@
                         "bitbucket",
                         "google",
                         "discord",
+                        "cloud-sandboxes",
                         "mcp",
                         "panel",
                         "inbox",
@@ -83025,6 +83666,83 @@
                         "servers"
                       ]
                     },
+                    "cloud": {
+                      "type": "object",
+                      "properties": {
+                        "limitUsd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "leaseMinutes": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "const": 15
+                            },
+                            {
+                              "type": "number",
+                              "const": 30
+                            },
+                            {
+                              "type": "number",
+                              "const": 60
+                            }
+                          ]
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": [
+                            "e2b",
+                            "boat",
+                            "agent37"
+                          ]
+                        },
+                        "usedUsd": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "tasks": {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "task": {
+                                "type": "string",
+                                "maxLength": 64
+                              },
+                              "title": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "running": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "task",
+                              "title",
+                              "running"
+                            ]
+                          }
+                        },
+                        "allowed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        }
+                      },
+                      "required": [
+                        "limitUsd",
+                        "leaseMinutes",
+                        "provider",
+                        "usedUsd",
+                        "tasks",
+                        "allowed"
+                      ]
+                    },
                     "groupRules": {
                       "type": "array",
                       "items": {
@@ -83108,6 +83826,7 @@
                         "bitbucket",
                         "google",
                         "discord",
+                        "cloud-sandboxes",
                         "mcp",
                         "panel",
                         "inbox",
@@ -83317,6 +84036,7 @@
                       "bitbucket",
                       "google",
                       "discord",
+                      "cloud-sandboxes",
                       "mcp",
                       "panel",
                       "inbox",
@@ -83461,6 +84181,7 @@
                         "bitbucket",
                         "google",
                         "discord",
+                        "cloud-sandboxes",
                         "mcp",
                         "panel",
                         "inbox",
@@ -83942,6 +84663,83 @@
                         "servers"
                       ]
                     },
+                    "cloud": {
+                      "type": "object",
+                      "properties": {
+                        "limitUsd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "leaseMinutes": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "const": 15
+                            },
+                            {
+                              "type": "number",
+                              "const": 30
+                            },
+                            {
+                              "type": "number",
+                              "const": 60
+                            }
+                          ]
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": [
+                            "e2b",
+                            "boat",
+                            "agent37"
+                          ]
+                        },
+                        "usedUsd": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "tasks": {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "task": {
+                                "type": "string",
+                                "maxLength": 64
+                              },
+                              "title": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "running": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "task",
+                              "title",
+                              "running"
+                            ]
+                          }
+                        },
+                        "allowed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        }
+                      },
+                      "required": [
+                        "limitUsd",
+                        "leaseMinutes",
+                        "provider",
+                        "usedUsd",
+                        "tasks",
+                        "allowed"
+                      ]
+                    },
                     "groupRules": {
                       "type": "array",
                       "items": {
@@ -84025,6 +84823,7 @@
                         "bitbucket",
                         "google",
                         "discord",
+                        "cloud-sandboxes",
                         "mcp",
                         "panel",
                         "inbox",
@@ -84234,6 +85033,1096 @@
                       "bitbucket",
                       "google",
                       "discord",
+                      "cloud-sandboxes",
+                      "mcp",
+                      "panel",
+                      "inbox",
+                      "stand-in"
+                    ]
+                  },
+                  "connection": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                  },
+                  "account": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 320
+                  }
+                },
+                "required": [
+                  "kind",
+                  "connection",
+                  "account"
+                ]
+              }
+            },
+            "required": [
+              "integrations",
+              "addable"
+            ]
+          }
+        },
+        "required": [
+          "view"
+        ]
+      }
+    },
+    "inf:integrations:cloud": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "ask": {
+                    "type": "string",
+                    "const": "add"
+                  },
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "e2b",
+                      "boat",
+                      "agent37"
+                    ]
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "ask",
+                  "provider",
+                  "key"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "ask": {
+                    "type": "string",
+                    "const": "key"
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 48
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "ask",
+                  "id",
+                  "key"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "ask": {
+                    "type": "string",
+                    "const": "limits"
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 48
+                  },
+                  "limits": {
+                    "type": "object",
+                    "properties": {
+                      "limitUsd": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "leaseMinutes": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 15
+                          },
+                          {
+                            "type": "number",
+                            "const": 30
+                          },
+                          {
+                            "type": "number",
+                            "const": 60
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "ask",
+                  "id",
+                  "limits"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "ask": {
+                    "type": "string",
+                    "const": "first"
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 48
+                  }
+                },
+                "required": [
+                  "ask",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "ask": {
+                    "type": "string",
+                    "const": "allow"
+                  },
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 48
+                    }
+                  },
+                  "repoIds": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                },
+                "required": [
+                  "ask",
+                  "ids",
+                  "repoIds"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,47}$"
+          },
+          "view": {
+            "type": "object",
+            "properties": {
+              "integrations": {
+                "maxItems": 64,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "github",
+                        "gitlab",
+                        "github-enterprise",
+                        "bitbucket",
+                        "google",
+                        "discord",
+                        "cloud-sandboxes",
+                        "mcp",
+                        "panel",
+                        "inbox",
+                        "stand-in"
+                      ]
+                    },
+                    "host": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "renamed": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "for": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "for"
+                      ]
+                    },
+                    "account": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "needs_reauth",
+                        "unavailable",
+                        "unknown"
+                      ]
+                    },
+                    "paused": {
+                      "type": "boolean"
+                    },
+                    "runs": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "runsRevision": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64
+                    },
+                    "runsAt": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "program"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "address"
+                            },
+                            "host": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 255
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "host"
+                          ]
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "effect": {
+                            "type": "string",
+                            "enum": [
+                              "reads",
+                              "changes",
+                              "sends"
+                            ]
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "rule": {
+                            "type": "string",
+                            "enum": [
+                              "allow",
+                              "ask",
+                              "never"
+                            ]
+                          },
+                          "placeKept": {
+                            "type": "object",
+                            "properties": {
+                              "asker": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "asker",
+                              "label",
+                              "at"
+                            ]
+                          },
+                          "blocked": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "destructive": {
+                            "type": "boolean",
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "effect",
+                          "enabled",
+                          "rule"
+                        ]
+                      }
+                    },
+                    "events": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "every": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "filters": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "defaultValue": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "label"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "every"
+                        ]
+                      }
+                    },
+                    "secrets": {
+                      "maxItems": 32,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "kept": {
+                            "type": "boolean"
+                          },
+                          "optional": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "kept"
+                        ]
+                      }
+                    },
+                    "door": {
+                      "type": "object",
+                      "properties": {
+                        "command": {
+                          "type": "string",
+                          "maxLength": 4096
+                        },
+                        "line": {
+                          "type": "string",
+                          "maxLength": 8192
+                        },
+                        "link": {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "linked",
+                                "offered",
+                                "unwritable",
+                                "taken"
+                              ]
+                            },
+                            "path": {
+                              "type": "string",
+                              "maxLength": 4096
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "path"
+                          ]
+                        },
+                        "oldName": {
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "number"
+                            },
+                            "cwd": {
+                              "type": "string",
+                              "maxLength": 4096
+                            }
+                          },
+                          "required": [
+                            "at",
+                            "cwd"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "command",
+                        "line",
+                        "link"
+                      ]
+                    },
+                    "signIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "firstSignIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "held": {
+                      "type": "string",
+                      "enum": [
+                        "loopback-policy"
+                      ]
+                    },
+                    "blocked": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "client": {
+                      "type": "object",
+                      "properties": {
+                        "kept": {
+                          "type": "boolean"
+                        },
+                        "refused": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_client",
+                            "deleted_client"
+                          ]
+                        },
+                        "retiring": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "runClient": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "endsAt": {
+                          "type": "number"
+                        },
+                        "mcp": {
+                          "type": "object",
+                          "properties": {
+                            "refused": {
+                              "type": "string",
+                              "enum": [
+                                "agent",
+                                "service"
+                              ]
+                            },
+                            "services": {
+                              "minItems": 1,
+                              "maxItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "gmail",
+                                  "calendar"
+                                ]
+                              }
+                            },
+                            "off": {
+                              "minItems": 1,
+                              "maxItems": 5,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "gmail",
+                                  "calendar",
+                                  "drive",
+                                  "docs",
+                                  "sheets"
+                                ]
+                              }
+                            },
+                            "link": {
+                              "type": "string",
+                              "maxLength": 2048
+                            }
+                          },
+                          "required": [
+                            "refused",
+                            "link"
+                          ]
+                        },
+                        "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "kept"
+                      ]
+                    },
+                    "asker": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "outOfCredits": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "discord": {
+                      "type": "object",
+                      "properties": {
+                        "application": {
+                          "type": "string",
+                          "pattern": "^\\d{1,20}$"
+                        },
+                        "messageContent": {
+                          "type": "boolean"
+                        },
+                        "servers": {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^\\d{1,20}$"
+                              },
+                              "name": {
+                                "type": "string",
+                                "maxLength": 100
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          }
+                        },
+                        "team": {
+                          "type": "object",
+                          "properties": {
+                            "members": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^\\d{1,20}$"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ]
+                              }
+                            },
+                            "you": {
+                              "type": "string",
+                              "pattern": "^\\d{1,20}$"
+                            }
+                          },
+                          "required": [
+                            "members"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "application",
+                        "messageContent",
+                        "servers"
+                      ]
+                    },
+                    "cloud": {
+                      "type": "object",
+                      "properties": {
+                        "limitUsd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "leaseMinutes": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "const": 15
+                            },
+                            {
+                              "type": "number",
+                              "const": 30
+                            },
+                            {
+                              "type": "number",
+                              "const": 60
+                            }
+                          ]
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": [
+                            "e2b",
+                            "boat",
+                            "agent37"
+                          ]
+                        },
+                        "usedUsd": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "tasks": {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "task": {
+                                "type": "string",
+                                "maxLength": 64
+                              },
+                              "title": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "running": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "task",
+                              "title",
+                              "running"
+                            ]
+                          }
+                        },
+                        "allowed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        }
+                      },
+                      "required": [
+                        "limitUsd",
+                        "leaseMinutes",
+                        "provider",
+                        "usedUsd",
+                        "tasks",
+                        "allowed"
+                      ]
+                    },
+                    "groupRules": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "reads",
+                          "changes"
+                        ]
+                      }
+                    },
+                    "takesUseOn": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "useOn": {
+                      "minItems": 1,
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "useOnUnread": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "several": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "name",
+                    "account",
+                    "health",
+                    "paused",
+                    "actions"
+                  ]
+                }
+              },
+              "refreshPending": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "revision": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "revision"
+                ]
+              },
+              "addable": {
+                "maxItems": 16,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "github",
+                        "gitlab",
+                        "github-enterprise",
+                        "bitbucket",
+                        "google",
+                        "discord",
+                        "cloud-sandboxes",
+                        "mcp",
+                        "panel",
+                        "inbox",
+                        "stand-in"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "client": {
+                      "type": "object",
+                      "properties": {
+                        "kept": {
+                          "type": "boolean"
+                        },
+                        "refused": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_client",
+                            "deleted_client"
+                          ]
+                        },
+                        "retiring": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "runClient": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "endsAt": {
+                          "type": "number"
+                        },
+                        "mcp": {
+                          "type": "object",
+                          "properties": {
+                            "refused": {
+                              "type": "string",
+                              "enum": [
+                                "agent",
+                                "service"
+                              ]
+                            },
+                            "services": {
+                              "minItems": 1,
+                              "maxItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "gmail",
+                                  "calendar"
+                                ]
+                              }
+                            },
+                            "off": {
+                              "minItems": 1,
+                              "maxItems": 5,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "gmail",
+                                  "calendar",
+                                  "drive",
+                                  "docs",
+                                  "sheets"
+                                ]
+                              }
+                            },
+                            "link": {
+                              "type": "string",
+                              "maxLength": 2048
+                            }
+                          },
+                          "required": [
+                            "refused",
+                            "link"
+                          ]
+                        },
+                        "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "kept"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "name"
+                  ]
+                }
+              },
+              "appEvents": {
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "events": {
+                      "maxItems": 32,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "every": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "filters": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "defaultValue": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "label"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "every"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "events"
+                  ]
+                }
+              },
+              "signingIn": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "attempt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "page": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  },
+                  "tokenHost": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  }
+                },
+                "required": [
+                  "name",
+                  "page"
+                ]
+              },
+              "otherAccount": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "github",
+                      "gitlab",
+                      "github-enterprise",
+                      "bitbucket",
+                      "google",
+                      "discord",
+                      "cloud-sandboxes",
                       "mcp",
                       "panel",
                       "inbox",
@@ -84382,6 +86271,7 @@
                         "bitbucket",
                         "google",
                         "discord",
+                        "cloud-sandboxes",
                         "mcp",
                         "panel",
                         "inbox",
@@ -84863,6 +86753,83 @@
                         "servers"
                       ]
                     },
+                    "cloud": {
+                      "type": "object",
+                      "properties": {
+                        "limitUsd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "leaseMinutes": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "const": 15
+                            },
+                            {
+                              "type": "number",
+                              "const": 30
+                            },
+                            {
+                              "type": "number",
+                              "const": 60
+                            }
+                          ]
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": [
+                            "e2b",
+                            "boat",
+                            "agent37"
+                          ]
+                        },
+                        "usedUsd": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "tasks": {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "task": {
+                                "type": "string",
+                                "maxLength": 64
+                              },
+                              "title": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "running": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "task",
+                              "title",
+                              "running"
+                            ]
+                          }
+                        },
+                        "allowed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        }
+                      },
+                      "required": [
+                        "limitUsd",
+                        "leaseMinutes",
+                        "provider",
+                        "usedUsd",
+                        "tasks",
+                        "allowed"
+                      ]
+                    },
                     "groupRules": {
                       "type": "array",
                       "items": {
@@ -84946,6 +86913,7 @@
                         "bitbucket",
                         "google",
                         "discord",
+                        "cloud-sandboxes",
                         "mcp",
                         "panel",
                         "inbox",
@@ -85155,6 +87123,7 @@
                       "bitbucket",
                       "google",
                       "discord",
+                      "cloud-sandboxes",
                       "mcp",
                       "panel",
                       "inbox",
@@ -85227,6 +87196,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -85708,6 +87678,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -85791,6 +87838,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -86000,6 +88048,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -86075,6 +88124,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -86556,6 +88606,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -86639,6 +88766,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -86848,6 +88976,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -86892,6 +89021,7 @@
               "bitbucket",
               "google",
               "discord",
+              "cloud-sandboxes",
               "mcp",
               "panel",
               "inbox",
@@ -86975,6 +89105,7 @@
                         "bitbucket",
                         "google",
                         "discord",
+                        "cloud-sandboxes",
                         "mcp",
                         "panel",
                         "inbox",
@@ -87456,6 +89587,83 @@
                         "servers"
                       ]
                     },
+                    "cloud": {
+                      "type": "object",
+                      "properties": {
+                        "limitUsd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "leaseMinutes": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "const": 15
+                            },
+                            {
+                              "type": "number",
+                              "const": 30
+                            },
+                            {
+                              "type": "number",
+                              "const": 60
+                            }
+                          ]
+                        },
+                        "provider": {
+                          "type": "string",
+                          "enum": [
+                            "e2b",
+                            "boat",
+                            "agent37"
+                          ]
+                        },
+                        "usedUsd": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "tasks": {
+                          "maxItems": 200,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "task": {
+                                "type": "string",
+                                "maxLength": 64
+                              },
+                              "title": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "running": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "task",
+                              "title",
+                              "running"
+                            ]
+                          }
+                        },
+                        "allowed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 128
+                          }
+                        }
+                      },
+                      "required": [
+                        "limitUsd",
+                        "leaseMinutes",
+                        "provider",
+                        "usedUsd",
+                        "tasks",
+                        "allowed"
+                      ]
+                    },
                     "groupRules": {
                       "type": "array",
                       "items": {
@@ -87539,6 +89747,7 @@
                         "bitbucket",
                         "google",
                         "discord",
+                        "cloud-sandboxes",
                         "mcp",
                         "panel",
                         "inbox",
@@ -87748,6 +89957,7 @@
                       "bitbucket",
                       "google",
                       "discord",
+                      "cloud-sandboxes",
                       "mcp",
                       "panel",
                       "inbox",
@@ -87879,6 +90089,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -88360,6 +90571,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -88443,6 +90731,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -88652,6 +90941,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -88711,6 +91001,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -89192,6 +91483,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -89275,6 +91643,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -89484,6 +91853,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",
@@ -169225,318 +171595,6 @@
         ]
       }
     },
-    "inf:settings:cloud:get": {
-      "effect": "read",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "items": false,
-        "maxItems": 0
-      },
-      "response": {
-        "type": "object",
-        "properties": {
-          "canKeep": {
-            "type": "boolean"
-          },
-          "keys": {
-            "type": "object",
-            "properties": {
-              "e2b": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "kept",
-                  "refused"
-                ]
-              },
-              "boat": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "kept",
-                  "refused"
-                ]
-              },
-              "agent37": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "kept",
-                  "refused"
-                ]
-              }
-            },
-            "required": [
-              "e2b",
-              "boat",
-              "agent37"
-            ]
-          }
-        },
-        "required": [
-          "canKeep",
-          "keys"
-        ]
-      }
-    },
-    "inf:settings:cloud:add-key": {
-      "effect": "change",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "prefixItems": [
-          {
-            "type": "string",
-            "enum": [
-              "e2b",
-              "boat",
-              "agent37"
-            ]
-          },
-          {
-            "type": "string",
-            "maxLength": 4096
-          }
-        ],
-        "items": false,
-        "minItems": 2,
-        "maxItems": 2
-      },
-      "response": {
-        "type": "string",
-        "enum": [
-          "added",
-          "empty",
-          "no-secrets",
-          "locked",
-          "refused"
-        ]
-      }
-    },
-    "inf:settings:cloud:remove-key": {
-      "effect": "change",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "prefixItems": [
-          {
-            "type": "string",
-            "enum": [
-              "e2b",
-              "boat",
-              "agent37"
-            ]
-          }
-        ],
-        "items": false,
-        "minItems": 1,
-        "maxItems": 1
-      },
-      "response": {
-        "type": "object",
-        "properties": {
-          "canKeep": {
-            "type": "boolean"
-          },
-          "keys": {
-            "type": "object",
-            "properties": {
-              "e2b": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "kept",
-                  "refused"
-                ]
-              },
-              "boat": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "kept",
-                  "refused"
-                ]
-              },
-              "agent37": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "kept",
-                  "refused"
-                ]
-              }
-            },
-            "required": [
-              "e2b",
-              "boat",
-              "agent37"
-            ]
-          }
-        },
-        "required": [
-          "canKeep",
-          "keys"
-        ]
-      }
-    },
-    "inf:settings:cloud:project": {
-      "effect": "read",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "prefixItems": [
-          {
-            "type": "string",
-            "minLength": 1
-          }
-        ],
-        "items": false,
-        "minItems": 1,
-        "maxItems": 1
-      },
-      "response": {
-        "type": "object",
-        "properties": {
-          "limitUsd": {
-            "type": "number",
-            "exclusiveMinimum": 0
-          },
-          "leaseMinutes": {
-            "anyOf": [
-              {
-                "type": "number",
-                "const": 15
-              },
-              {
-                "type": "number",
-                "const": 30
-              },
-              {
-                "type": "number",
-                "const": 60
-              }
-            ]
-          },
-          "allowed": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "e2b",
-                "boat",
-                "agent37"
-              ]
-            }
-          },
-          "usedUsd": {
-            "type": "number",
-            "minimum": 0
-          }
-        },
-        "required": [
-          "limitUsd",
-          "leaseMinutes",
-          "allowed",
-          "usedUsd"
-        ]
-      }
-    },
-    "inf:settings:cloud:choose": {
-      "effect": "change",
-      "reach": "views",
-      "request": {
-        "type": "array",
-        "prefixItems": [
-          {
-            "type": "string",
-            "minLength": 1
-          },
-          {
-            "type": "object",
-            "properties": {
-              "limitUsd": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "leaseMinutes": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "const": 15
-                  },
-                  {
-                    "type": "number",
-                    "const": 30
-                  },
-                  {
-                    "type": "number",
-                    "const": 60
-                  }
-                ]
-              },
-              "allow": {
-                "type": "string",
-                "enum": [
-                  "e2b",
-                  "boat",
-                  "agent37"
-                ]
-              }
-            }
-          }
-        ],
-        "items": false,
-        "minItems": 2,
-        "maxItems": 2
-      },
-      "response": {
-        "type": "object",
-        "properties": {
-          "limitUsd": {
-            "type": "number",
-            "exclusiveMinimum": 0
-          },
-          "leaseMinutes": {
-            "anyOf": [
-              {
-                "type": "number",
-                "const": 15
-              },
-              {
-                "type": "number",
-                "const": 30
-              },
-              {
-                "type": "number",
-                "const": 60
-              }
-            ]
-          },
-          "allowed": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "e2b",
-                "boat",
-                "agent37"
-              ]
-            }
-          },
-          "usedUsd": {
-            "type": "number",
-            "minimum": 0
-          }
-        },
-        "required": [
-          "limitUsd",
-          "leaseMinutes",
-          "allowed",
-          "usedUsd"
-        ]
-      }
-    },
     "inf:settings:personal-resources:get": {
       "effect": "read",
       "reach": "views",
@@ -230865,6 +232923,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -231346,6 +233405,83 @@
                     "servers"
                   ]
                 },
+                "cloud": {
+                  "type": "object",
+                  "properties": {
+                    "limitUsd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "leaseMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 15
+                        },
+                        {
+                          "type": "number",
+                          "const": 30
+                        },
+                        {
+                          "type": "number",
+                          "const": 60
+                        }
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "e2b",
+                        "boat",
+                        "agent37"
+                      ]
+                    },
+                    "usedUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tasks": {
+                      "maxItems": 200,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "running": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "task",
+                          "title",
+                          "running"
+                        ]
+                      }
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 128
+                      }
+                    }
+                  },
+                  "required": [
+                    "limitUsd",
+                    "leaseMinutes",
+                    "provider",
+                    "usedUsd",
+                    "tasks",
+                    "allowed"
+                  ]
+                },
                 "groupRules": {
                   "type": "array",
                   "items": {
@@ -231429,6 +233565,7 @@
                     "bitbucket",
                     "google",
                     "discord",
+                    "cloud-sandboxes",
                     "mcp",
                     "panel",
                     "inbox",
@@ -231638,6 +233775,7 @@
                   "bitbucket",
                   "google",
                   "discord",
+                  "cloud-sandboxes",
                   "mcp",
                   "panel",
                   "inbox",

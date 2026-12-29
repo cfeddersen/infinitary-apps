@@ -3,7 +3,7 @@
 Infinitary drafts an open standard for the places an agent orchestrator's workers run: containers, virtual machines and cloud sandboxes.
 The standard's own text is `worker-environments/README.md`, and it speaks to every orchestrator, not to this app.
 This page owns how the app holds to it.
-A project can keep its crew's commands in a local container (below, "In the app") or at a cloud provider ("Cloud sandboxes"); virtual machines have no place in the app yet.
+A project can keep its crew's commands in a local container (below, "In the app") or in a cloud sandbox ("Cloud sandboxes"); virtual machines have no place in the app yet.
 
 ## What is where
 
@@ -22,9 +22,10 @@ A project can keep its crew's commands in a local container (below, "In the app"
 - `src/core/environments/driverHost.ts`: the one way the app's code reaches a driver.
 - `src/core/environments/taskEnvironments.ts`: the environments of one computer's tasks.
 - `src/core/environments/cloudSandboxes.ts`:
-  the cloud providers of the first mate's computer,
+  the accounts a person connected at cloud providers, on the first mate's computer,
   with their keys (`cloudKeys.ts`),
-  each project's yes and limits (`src/core/storage/cloudSpendingStore.ts`) and the machines that run within them (`cloudMachines.ts`).
+  their order, limits and yeses (`src/core/storage/cloudConnectionStore.ts`),
+  what their machines cost (`src/core/storage/cloudSpendingStore.ts`) and the machines that run within them (`cloudMachines.ts`).
 - `src/core/workspace/insideCopy.ts`: a working copy that lives inside, and its mirror here.
 - `src/core/environments/taskFiles.ts`: the task's folders that live inside.
 - `src/core/pi/insideTools.ts`: a Pi session's file tools on files inside.
@@ -268,7 +269,7 @@ A command the app starts for a task, such as a page's saved start, fails while t
 
 ## Cloud sandboxes
 
-A project's commands can run on a machine at E2B, boat.dev or Agent37, on the person's own account.
+A project's commands can run in a cloud sandbox: a machine at E2B, boat.dev or Agent37, on the person's own account.
 Everything in "In the app" and "The copy inside" holds there too, and this section says what differs.
 No launcher or key of the app's is on such a machine,
 and the one relay there leads to git's route ("What is inside and what stays out"),
@@ -277,20 +278,26 @@ so no program there can run the app's commands:
 
 ### What a person allows
 
-- **The code leaves after one yes for each project and provider.**
-  Choosing a provider in Runs in opens a form in place, and its Allow button alone writes the yes (`CloudSpendingStore.setTerms`, over `inf:settings:cloud:choose`).
-  The first mate can name a provider on the captain's words, and a task then refuses to start until the person allows it in Settings.
-  `CloudMachines` reads the yes again before every create, start and renewal.
-- **A monthly limit.**
-  It covers all of the project's machines at every provider in one calendar month.
+The person connects accounts in Settings → Integrations, each with its key, monthly limit, Stops after and place in the order ([Integrations](integrations.md#cloud-sandboxes)).
+A project's Runs in says only Cloud sandbox.
+
+- **The code goes only where the person let it.**
+  An account takes a project's task when it is connected and not paused, its Use on serves the project, and the person clicked Allow for that project and that account.
+  `CloudMachines` asks again before every create, start and renewal; a pause alone lets a running machine go on.
+- **A new task takes the first account in the person's order that can take it** (`choose`): one known unable, by its pause, its refused key or its full limit, is passed over.
+  A provider that fails while it starts a machine is not, so the task says why and no second provider is tried.
+- **A started task keeps its account**, in `environment.json` alone, and closing it uses that account's key.
+  Where the account is removed, the task's work comes home first and its next command goes to another account by the same rules.
+- **The monthly limit** is one total for all the account's projects in one calendar month.
 - **A lease**, shown as Stops after: how long a machine runs on after the crewmate last worked in it.
-- **A key for each provider**, for every project.
-  It is a hidden entry in Secrets that only the `cloud-sandboxes` broker opens, and only for that provider's own address (`docs/secrets.md`, "App sign-ins").
-  The app tries a key before it keeps it, and marks one its provider turns down.
+- **The key** is a hidden entry in Secrets that only the `cloud-sandboxes` broker opens, and only for that provider's own address (`docs/secrets.md`, "App sign-ins").
   No key is written inside, given to a program the driver starts or put in a log.
 
-The key is on the first mate's computer, so that computer runs the tasks, whatever Runs on says, and a started one does not move to another.
-On a Windows computer Settings offers no provider, and a task already set to one is refused by the provider's name before anything is made (`cloudSandboxes.ts`).
+A task no account can take does not start and says what is missing: a provider, its Use on, the project's yes, a pause, a refused key or room under the limit.
+The words are those of the account nearest to taking it.
+
+The keys are on the first mate's computer, so that computer runs the tasks, whatever Runs on says, and a started one does not move to another.
+On a Windows computer no provider can be connected, and a task already set to a cloud sandbox is refused by name before anything is made (`cloudSandboxes.ts`).
 Only a session whose model runs through Pi goes there (`providerEnters`), since the other clients' own tools work where the client runs,
 and the ones that stand in for Claude's inside a container have not been tried on a provider's machine.
 A secret goes inside only for a run the person allows once (`docs/secrets.md`, "In a task's environment").
@@ -421,7 +428,8 @@ and `src/core/environments/driverHost.bounded.test.ts` the real host over a care
 `tests/helpers/everyOrder.ts` lets one waiting step through at a time and tries every choice.
 The driver's checks let the actors run between choices only until their promise jobs are done (`settle: "microtasks"`), since the memory runtime answers through promises alone.
 
-Three are for cloud machines.
+Four are for cloud sandboxes.
+`src/core/environments/cloudSandboxes.bounded.test.ts` checks that no order of connecting, allowing, pausing, removing and working sends a project's code to an account the person did not allow, passes an account's limit, or leaves a machine or a key behind Remove.
 `src/core/storage/cloudSpending.bounded.test.ts` checks that no order of reserving, settling and ending passes the monthly limit,
 `src/core/environments/cloudMachines.bounded.test.ts` that no order of work, reading, time, a restart, a failed request and changed limits gives a machine more time or cost than the person allows,
 and `tests/worker-environments/cloudDriver.bounded.test.ts` holds the cloud driver to the container driver's rules.
