@@ -63,7 +63,7 @@
   "integrationsCloudLimitAmount": "Monthly limit in US dollars",
   "integrationsCloudLimitNote": "The most this account’s cloud sandboxes may cost in one calendar month, for all its projects together, by {provider}’s list prices. None starts or runs on past it.",
   "integrationsCloudNameField": "Name for this account",
-  "integrationsCloudNameHint": "You already have a {provider} account here, so this one takes its own name.",
+  "integrationsCloudNameHint": "You already have an account at {provider} here, so this one takes its own name.",
   "integrationsCloudNewKeySave": "Use this key",
   "integrationsCloudNewKeyWords": "{provider} refused its key. No sandbox starts there until you give it a working one.",
   "integrationsCloudNoSecrets": "Secrets could not keep the key just now. Open Settings → Secrets, then try again.",
