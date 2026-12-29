@@ -2342,6 +2342,7 @@
   "settingsProjectsRowRecommends": "既定をおすすめ",
   "settingsProjectsRowRuns": "実行は{where}",
   "settingsProjectsRowRunsIn": "コマンドは {runtime} 内",
+  "settingsProjectsRowRunsInCloud": "コマンドはクラウドサンドボックス内",
   "settingsProjectsRunsIn": "実行環境",
   "settingsProjectsRunsInCloud": "クラウドサンドボックス",
   "settingsProjectsRunsInCloudNote": "乗組員がコマンドを実行する場所です。クラウドサンドボックスでは、コマンドが触れられるのはネットワークとタスクのファイルのコピーだけで、あなたのコンピューターには届きません。Claude のように自身のツールがコンピューター上でしか動かないモデルは、そこではタスクを受けません。すでに始まったタスクはそのままです。",

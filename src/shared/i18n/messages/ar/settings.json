@@ -2602,6 +2602,7 @@
   "settingsProjectsRowRecommends": "يقترح الافتراضيات",
   "settingsProjectsRowRuns": "يعمل {where}",
   "settingsProjectsRowRunsIn": "الأوامر داخل {runtime}",
+  "settingsProjectsRowRunsInCloud": "الأوامر داخل بيئة سحابية معزولة",
   "settingsProjectsRunsIn": "تعمل داخل",
   "settingsProjectsRunsInCloud": "بيئة سحابية معزولة",
   "settingsProjectsRunsInCloudNote": "المكان الذي يشغّل فيه أفراد الطاقم أوامرهم. في بيئة سحابية معزولة، تصل الأوامر إلى الشبكة ونسخة من ملفات المهمة، لا إلى حاسوبك. النماذج التي لا تعمل أدواتها الخاصة إلا على الحاسوب، مثل نماذج Claude، لا تأخذ مهام هناك. تحتفظ المهام التي بدأت بما لديها.",

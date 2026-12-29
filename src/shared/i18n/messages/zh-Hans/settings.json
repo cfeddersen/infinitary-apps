@@ -2342,6 +2342,7 @@
   "settingsProjectsRowRecommends": "推荐默认",
   "settingsProjectsRowRuns": "{where}运行",
   "settingsProjectsRowRunsIn": "命令在 {runtime} 中运行",
+  "settingsProjectsRowRunsInCloud": "命令在云沙盒中运行",
   "settingsProjectsRunsIn": "运行环境",
   "settingsProjectsRunsInCloud": "云沙盒",
   "settingsProjectsRunsInCloudNote": "船员运行命令的地方。在云沙盒中，命令可以访问网络和任务文件的副本，而不能访问你的电脑。自带工具只能在电脑上使用的模型（例如 Claude 的模型）不会在那里接任务。已经开始的任务保持不变。",

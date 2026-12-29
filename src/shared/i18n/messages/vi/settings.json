@@ -2342,6 +2342,7 @@
   "settingsProjectsRowRecommends": "đề xuất mặc định",
   "settingsProjectsRowRuns": "chạy {where}",
   "settingsProjectsRowRunsIn": "lệnh chạy trong {runtime}",
+  "settingsProjectsRowRunsInCloud": "lệnh chạy trong sandbox đám mây",
   "settingsProjectsRunsIn": "Chạy trong",
   "settingsProjectsRunsInCloud": "Sandbox đám mây",
   "settingsProjectsRunsInCloudNote": "Nơi các thành viên thủy thủ đoàn chạy lệnh. Trong sandbox đám mây, lệnh truy cập được mạng và một bản sao các tệp của tác vụ, không phải máy tính của bạn. Những mô hình có công cụ riêng chỉ chạy trên máy tính, như của Claude, không nhận tác vụ ở đó. Tác vụ đã bắt đầu giữ nguyên như cũ.",

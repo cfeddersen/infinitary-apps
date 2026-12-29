@@ -2446,6 +2446,7 @@
   "settingsProjectsRowRecommends": "recomienda por defecto",
   "settingsProjectsRowRuns": "se ejecuta {where}",
   "settingsProjectsRowRunsIn": "comandos en {runtime}",
+  "settingsProjectsRowRunsInCloud": "comandos en un sandbox en la nube",
   "settingsProjectsRunsIn": "Se ejecuta dentro de",
   "settingsProjectsRunsInCloud": "Sandbox en la nube",
   "settingsProjectsRunsInCloudNote": "Dónde ejecutan sus comandos los tripulantes. En un sandbox en la nube, los comandos llegan a la red y a una copia de los archivos de la tarea, no a tu computadora. Los modelos cuyas herramientas propias solo funcionan en la computadora, como los de Claude, no toman tareas allí. Las tareas ya iniciadas conservan lo que tienen.",

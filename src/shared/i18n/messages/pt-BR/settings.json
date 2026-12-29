@@ -2446,6 +2446,7 @@
   "settingsProjectsRowRecommends": "recomenda padrões",
   "settingsProjectsRowRuns": "roda {where}",
   "settingsProjectsRowRunsIn": "comandos no {runtime}",
+  "settingsProjectsRowRunsInCloud": "comandos em um sandbox na nuvem",
   "settingsProjectsRunsIn": "Roda dentro de",
   "settingsProjectsRunsInCloud": "Sandbox na nuvem",
   "settingsProjectsRunsInCloudNote": "Onde os tripulantes rodam os comandos. Em um sandbox na nuvem, os comandos alcançam a rede e uma cópia dos arquivos da tarefa, não o seu computador. Modelos cujas ferramentas próprias funcionam só no computador, como os do Claude, não pegam tarefas lá. Tarefas já iniciadas mantêm o que têm.",

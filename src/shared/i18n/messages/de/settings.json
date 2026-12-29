@@ -2394,6 +2394,7 @@
   "settingsProjectsRowRecommends": "schlägt Standards vor",
   "settingsProjectsRowRuns": "läuft {where}",
   "settingsProjectsRowRunsIn": "Befehle in {runtime}",
+  "settingsProjectsRowRunsInCloud": "Befehle in einer Cloud-Sandbox",
   "settingsProjectsRunsIn": "Läuft in",
   "settingsProjectsRunsInCloud": "Cloud-Sandbox",
   "settingsProjectsRunsInCloudNote": "Wo die Crewmitglieder ihre Befehle ausführen. In einer Cloud-Sandbox erreichen Befehle das Netzwerk und eine Kopie der Dateien der Aufgabe, nicht deinen Computer. Modelle, deren eigene Werkzeuge nur auf dem Computer funktionieren, wie die von Claude, übernehmen dort keine Aufgaben. Schon gestartete Aufgaben behalten, was sie haben.",

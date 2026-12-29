@@ -2498,6 +2498,7 @@
   "settingsProjectsRowRecommends": "poleca opcje",
   "settingsProjectsRowRuns": "działa {where}",
   "settingsProjectsRowRunsIn": "polecenia w {runtime}",
+  "settingsProjectsRowRunsInCloud": "polecenia w piaskownicy w chmurze",
   "settingsProjectsRunsIn": "Działa w",
   "settingsProjectsRunsInCloud": "Piaskownica w chmurze",
   "settingsProjectsRunsInCloudNote": "Gdzie członkowie załogi wykonują polecenia. W piaskownicy w chmurze polecenia mają dostęp do sieci i kopii plików zadania, a nie do twojego komputera. Modele, których własne narzędzia działają tylko na komputerze, jak Claude, nie biorą tam zadań. Rozpoczęte już zadania zachowują to, co mają.",

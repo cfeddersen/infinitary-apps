@@ -2446,6 +2446,7 @@
   "settingsProjectsRowRecommends": "propose les choix par défaut",
   "settingsProjectsRowRuns": "s’exécute {where}",
   "settingsProjectsRowRunsIn": "commandes dans {runtime}",
+  "settingsProjectsRowRunsInCloud": "commandes dans une sandbox cloud",
   "settingsProjectsRunsIn": "S’exécute dans",
   "settingsProjectsRunsInCloud": "Sandbox cloud",
   "settingsProjectsRunsInCloudNote": "Où les équipiers exécutent leurs commandes. Dans une sandbox cloud, les commandes atteignent le réseau et une copie des fichiers de la tâche, pas votre ordinateur. Les modèles dont les outils propres ne fonctionnent que sur l’ordinateur, comme ceux de Claude, n’y prennent aucune tâche. Les tâches déjà démarrées gardent ce qu’elles ont.",

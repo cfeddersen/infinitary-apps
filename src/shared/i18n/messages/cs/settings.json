@@ -2498,6 +2498,7 @@
   "settingsProjectsRowRecommends": "doporučuje výchozí volby",
   "settingsProjectsRowRuns": "běží {where}",
   "settingsProjectsRowRunsIn": "příkazy v {runtime}",
+  "settingsProjectsRowRunsInCloud": "příkazy v cloudovém sandboxu",
   "settingsProjectsRunsIn": "Běží v",
   "settingsProjectsRunsInCloud": "Cloudový sandbox",
   "settingsProjectsRunsInCloudNote": "Kde členové posádky spouštějí příkazy. V cloudovém sandboxu mají příkazy přístup k síti a ke kopii souborů úkolu, ne k vašemu počítači. Modely, jejichž vlastní nástroje fungují jen na počítači, třeba od Claude, tam úkoly nepřebírají. Už zahájené úkoly si ponechají, co mají.",

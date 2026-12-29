@@ -2342,6 +2342,7 @@
   "settingsProjectsRowRecommends": "推薦預設",
   "settingsProjectsRowRuns": "{where}執行",
   "settingsProjectsRowRunsIn": "指令在 {runtime} 中執行",
+  "settingsProjectsRowRunsInCloud": "指令在雲端沙盒中執行",
   "settingsProjectsRunsIn": "執行環境",
   "settingsProjectsRunsInCloud": "雲端沙盒",
   "settingsProjectsRunsInCloudNote": "船員執行指令的地方。在雲端沙盒中，指令可以存取網路和任務檔案的副本，而不能存取你的電腦。自帶工具只能在電腦上使用的模型（例如 Claude 的模型）不會在那裡接任務。已經開始的任務保持不變。",
