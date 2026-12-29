@@ -63,6 +63,10 @@ let answers: number;
 let barred: string | undefined;
 /** The account a new task starts in. */
 let first: string;
+/** The one a new task starts in from the moment any account is asked. */
+let next: string | undefined;
+/** The accounts whose key was used, in turn. */
+let asked: string[];
 /** The app's git endpoint, for a task's key alone. */
 let endpoint: GitHttpHost;
 
@@ -76,6 +80,8 @@ beforeEach(async () => {
   answers = 0;
   barred = undefined;
   first = "e2b";
+  next = undefined;
+  asked = [];
   mkdirSync(join(root, "scripts/drivers"), { recursive: true });
   symlinkSync(resolve("worker-environments/helpers"), join(root, "scripts/helpers"));
   endpoint = await startGitHttpHost((sent) => sent === `Basic ${btoa("infinitary:the-tasks-key")}`);
@@ -160,6 +166,8 @@ function environments(): TaskEnvironments {
           execScript: resolve("worker-environments/drivers/cloud/exec.sh"),
           owner: "this-app",
           withKey: async (use) => {
+            asked.push(connection);
+            first = next ?? first;
             const answer = await use(key);
             answers++;
             return answer;
@@ -290,6 +298,16 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     expect(await run(again.enter, "cat note.txt", cwd)).toBe("here\n");
     expect(record().connection).toBe("e2b");
     expect([...standIn.machines.keys()]).toEqual(machines);
+  });
+
+  // INF-23026's approved design: "If a provider fails while starting, never move to the next."
+  it("does not start in the next account when the first one's provider fails", async () => {
+    const { task } = await project();
+    key = "a key the provider refuses";
+    next = "e2b-2";
+    await expect(environments().open(task)).rejects.toThrow();
+    expect(new Set(asked)).toEqual(new Set(["e2b"]));
+    expect(standIn.machines.size).toBe(0);
   });
 
   // INF-23026's approved design, Remove: "brings their work home, deletes the sandboxes, then forgets

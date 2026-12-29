@@ -1,3 +1,4 @@
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -8,6 +9,7 @@ import { type AppDatabase, openInMemoryDatabase } from "../storage/db";
 import type { CloudHosts } from "./cloudDriver";
 import { type CloudSandboxes, cloudSandboxes } from "./cloudSandboxes";
 import { taskOfEnvironment } from "./environmentId";
+import { TaskEnvironments } from "./taskEnvironments";
 
 // Formal verification (bounded check), intent: INF-23026's approved design.
 // Rules: 1. "A project's code goes only to a connected provider that is not paused and serves it by
@@ -15,9 +17,11 @@ import { taskOfEnvironment } from "./environmentId";
 // provider, all its projects' sandboxes never cost more in a month than that limit, by list prices."
 // 3. "A removed provider leaves no sandbox and no key behind."
 // Bound: every order of up to 5 of the steps below, on two projects with a task each and accounts at
-// two providers, with the real choice, stores, driver and machines, over providers kept in memory.
-// Not reached: how work comes home from a machine (cloudTask.integration.test.ts), two steps at one
-// moment, a month's turn (cloudSpending.bounded.test.ts), and a second account of one provider.
+// two providers, with the real choice, stores, driver, machines and Remove, over providers kept in
+// memory. Not reached: a machine that holds work, and so one that stays because it could not come
+// home (cloudTask.integration.test.ts), two steps at one moment (cloudIntegration.test.ts has two
+// Removes, and a start during one), a month's turn (cloudSpending.bounded.test.ts), and a second
+// account of one provider.
 
 const accounts = vi.hoisted(() => ({ now: new Map<string, unknown>() }));
 vi.mock("../../../worker-environments/drivers/cloud/providers.ts", async (importOriginal) => {
@@ -40,6 +44,7 @@ type Task = "shop" | "blog";
 
 class World {
   readonly cloud: CloudSandboxes;
+  readonly environments: TaskEnvironments;
   readonly dir = scratchDir("cloud-orders-");
   readonly hosts = new Map<string, CloudHosts>();
   /** Each task's machine, as its own record names it. */
@@ -77,19 +82,23 @@ class World {
               served: project === null || !this.away.has(`${id} ${project}`),
             }
           : undefined,
-      environments: () => ({
-        account: (id) => this.at(id).account(),
-        leave: async (id) => {
-          const hosts = this.at(id);
-          for (const one of await hosts.work.list()) await hosts.work.destroy(one.id);
-          for (const [task, { at }] of this.kept) if (at === id) this.kept.delete(task);
-          this.hosts.delete(id);
-          await hosts.close();
-        },
-      }),
+      environments: () => this.environments,
       changed: () => {},
       log: () => {},
     });
+    this.environments = new TaskEnvironments({
+      stateDir: this.dir,
+      scriptsDir: "worker-environments",
+      owner: "this-app",
+      folderOf: (task) => join(this.dir, task),
+      runsInside: () => true,
+      cloud: { ...this.cloud.clouds, hosts: (id) => this.at(id) },
+    });
+  }
+
+  /** The app's record of a task's machine, as its open writes it before the machine is made. */
+  record(task: Task): string {
+    return join(this.dir, task, "environment.json");
   }
 
   at(id: string): CloudHosts {
@@ -175,11 +184,14 @@ class World {
       }
       const at = clouds.choose(task);
       const id = `${task}-00000000`;
+      mkdirSync(join(this.dir, task), { recursive: true });
       const spec = {
         network: { egress: "open" as const },
         ...this.at(at).spec(),
         workspace: { mode: "inside" as const, path: join(this.dir, task) },
       };
+      const record = { runtime: "cloud", connection: at, id, spec };
+      writeFileSync(this.record(task), JSON.stringify(record));
       await this.at(at).work.create(id, spec);
       this.kept.set(task, { at, id });
     } catch (error) {
@@ -211,6 +223,12 @@ const STEPS: Record<string, (world: World) => unknown> = {
     for (const said of world.yes) if (said.startsWith("e2b ")) world.yes.delete(said);
     if (world.keys.has("e2b")) world.broken.push("a key stayed");
     if ((accounts.now.get("e2b") as MemoryCloud).machines.size) world.broken.push("one stayed");
+    world.hosts.delete("e2b");
+    for (const [task, { at }] of world.kept)
+      if (at === "e2b") {
+        world.kept.delete(task);
+        if (existsSync(world.record(task))) world.broken.push(`${task} still names one`);
+      }
   },
   "the shop works": (world) => world.run("shop"),
   "the blog works": (world) => world.run("blog"),
@@ -221,7 +239,7 @@ const STEPS: Record<string, (world: World) => unknown> = {
   "the shop's task closes": async (world) => {
     const kept = world.kept.get("shop");
     if (!kept) return false;
-    await world.at(kept.at).work.destroy(kept.id);
+    await world.environments.close("shop");
     world.kept.delete("shop");
   },
   "the person asks for less at E2B": (world) => {
@@ -259,6 +277,7 @@ describe("the accounts a person connected", () => {
       seen.made += world.made;
       seen.refused += world.refused;
       world.cloud.dispose();
+      await world.environments.dispose();
       for (const hosts of world.hosts.values()) await hosts.close();
     }
     expect(seen.orders).toBeGreaterThan(10_000);
