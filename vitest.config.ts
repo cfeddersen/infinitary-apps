@@ -91,7 +91,11 @@ const isolatedUnit = [
   // Read as Windows by mocking ../platform, which a shared worker may
   // already hold through another file's import.
   "src/core/claude/claudeCli.windowsHome.test.ts",
-  "src/core/environments/cloudKeys.test.ts",
+  "src/core/environments/cloudSandboxes.test.ts",
+  // Stand a provider kept in memory in for the real ones by mocking the drivers' providers.ts,
+  // which a shared worker may already hold; its key would then be sent to the provider itself.
+  "src/core/environments/cloudSandboxes.bounded.test.ts",
+  "src/core/integrations/providers/cloud/cloudIntegration.test.ts",
   // Runs as Windows with its saved Path stood in for by mocking ./platform and
   // ./windowsSavedPath, which a shared worker may already hold through hostEnv.
   "src/core/hostEnv.windowsSavedPath.test.ts",
