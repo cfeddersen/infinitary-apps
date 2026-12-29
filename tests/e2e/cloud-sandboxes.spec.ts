@@ -65,12 +65,14 @@ test("a project goes to a cloud provider after one yes with its key and limits, 
   const runsIn = settings.getByRole("combobox", { name: m.settingsProjectsRunsIn() });
   const form = settings.locator('[data-cloud-allow="e2b"]');
   const key = form.getByLabel(m.settingsCloudKeyField(E2B));
-  const pick = async () => {
+  const pick = async (menu = runsIn, asks = form) => {
+    // The menu offers providers only once the home has answered, after the page itself is up.
+    await expect(menu.locator('option[value="e2b"]')).toHaveCount(1);
     // A menu takes letters that follow the last ones within a second as more of the same name, until it loses focus.
-    await runsIn.blur();
-    await focusOn(runsIn);
-    await runsIn.pressSequentially("E2B");
-    await expect(form).toBeVisible();
+    await menu.blur();
+    await focusOn(menu);
+    await menu.pressSequentially("E2B");
+    await expect(asks).toBeVisible();
   };
 
   await test.step("choosing it asks first, and Escape leaves the project as it was", async () => {
@@ -145,8 +147,8 @@ test("a project goes to a cloud provider after one yes with its key and limits, 
     await page.locator("[data-project-back]").click();
     await expect(projectLine(page, repo.id)).toContainText("E2B");
     const shop = await openProject(page, other);
-    await shop.getByRole("combobox", { name: m.settingsProjectsRunsIn() }).pressSequentially("E2B");
     const asks = shop.locator('[data-cloud-allow="e2b"]');
+    await pick(shop.getByRole("combobox", { name: m.settingsProjectsRunsIn() }), asks);
     await expect(asks).toContainText(m.settingsCloudAllowWords(E2B));
     await expect(asks.getByLabel(m.settingsCloudKeyField(E2B))).toHaveCount(0);
     await asks.getByRole("button", { name: m.settingsWebSearchCancel() }).click();
