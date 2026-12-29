@@ -730,7 +730,7 @@ export class TaskEnvironments {
     return unanswered;
   }
 
-  /** Lets every relay and every question to a runtime go when the app quits, and no question starts after it. Settles once no question runs (`Questions.end`). Containers stay, for their tasks to find again. */
+  /** Lets every relay and every question to a runtime go when the app quits, and no question starts after it. Settles once no question runs (`Questions.end`). Environments stay, for their tasks to find again. */
   dispose(): Promise<void> {
     const ended = this.questions.end();
     for (const taskId of new Set([...this.#live.keys(), ...this.#rooms.keys()]))
