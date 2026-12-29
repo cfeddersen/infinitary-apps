@@ -44,7 +44,7 @@ const NEWER = [
         limitUsd: 10,
         leaseMinutes: 30,
         usedUsd: 3.1,
-        running: [{ task: "SHOP-12", title: "Fix the cart" }],
+        tasks: [{ task: "SHOP-12", title: "Fix the cart", running: true }],
         allowed: ["shop"],
       },
     },

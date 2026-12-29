@@ -373,10 +373,9 @@ export function CloudAllowStep({
           row,
           projects.map((project) => ({
             ...project,
-            repos: (project.repos ?? (project.repo ? [project.repo] : [])).map(({ id }) => ({
-              id,
-              runsIn: runsIn.get(id),
-            })),
+            repos: (project.repos ?? (project.repo ? [project.repo] : [])).flatMap(({ id }) =>
+              id === undefined ? [] : [{ id, runsIn: runsIn.get(id) }],
+            ),
           })),
         );
         if (waiting.length) setAsked(waiting);
