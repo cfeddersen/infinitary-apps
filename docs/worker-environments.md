@@ -385,7 +385,7 @@ That proves the driver's own work and nothing of a provider.
 Against a provider itself, the kit takes the person's key in a variable and costs what its machines cost:
 
 ```sh
-node worker-environments/kit/run.ts -- node "$PWD/worker-environments/drivers/cloud/main.ts" --provider e2b
+node worker-environments/kit/run.ts --template base -- node "$PWD/worker-environments/drivers/cloud/main.ts" --provider e2b
 ```
 
 ### The container journey

@@ -1089,8 +1089,8 @@ const KEPT_FOR: Record<
  * model's key, a custom API's key or a cloud provider's key given from Secrets
  * (docs/secrets.md, "App sign-ins"): saving the connection, adding the
  * service, turning the model on with its key in Settings → Intelligence,
- * allowing a project at the provider or pressing Allow on the give's card was
- * the consent, and it is changed or removed there.
+ * connecting the account in Settings → Integrations or pressing Allow on the
+ * give's card was the consent, and it is changed or removed there.
  */
 function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
   const kept = KEPT_FOR[consumer];
