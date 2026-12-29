@@ -37,6 +37,18 @@ it.each([
     [],
     ["boat"],
   ],
+  // Found in review: the question also named one that could not take the tasks.
+  [
+    "the allowed one is paused and only one of the others starts",
+    [
+      row("e2b", { allowed: true, paused: true }),
+      row("boat"),
+      row("agent37", { paused: true }),
+      row("spare", { refused: true }),
+    ],
+    [],
+    ["boat"],
+  ],
   // Found in review: it named the account with the refused key as where tasks go.
   [
     "an allowed one's key was refused",

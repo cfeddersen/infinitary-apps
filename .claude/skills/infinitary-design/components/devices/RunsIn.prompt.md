@@ -33,7 +33,7 @@ Choosing Cloud sandbox saves the choice, and one part under the row says what st
   The sentence names each provider the yes covers, and the yes covers those alone.
   Focus stays on the select, since on Linux and Windows each key there is already a choice; Tab goes on to Allow.
   Cancel or Escape puts the old choice back and focus on the select.
-  It asks again only when every allowed account is paused or its key refused and another could take the tasks, and then names that one alone.
+  It asks again only when every allowed account is paused or its key refused and another could take the tasks, and then names only those that could.
 - Allowed: one line with the order new tasks follow, "E2B, then boat.dev.", or "E2B." alone, without an account that is paused or whose key was refused.
 - Nothing to run in: one line on why, "No cloud sandbox provider is connected yet.", "No connected cloud sandbox provider serves this project.", "Every provider that serves this project is paused, so its tasks wait." or, for a refused key, "E2B refused its key.
   No sandbox starts there until you give it a working one."

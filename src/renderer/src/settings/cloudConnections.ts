@@ -40,8 +40,8 @@ export function projectClouds(
   const missing = serving.filter((row) => !allowed.includes(row));
   const open = allowed.filter(starts);
   // Where some are allowed but none starts, another yes helps only at one that does.
-  const helps = open.length === 0 && (allowed.length === 0 || missing.some(starts));
-  return { serving, open, asks: helps ? missing : [] };
+  const helpful = allowed.length === 0 ? missing : missing.filter(starts);
+  return { serving, open, asks: open.length === 0 ? helpful : [] };
 }
 
 /** A project whose tasks run in cloud sandboxes, with the repositories set to them. */
