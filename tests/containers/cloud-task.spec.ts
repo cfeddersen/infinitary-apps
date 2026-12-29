@@ -3,13 +3,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { cloudRow, openE2bForm, typeE2bKey } from "../e2e/cloudAccounts";
 import { SPAWN_PROMPT_MARKER } from "../e2e/mockProvider";
 import { openProject } from "../e2e/projects";
 import { promptInput } from "../e2e/prompt";
 import { pressRow, recordBar, reportLine, taskKey } from "../e2e/rails";
 import { launchSecrets } from "../e2e/secretsHarness";
 import { onPage } from "../e2e/taskBrowser";
-import { focusOn, pressKey, pressWindowKey, runFromSearch, typeInto } from "../e2e/windowKeys";
+import { focusOn, pressKey, runFromSearch } from "../e2e/windowKeys";
 import { cleanGitEnv } from "../helpers/gitHttpHost";
 import { scratchDir } from "../helpers/scratchDirs";
 import { CloudStandIn, KEY } from "../worker-environments/cloudStandIn";
@@ -37,8 +38,6 @@ import { containers, RUNTIME, searchInside } from "./runtime";
  * the model and the keeping of secrets are stand-ins.
  */
 
-const E2B = { provider: "E2B" };
-
 test("a crewmate works at a cloud provider after one yes, and its machine is gone when the task closes", async () => {
   test.setTimeout(8 * 60_000);
   const before = containers();
@@ -60,22 +59,18 @@ test("a crewmate works at a cloud provider after one yes, and its machine is gon
         env: cleanGitEnv(),
       }).trim();
 
-    await test.step("the person allows it for this project, with the key", async () => {
-      await pressWindowKey(app, ",", ["meta"]);
+    await test.step("the person connects the account, then allows this project's code there", async () => {
+      await typeE2bKey(await openE2bForm(app, page), KEY);
+      await expect(cloudRow(page, "e2b")).toBeVisible();
       await page.getByRole("tab", { name: "Projects", exact: true }).click();
       const settings = await openProject(page, repo.id);
       const runsIn = settings.getByRole("combobox", { name: m.settingsProjectsRunsIn() });
-      // The menu offers providers only once the home has answered, after the page itself is up.
-      await expect(runsIn.locator('option[value="e2b"]')).toHaveCount(1);
+      // The menu offers it only once the home has answered, after the page itself is up.
+      await expect(runsIn.locator('option[value="cloud"]')).toHaveCount(1);
       await focusOn(runsIn);
-      await runsIn.pressSequentially("E2B");
-      const key = settings.getByLabel(m.settingsCloudKeyField(E2B));
-      await focusOn(key);
-      await typeInto(key, KEY);
-      await pressKey(key, "Enter");
-      // The menu reads E2B while the form is open, and the yes is saved before the form goes.
-      await expect(settings.locator('[data-cloud-allow="e2b"]')).toHaveCount(0);
-      await expect(runsIn).toHaveValue("e2b");
+      await runsIn.pressSequentially("Cloud");
+      await pressKey(settings.locator("[data-cloud-allow]"), "Enter");
+      await expect(settings.locator("[data-runs-in-cloud]")).toContainText("E2B");
       expect(standIn.machines.size).toBe(0);
       await page.locator("[data-project-back]").click();
       await page.keyboard.press("Escape");
@@ -122,10 +117,14 @@ test("a crewmate works at a cloud provider after one yes, and its machine is gon
 
     await test.step("its commit came home, and what it may cost counts against the limit", async () => {
       expect(git("log", "--branches", "--format=%s")).toContain(CLOUD_COMMIT);
-      const { usedUsd, limitUsd } = await page.evaluate(
-        (id) => window.infinitary.settings.getCloudProject(id),
-        repo.id,
+      const cloud = await page.evaluate(
+        async () =>
+          (await window.infinitary.integrations.list()).integrations.find((row) => row.cloud)
+            ?.cloud,
       );
+      if (!cloud) throw new Error("No account's row.");
+      const { usedUsd, limitUsd, tasks } = cloud;
+      expect(tasks).toEqual([{ task: key, title: CLOUD_TITLE, running: true }]);
       expect(usedUsd).toBeGreaterThan(0);
       expect(usedUsd).toBeLessThan(limitUsd);
     });
