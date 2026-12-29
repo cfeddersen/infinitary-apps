@@ -963,6 +963,11 @@
     },
     {
       "from": "integrations",
+      "to": "environments",
+      "why": "shows each cloud account as a row, and passes on its limit, its order, the person's yes and its removal"
+    },
+    {
+      "from": "integrations",
       "to": "antigravity",
       "why": "removes the program's own store of a conversation whose words from outside are due"
     },
@@ -3544,7 +3549,7 @@
     {
       "from": "environments",
       "to": "cloud sandbox providers",
-      "why": "rents a task's machine within the project's limit and lease, and destroys it"
+      "why": "rents a task's machine within its account's limit and lease, lists what runs there, and destroys it"
     },
     {
       "from": "environments",
@@ -3554,12 +3559,12 @@
     {
       "from": "environments",
       "to": "secrets",
-      "why": "keeps each cloud provider's key, and reads it only for that provider's requests"
+      "why": "keeps each account's key, and reads it only for its provider's requests"
     },
     {
       "from": "environments",
       "to": "storage",
-      "why": "keeps what a project may spend at a provider, and what each machine there costs"
+      "why": "keeps each account at a provider with its limit and the projects allowed there, and what each machine costs"
     },
     {
       "from": "pi",

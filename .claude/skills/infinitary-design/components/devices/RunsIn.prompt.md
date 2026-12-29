@@ -10,8 +10,9 @@ The app that runs it must be installed and running on each computer that runs it
 A computer’s first virtual machine downloads its system, often tens of gigabytes.
 Antigravity models cannot work in a container or a virtual machine.
 Tasks already started keep what they have.", and one native select, the same as Runs on.
-It lists "Working copy", the default, then the group "Local container" with "Docker", "Podman" and "Apple container", and the group "Cloud sandbox" with "E2B", "boat.dev" and "Agent37".
-On a first mate's computer that runs Windows the "Cloud sandbox" group is left out, unless the project is already set to a provider: it then keeps the group and its choice, and its tasks are refused by the provider's name.
+It lists "Working copy", the default, then the group "Local container" with "Docker", "Podman" and "Apple container", and last one option, "Cloud sandbox".
+No provider is named in the list: which one runs a task follows from the accounts connected in Settings → Integrations (`components/integrations/CloudSandboxes.prompt.md`).
+On a first mate's computer that runs Windows "Cloud sandbox" is left out, unless the project is already set to it: it then keeps its choice, and its tasks are refused.
 A value this build does not know stays shown as a disabled option, never as a working copy.
 
 When Runs on names one computer, each app that cannot hold a task there carries why after a middle dot, the way Runs on marks a computer: "Docker · not installed", "Podman · not running", "Docker · not on Windows yet", or "Tart (macOS) · needs a Mac with Apple silicon".
@@ -20,30 +21,23 @@ With Automatic, or a computer that is out of reach, gone or older than the read,
 The marks are what the computer said when the page opened or Runs on changed, so one can be a moment old; each start checks again.
 A start that finds none says which app, on which computer, and what to do.
 
-Collapsed, a project in one adds "commands in Docker" or "commands in Tart (Linux)" after its other words.
+Collapsed, a project adds where its commands run after its other words: "commands in Docker", or "commands in a cloud sandbox".
 A working copy adds nothing.
 
 ## Cloud sandbox
 
-A provider needs a yes before the project's code first goes there, so picking one opens a form in place under the row, and nothing is saved until its button.
-One sentence says what the yes covers: "This project’s code goes to E2B, which charges your account there while a sandbox runs."
-Under it stand "E2B API key" while no working key is kept, "Monthly limit in US dollars", filled with 10, and "Stops after", filled with "30 minutes without work".
-"Allow E2B" is the one filled button, disabled until a key it needs is typed, with Cancel beside it.
-A limit that is not an amount above 0 saves nothing and says so under its field, here and in the row that takes its place.
-Focus stays on the select, since on Linux and Windows each key there is already a choice and the next one may be on its way; Tab goes on to the key.
-Enter allows, Escape or Cancel puts the old choice back, and focus returns to the select.
-A refused key says so under its field.
-A provider the first mate chose shows the same form without Cancel, since it is already the project's choice and waits for the yes.
-A project allowed there before is asked nothing again while the key works.
+Nothing on this page holds a key, a limit or a stop time: those belong to the account, on its row in Integrations.
+Choosing Cloud sandbox saves the choice, and one part under the row says what stands between it and a running task.
 
-Once allowed, three rows take the form's place:
+- A provider that serves the project has no yes for its code yet: one sentence and two buttons, "Storefront’s code goes to E2B and boat.dev, which charge your accounts there while a sandbox runs.", "Allow" filled and "Cancel" beside it.
+  The sentence names each provider the yes covers, and the yes covers those alone.
+  Focus stays on the select, since on Linux and Windows each key there is already a choice; Tab goes on to Allow.
+  Cancel or Escape puts the old choice back and focus on the select.
+- Allowed: one line with the order new tasks follow, "E2B, then boat.dev.", or "E2B." alone.
+- Nothing to run in: one line on why, "No cloud sandbox provider is connected yet.", "No connected cloud sandbox provider serves this project." or "Every provider that serves this project is paused, so its tasks wait."
 
-- "Monthly limit", with "$1.20 used this month" under it and the amount in a field;
-- "Stops after", a select of 15, 30 or 60 minutes without work;
-- "E2B API key", with Remove, which says in place that every project's tasks there stop starting, and asks once more.
-
-Runs on says that the tasks run at the provider and which computer reaches it, and offers no other computer.
-The row's own note names the provider and the models that take no tasks there.
-A refused or missing key brings the form back with why.
+The last two carry one quiet link, "Integrations", which opens that tab.
+Runs on says that the tasks run in a cloud sandbox and which computer reaches it, and offers no other computer.
+The row's own note says that commands reach the network and a copy of the task's own files, and which models take no tasks there.
 
 Never secure or isolated, and "sandbox" only for a provider's: the row says what commands reach, and promises no more.
