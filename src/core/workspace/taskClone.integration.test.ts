@@ -106,7 +106,7 @@ async function cloned(branch?: string) {
 async function askedInside(cwd: string): Promise<string> {
   const environments = {
     open: async () => ({
-      runtime: "docker" as const,
+      name: "Docker",
       enter: "/bin/sh",
       size: { cpus: 2, memoryMiB: 4096 },
     }),

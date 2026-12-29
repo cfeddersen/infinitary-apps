@@ -40,7 +40,7 @@ async function started(
       refusal: async () => refusal,
       open: async ({ cwd, runtime }) => {
         opened.push({ cwd, runtime });
-        return { runtime, enter: ENTER, size: { cpus: 2, memoryMiB: 4096 } };
+        return { name: "Docker", enter: ENTER, size: { cpus: 2, memoryMiB: 4096 } };
       },
     },
   });

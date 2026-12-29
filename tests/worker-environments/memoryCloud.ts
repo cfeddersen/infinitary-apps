@@ -18,7 +18,7 @@ export class MemoryCloud extends MemoryComputer {
   /** Machines the account's list leaves out, as E2B's does for some moments after it made one. */
   readonly unlisted = new Set<string>();
   /** Each time given to a machine, in the order asked, and refused when it throws. */
-  granting: (seconds: number) => void = () => {};
+  granting: (seconds: number, handle: string) => void = () => {};
 
   /** With a clock its machines stop as their leases end. */
   constructor(private readonly now?: () => number) {
@@ -26,7 +26,7 @@ export class MemoryCloud extends MemoryComputer {
   }
 
   #lease(machine: Machine, seconds: number): void {
-    this.granting(seconds);
+    this.granting(seconds, machine.handle);
     machine.leases++;
     if (this.now) machine.endsAt = new Date(this.now() + seconds * 1000).toISOString();
   }

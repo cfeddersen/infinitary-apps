@@ -17,8 +17,8 @@ it("puts the saved work a contained task's brief names in the task's own clone",
   const { db, repos, supervisor, tasks, workspace } = setup(crewmate, {
     environments: {
       refusal: async () => undefined,
-      open: async ({ runtime }) => ({
-        runtime,
+      open: async () => ({
+        name: "Docker",
         enter: "/app/environments/enter/task",
         size: { cpus: 2, memoryMiB: 4096 },
       }),

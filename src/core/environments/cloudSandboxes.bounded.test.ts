@@ -51,7 +51,6 @@ class World {
   readonly yes = new Set<string>();
   readonly limits = new Map<Name, number>();
   readonly keys = new Set<string>();
-  readonly spent = new Map<Name, number>();
   broken: string[] = [];
   made = 0;
   refused = 0;
@@ -104,19 +103,24 @@ class World {
   /** The provider's side: which project a machine is for, and whether the person lets its code be there. */
   watch(name: Name): void {
     const account = accounts.now.get(name) as MemoryCloud;
-    const ends = new Map<string, number>();
-    account.granting = () => {
+    /** When each machine ran, as the provider bills it: a dollar an hour until its lease or its life ends. */
+    const runs: { handle: string; from: number; until: number }[] = [];
+    account.granting = (seconds, handle) => {
       const now = Date.now();
-      // What each of its machines was given up to now, and half an hour for this one.
-      this.spent.set(name, (this.spent.get(name) ?? 0) + 0.5);
-      const cost = this.spent.get(name) as number;
+      const until = now + seconds * 1000;
+      const on = runs.find((run) => run.handle === handle && run.until > now);
+      if (on) on.until = until;
+      else runs.push({ handle, from: now, until });
+      const cost = runs.reduce((sum, run) => sum + (run.until - run.from) / (60 * MINUTE), 0);
       const limit = this.limits.get(name) ?? 0;
-      if (cost > limit) this.broken.push(`$${cost} of $${limit} at ${name}`);
-      void ends.set(name, now);
+      if (cost > limit + 1e-9) this.broken.push(`$${cost} of $${limit} at ${name}`);
     };
     const { events } = account;
     const push = events.push.bind(events);
     events.push = (event) => {
+      if (event.did === "remove")
+        for (const run of runs)
+          if (run.handle === event.handle) run.until = Math.min(run.until, Date.now());
       const machine = account.machines.get(event.handle);
       const id = Object.values(machine?.tags ?? {}).find((tag) => /^(shop|blog)-/.test(tag));
       const project = id && taskOfEnvironment(id);
@@ -136,7 +140,6 @@ class World {
   async connect(name: Name): Promise<void> {
     if (this.connected.has(name)) return;
     accounts.now.set(name, new MemoryCloud(Date.now));
-    this.spent.delete(name);
     this.watch(name);
     this.limits.set(name, LIMIT);
     this.connected.add(name);
@@ -158,7 +161,8 @@ class World {
       const { clouds } = this.cloud;
       const kept = this.kept.get(task);
       if (kept) {
-        if (clouds.refusal(task, { connection: kept.at, id: kept.id })) throw new SaidError("");
+        const refused = clouds.refusal(task, { connection: kept.at, id: kept.id });
+        if (refused) throw new SaidError(refused);
         const { state } = await this.at(kept.at).work.get(kept.id);
         if (state === "stopped") await this.at(kept.at).work.start(kept.id);
         return;

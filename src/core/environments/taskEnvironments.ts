@@ -832,7 +832,7 @@ export class TaskEnvironments {
       if (state === "stopped") unanswered.push(runtime);
       if (state === "ready") await clean({ runtime });
     }
-    const accounts = await readdir(join(stateDir, CLOUD)).catch(() => []);
+    const accounts: string[] = await readdir(join(stateDir, CLOUD)).catch(() => []);
     // No keys here, so nobody can ask what these accounts hold. Their machines stop by their own leases.
     if (!cloud && accounts.length) unanswered.push(CLOUD);
     for (const connection of cloud?.connections() ?? []) {
