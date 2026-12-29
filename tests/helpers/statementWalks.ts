@@ -25,6 +25,7 @@ export const BOUNDED_TABLES: Record<string, string> = {
   task_search_queue:
     "TaskSearchIndex.prune deletes the changes the index took in once a second when more than 50 stand; only those and the ones not yet taken in stay",
   task_event_sets: "one row per timeline set TASK_EVENT_SETS defines (taskEventSets.ts)",
+  cloud_keys: "one row per cloud provider this build knows, its primary key",
   card_links:
     "CardLinks.create refuses past the allowance's open links (CARD_LINK_ALLOWANCE), CardLinkStore.open deletes expired rows and End link deletes its row",
 };
