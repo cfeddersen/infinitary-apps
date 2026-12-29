@@ -258,7 +258,7 @@ export class Router {
       placedWork?: PlacedWorkScores;
       settings: SettingsStore;
       decisions: DecisionStore;
-      /** What the task's commands run in, which some providers' own programs cannot enter. */
+      /** What the task's commands run in, where some providers do not work (`backendEnters`). */
       contained?: (taskId: string) => RunsIn;
       availableModels: () => PiModelRef[];
       /** Whether this Mac's pool is read, so an empty one is known empty. */

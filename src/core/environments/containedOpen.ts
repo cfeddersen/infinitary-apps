@@ -30,7 +30,6 @@ export async function containedOpen(
   const { runsIn: runtime } = spec;
   if (!runtime) return spec;
   if (!environments) throw new Error(NOT_HERE);
-  // Its own program runs its commands, so no container could hold them.
   if (!backendEnters(spec.binding.backend, runtime)) throw new SaidError(notEntered(runtime));
   // A runtime makes a missing shared folder itself, as root on some computers.
   for (const folder of folders) await mkdir(folder, { recursive: true, mode: 0o700 });

@@ -64,8 +64,8 @@ export const runtimeFactAmong =
 
 /**
  * Refuses a task its environment cannot hold, before anything of it is made:
- * a provider whose program runs its own commands, or an environment that is
- * not ready here. Without `environments`, another computer answers for its
+ * a provider that does not work there (`backendEnters`), or an environment that
+ * is not ready here. Without `environments`, another computer answers for its
  * own runtime.
  */
 export async function refuseUncontained(
@@ -80,7 +80,7 @@ export async function refuseUncontained(
   if (refused) throw new SaidError(refused);
 }
 
-/** What a person reads when a model's own program would run the task's commands on the computer. */
+/** What a person reads when a model's provider does not work in the task's environment (`backendEnters`). */
 export function notEntered(runtime: EnvironmentKind): SaidPart {
   return isCloudProvider(runtime)
     ? saidPart("crewmateCloudOtherModel", { provider: RUNTIME_NAMES[runtime] })
