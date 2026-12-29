@@ -25,7 +25,8 @@ export type ChildEnv = () => NodeJS.ProcessEnv;
 const PLAIN = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
 /** An unused connection ends by itself, so that nothing holds a machine awake. */
 const IDLE_SECONDS = 60;
-const SOCKETS = "/tmp";
+/** Room for a socket's path, which holds about a hundred characters: a Mac's own temporary folder can take most of them. */
+export const SOCKETS = "/tmp";
 
 /**
  * The system's own `ssh` with one key pair for each provider's folder. Its

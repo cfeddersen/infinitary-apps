@@ -122,6 +122,16 @@ describe.skipIf(process.platform === "win32")("the cloud driver's exec", () => {
     expect([await out, await err, await code]).toEqual(["out", "err", 7]);
   });
 
+  // Found by the screens' journey on a Mac: under a long temporary folder the socket had no room, so Remove failed and no command could run.
+  it("runs a command where the computer's temporary folder has a long path", async () => {
+    vi.stubEnv("TMPDIR", scratchDir(`${"long-".repeat(20)}-`));
+    over.push(() => vi.unstubAllEnvs());
+    const { run, inside } = await face();
+    const code = codeOf(run(["an-environment", "--", "true"]));
+    (await inside).end(7);
+    expect(await code).toBe(7);
+  });
+
   it("carries a line each way while both the command and its input stay open", async () => {
     const { run, inside } = await face();
     const child = run(["an-environment", "--", "cat"]);

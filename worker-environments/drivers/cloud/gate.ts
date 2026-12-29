@@ -8,6 +8,7 @@ import { text } from "node:stream/consumers";
 import { pipeline } from "node:stream/promises";
 import { failureOf } from "../../lib/protocol.ts";
 import type { CloudDriver, Running } from "./driver.ts";
+import { SOCKETS } from "./ssh.ts";
 
 /** A caller fetches its command's streams at once; one that never does has ended. */
 const UNFETCHED_MS = 30_000;
@@ -46,8 +47,7 @@ export class ExecGate {
   constructor(driver: Pick<CloudDriver, "exec">, unfetchedMs = UNFETCHED_MS) {
     this.#driver = driver;
     this.#unfetchedMs = unfetchedMs;
-    // A socket's path has room for about a hundred characters.
-    this.#folder = mkdtempSync(join(tmpdir(), "we-gate-"));
+    this.#folder = mkdtempSync(join(process.platform === "win32" ? tmpdir() : SOCKETS, "we-gate-"));
     this.path = join(this.#folder, "gate");
   }
 

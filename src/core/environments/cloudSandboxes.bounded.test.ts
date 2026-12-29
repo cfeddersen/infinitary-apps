@@ -96,7 +96,7 @@ class World {
     });
   }
 
-  /** The app's record of a task's machine, as its open writes it before the machine is made. */
+  /** The app's record of a task's machine, which its open writes before the machine is made. */
   record(task: Task): string {
     return join(this.dir, task, "environment.json");
   }
@@ -191,7 +191,8 @@ class World {
         workspace: { mode: "inside" as const, path: join(this.dir, task) },
       };
       const record = { runtime: "cloud", connection: at, id, spec };
-      writeFileSync(this.record(task), JSON.stringify(record));
+      // The blog's is lost, so Remove finds its machine only on the account's own list.
+      if (task === "shop") writeFileSync(this.record(task), JSON.stringify(record));
       await this.at(at).work.create(id, spec);
       this.kept.set(task, { at, id });
     } catch (error) {
