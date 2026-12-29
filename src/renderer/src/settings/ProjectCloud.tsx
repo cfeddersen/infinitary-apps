@@ -7,7 +7,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useState } from "react";
 import { openIntegrations } from "../app/shellCommands";
 import { Button } from "../design";
 import { CloudYes } from "./CloudIntegration";
-import { cloudRows, servesProject } from "./cloudConnections";
+import { type CloudRow, cloudRows, projectClouds } from "./cloudConnections";
 import { PolicyRow } from "./PolicyRow";
 import { ProjectRunsIn } from "./RunsIn";
 import { SettingError } from "./settingRows";
@@ -48,14 +48,13 @@ export function RunsInRows({
   }, [apply, refresh]);
 
   const connected = view ? cloudRows(view) : [];
-  const serving = connected.filter((row) => servesProject(row, projectId));
-  const allowed = serving.filter((row) => row.cloud.allowed.includes(repo.id));
+  const { serving, open, asks } = projectClouds(connected, projectId, repo.id);
   const offered =
     connected.length > 0 || view?.addable.some(({ kind }) => kind === "cloud-sandboxes") === true;
   const saved = repo.runsIn === CLOUD;
   const chosen = asking || saved;
   // The first mate can save Cloud sandbox and never the yes, which then still waits here.
-  const waits = view !== null && chosen && serving.length > 0 && allowed.length === 0;
+  const waits = view !== null && chosen && asks.length > 0;
 
   const focusAfter = useFocusAfter(() => document.body, [asking]);
   const leave = () => {
@@ -72,7 +71,7 @@ export function RunsInRows({
   const allow = async () => {
     const request = {
       ask: "allow" as const,
-      ids: serving.map(({ id }) => id),
+      ids: asks.map(({ id }) => id),
       repoIds: [repo.id],
     };
     const made = await accounts.save(
@@ -93,7 +92,7 @@ export function RunsInRows({
         note={chosen ? m.settingsProjectsRunsInCloudNote() : m.settingsProjectsRunsInDescription()}
         line={
           saved && view && !waits ? (
-            <Where allowed={allowed} serving={serving} connected={connected} />
+            <Where open={open} serving={serving} connected={connected} />
           ) : undefined
         }
         error={error}
@@ -104,9 +103,9 @@ export function RunsInRows({
             cloud={offered}
             onKeyDown={closeOnEscape}
             onChoose={(runsIn) => {
-              const asks = runsIn === CLOUD && serving.length > 0 && allowed.length === 0;
-              setAsking(asks);
-              if (!asks && runsIn !== (repo.runsIn ?? null)) onChoose(runsIn);
+              const first = runsIn === CLOUD && asks.length > 0;
+              setAsking(first);
+              if (!first && runsIn !== (repo.runsIn ?? null)) onChoose(runsIn);
             }}
           />
         }
@@ -116,7 +115,7 @@ export function RunsInRows({
         <div style={{ paddingBottom: "var(--space-3)" }} onKeyDown={closeOnEscape}>
           <CloudYes
             projects={[repo.name]}
-            providers={serving.map(({ name }) => name)}
+            providers={asks.map(({ name }) => name)}
             busy={accounts.working?.includes(ALLOW_AT) === true}
             error={<SettingError error={accounts.errors?.[ALLOW_AT]} surface="cloud-allow" />}
             onAllow={() => void allow()}
@@ -129,26 +128,28 @@ export function RunsInRows({
   );
 }
 
-type Named = { name: string; paused?: boolean | undefined };
-
 /** Where the next task goes, or what keeps it from going anywhere, with the way to change either. */
 function Where({
-  allowed,
+  open,
   serving,
   connected,
 }: {
-  allowed: readonly Named[];
-  serving: readonly Named[];
-  connected: readonly Named[];
+  open: readonly CloudRow[];
+  serving: readonly CloudRow[];
+  connected: readonly CloudRow[];
 }): ReactNode {
-  const open = allowed.filter((row) => !row.paused).map(({ name }) => name);
+  const refused = serving.find((row) => !row.paused);
   const words = open.length
-    ? open.reduce((first, next) => m.settingsRunsInCloudThen({ first, next }))
-    : allowed.length
-      ? m.settingsRunsInCloudPaused()
-      : connected.length && !serving.length
-        ? m.settingsRunsInCloudNotServed()
-        : m.settingsRunsInCloudNone();
+    ? open
+        .map(({ name }) => name)
+        .reduce((first, next) => m.settingsRunsInCloudThen({ first, next }))
+    : refused
+      ? m.integrationsCloudNewKeyWords({ provider: refused.name })
+      : serving.length
+        ? m.settingsRunsInCloudPaused()
+        : connected.length
+          ? m.settingsRunsInCloudNotServed()
+          : m.settingsRunsInCloudNone();
   return (
     <span data-runs-in-cloud="">
       {words}{" "}

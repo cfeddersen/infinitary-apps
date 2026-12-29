@@ -18,6 +18,32 @@ export const servesProject = (row: IntegrationView, projectId: string | null): b
   !row.useOnUnread &&
   (row.useOn === undefined || (projectId !== null && row.useOn.includes(projectId)));
 
+/** Whether the account can start a machine, as far as its own row says. */
+const starts = (row: CloudRow) => !row.paused && row.health !== "needs_reauth";
+
+/** What a project's Runs in says of the accounts that serve it. */
+export type ProjectClouds = {
+  serving: CloudRow[];
+  /** Those its tasks can go to now, in the order they are tried. */
+  open: CloudRow[];
+  /** Those to ask about before its code goes anywhere, while none may take it. */
+  asks: CloudRow[];
+};
+
+export function projectClouds(
+  rows: readonly CloudRow[],
+  projectId: string | null,
+  repoId: string,
+): ProjectClouds {
+  const serving = rows.filter((row) => servesProject(row, projectId));
+  const allowed = serving.filter((row) => row.cloud.allowed.includes(repoId));
+  const missing = serving.filter((row) => !allowed.includes(row));
+  const open = allowed.filter(starts);
+  // Where some are allowed but none starts, another yes helps only at one that does.
+  const helps = open.length === 0 && (allowed.length === 0 || missing.some(starts));
+  return { serving, open, asks: helps ? missing : [] };
+}
+
 /** A project whose tasks run in cloud sandboxes, with the repositories set to them. */
 export type CloudProjectAsk = { name: string; repoIds: string[] };
 
