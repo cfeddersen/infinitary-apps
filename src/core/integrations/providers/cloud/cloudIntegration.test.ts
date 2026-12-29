@@ -132,7 +132,7 @@ it("refuses Remove by the task's key and forgets nothing when its work could not
   leave = async () => {
     throw new TasksStay(["cart"]);
   };
-  const refused = await binding.remove("e2b").then(
+  const refused = await Promise.resolve(binding.remove("e2b")).then(
     () => undefined,
     (error: unknown) => error,
   );
