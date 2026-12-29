@@ -325,7 +325,7 @@ export type SessionSpec = {
   fenced?: true;
   /**
    * What the session's commands run in: a container runtime of the computer
-   * that runs it or, on the home alone, a cloud provider
+   * that runs it or, on the home alone, a cloud sandbox
    * (docs/worker-environments.md, "In the app"). That computer opens the
    * environment before the session and refuses the open where it cannot.
    */
