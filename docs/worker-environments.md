@@ -197,7 +197,7 @@ A task's working copy is in one of the standard's two places.
 `TaskEnvironments` takes it where the driver cannot share: every cloud provider, and no container runtime,
 which only the stand-in `INFINITARY_WORKSPACE_INSIDE=1` of a development build puts there.
 
-A session on Claude or Pi works in either place; Antigravity runs on the computer alone.
+A session on Claude or Pi works in either place, though only Pi's goes to a cloud provider; Antigravity runs on the computer alone.
 A task that was inside and opens again where its driver shares a folder has its work brought out first.
 
 - **The copy and its mirror.**
@@ -291,7 +291,8 @@ so no program there can run the app's commands:
 
 The key is on the first mate's computer, so that computer runs the tasks, whatever Runs on says, and a started one does not move to another.
 On a Windows computer Settings offers no provider, and a task already set to one is refused by the provider's name before anything is made (`cloudSandboxes.ts`).
-Only a session whose model runs through Pi goes there (`providerEnters`), since the other clients' own tools work where the client runs.
+Only a session whose model runs through Pi goes there (`providerEnters`), since the other clients' own tools work where the client runs,
+and the ones that stand in for Claude's inside a container have not been tried on a provider's machine.
 A secret goes inside only for a run the person allows once (`docs/secrets.md`, "In a task's environment").
 
 A machine starts from the provider's own template, with the size the project's `devcontainer.json` asks for; its image is not used there.

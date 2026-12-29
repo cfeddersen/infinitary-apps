@@ -283,7 +283,7 @@ export class TaskEnvironments {
     this.#letGo(task.taskId);
     const hosts = this.#host(task.runtime);
     const file = this.#keptFile(task.taskId);
-    const mode = await this.#copyMode(hosts.work, task);
+    const mode = await this.#copyMode(hosts.work);
     let kept = await readKept(file);
     const asKept = kept?.runtime === task.runtime && kept.spec.workspace?.mode === mode;
     let environment = kept && asKept ? await found(hosts.work, kept) : undefined;

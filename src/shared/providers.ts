@@ -630,9 +630,9 @@ export function providerFencesReaders(id: string): boolean {
 /**
  * Whether a backend sends a crewmate's commands into its task's environment
  * (docs/worker-environments.md, "In the app"). Antigravity's program runs its
- * own on the computer. A client whose own tools read and write files where it
- * runs works only with a folder the computer shares, which no cloud provider
- * can, so only the app's own tools (Pi) go there.
+ * own on the computer. A cloud provider takes Pi alone: the tools that stand
+ * in for the Claude client's own inside a container (`claudeInsideTools.ts`)
+ * have not been tried on a provider's machine.
  */
 export function backendEnters(backend: BackendId, kind: EnvironmentKind): boolean {
   return isCloudProvider(kind) ? backend === "pi" : backend !== "antigravity";
