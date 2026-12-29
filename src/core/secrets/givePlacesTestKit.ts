@@ -28,6 +28,7 @@ import type { IntegrationBinding } from "../integrations/binding";
 import { cloudIntegration } from "../integrations/providers/cloud/cloudIntegration";
 import { discordIntegration } from "../integrations/providers/discord/discordIntegration";
 import { searchKeys } from "../search/searchKeys";
+import type { AppDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { USAGE_CONNECTION_FILE, usageConnection } from "../usageReport/usageConnection";
 import type { GiveConnections, SecretGiveEnded, SecretGiveRequest } from "./give";
@@ -67,7 +68,7 @@ export function home() {
         failures.push(`${secret} to ${connection} (${place})`),
     },
   });
-  const db = freshDatabase();
+  const db: AppDatabase = freshDatabase();
   const settings = new SettingsStore(db);
   return {
     f,
