@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { integrationKeys } from "../../../tests/helpers/integrationKeys";
 import { type KeyedService, keyedService } from "../../../tests/helpers/keyedServices";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -18,6 +18,12 @@ import { type CloudSandboxes, cloudSandboxes } from "./cloudSandboxes";
  */
 
 const KEY = "e2b_invented-key-for-tests";
+
+const on = vi.hoisted(() => ({ platform: "darwin" as NodeJS.Platform }));
+vi.mock("../platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../platform")>()),
+  hostPlatform: () => on.platform,
+}));
 
 let stand: KeyedService;
 let secrets: ReturnType<typeof integrationKeys>;
@@ -40,6 +46,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  on.platform = "darwin";
   await stand.close();
   db.close();
 });
@@ -49,6 +56,8 @@ const MISSING = {
   refused:
     "E2B refused its API key. Add a working one in the project’s settings, under Runs in, then start the task again.",
   yes: "This project’s code may not go to E2B yet. Allow it in the project’s settings, under Runs in, then start the task again.",
+  windows:
+    "This computer runs Windows, where Infinitary cannot run a task at E2B yet. In the project’s settings, set Runs in to Working copy, then start the task again.",
   room: "This project’s monthly limit of $1 for cloud sandboxes has no room for another one. Raise it in the project’s settings, or wait for next month.",
 };
 
@@ -143,5 +152,16 @@ describe("a task that cannot start at its cloud provider", () => {
     await hosts.close();
     expect(cloud.accounts().keys.e2b).toBe("refused");
     expect(refused()).toBe(MISSING.refused);
+  });
+
+  // Its live check's words: "set one for a task that runs on another computer or on Windows. Each is
+  // refused by name before anything is created, and says what can be used instead."
+  it("is refused by name on Windows, whose Settings is offered no provider to give a key to", async () => {
+    await cloud.addKey("e2b", KEY);
+    cloud.choose("website", { allow: "e2b", limitUsd: 10, leaseMinutes: 60 });
+    expect(refused()).toBeUndefined();
+    on.platform = "win32";
+    expect(refused()).toBe(MISSING.windows);
+    expect(() => cloud.accounts()).toThrow();
   });
 });

@@ -188,6 +188,7 @@ Infinitary pregunta una vez por cada proyecto y proveedor, y antes no envía nad
   E2B y Agent37 también eliminan un sandbox 14 días después de que se detuvo.
 
 La clave de API se queda en [Secretos](/es/secrets/), en la computadora donde vive tu primer oficial, así que esa computadora ejecuta estas tareas.
+Por ahora tiene que ser una Mac o una computadora con Linux.
 Los modelos cuyas herramientas propias solo funcionan en la computadora, como los de Claude, no toman tareas allí.
 
 ## Centrarse en un proyecto {#focus-on-one-project}

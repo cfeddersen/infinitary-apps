@@ -19,6 +19,7 @@
   "crewmateCloudNoKey": "{provider} braucht einen API-Schlüssel, bevor diese Aufgabe dort starten kann. Füge ihn in den Einstellungen des Projekts unter „Läuft in“ hinzu und starte die Aufgabe dann erneut.",
   "crewmateCloudNotAllowed": "Der Code dieses Projekts darf noch nicht zu {provider}. Erlaube es in den Einstellungen des Projekts unter „Läuft in“ und starte die Aufgabe dann erneut.",
   "crewmateCloudOtherModel": "Die eigenen Werkzeuge dieses Modells funktionieren nur auf dem Computer, und die Befehle dieser Aufgabe laufen bei {provider}. Wähle ein anderes Modell dafür.",
+  "crewmateCloudWindowsHere": "Dieser Computer läuft mit Windows, wo Infinitary noch keine Aufgabe bei {provider} ausführen kann. Stelle in den Einstellungen des Projekts „Läuft in“ auf „Arbeitskopie“ und starte die Aufgabe dann erneut.",
   "crewmateCompacted": "Seine Unterhaltung wurde gekürzt, damit sie passt.",
   "crewmateContainerMissing": "{runtime} ist auf {computer} nicht installiert, und die Befehle dieser Aufgabe laufen darin. Installiere es dort und starte die Aufgabe dann erneut.",
   "crewmateContainerMissingHere": "{runtime} ist auf diesem Computer nicht installiert, und die Befehle dieser Aufgabe laufen darin. Installiere es und starte die Aufgabe dann erneut.",

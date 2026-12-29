@@ -10,6 +10,7 @@ import { type CloudProvider, RUNTIME_NAMES } from "@shared/runsIn";
 import { PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.ts";
 import { type SaidPart, saidPart } from "../../shared/i18n/said";
 import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
 import { CloudKeyStore } from "../storage/cloudKeyStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import type { AppDatabase } from "../storage/db";
@@ -31,6 +32,9 @@ export type CloudSandboxes = {
   /** The person's own click, and nothing else, calls it. */
   choose(repoId: string, choice: CloudChoice): CloudProject;
 };
+
+/** The driver's ways in are POSIX programs, and `TaskEnvironments` opens nothing on Windows. */
+const unsupported = () => hostPlatform() === "win32";
 
 export function cloudSandboxes(options: {
   db: AppDatabase;
@@ -64,6 +68,7 @@ export function cloudSandboxes(options: {
       }),
     refusal(kind, taskId) {
       const provider = RUNTIME_NAMES[kind];
+      if (unsupported()) return saidPart("crewmateCloudWindowsHere", { provider });
       const key = store.stateOf(kind);
       if (key === "none") return saidPart("crewmateCloudNoKey", { provider });
       if (key === "refused") return saidPart("crewmateCloudKeyRefused", { provider });
@@ -81,7 +86,12 @@ export function cloudSandboxes(options: {
         return saidPart("crewmateCloudLimit", { limit: formatUsd(terms.limitUsd) });
       return undefined;
     },
-    accounts: keys.accounts,
+    accounts() {
+      // Settings offers no provider where this read is refused, so nobody gives a key it cannot use.
+      // i18n-exempt: Settings reads the refusal and shows none of it
+      if (unsupported()) throw new Error("Cloud sandboxes do not run from a Windows computer yet.");
+      return keys.accounts();
+    },
     addKey: keys.add,
     removeKey: keys.remove,
     project: (repoId) => spending.view(repoId),

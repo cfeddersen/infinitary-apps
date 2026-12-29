@@ -19,6 +19,7 @@
   "crewmateCloudNoKey": "{provider} cần khóa API trước khi tác vụ này có thể bắt đầu ở đó. Hãy thêm khóa trong cài đặt của dự án, ở mục “Chạy trong”, rồi bắt đầu lại tác vụ.",
   "crewmateCloudNotAllowed": "Mã của dự án này chưa được phép gửi tới {provider}. Hãy cho phép trong cài đặt của dự án, ở mục “Chạy trong”, rồi bắt đầu lại tác vụ.",
   "crewmateCloudOtherModel": "Công cụ riêng của mô hình này chỉ chạy trên máy tính, mà các lệnh của tác vụ này chạy tại {provider}. Hãy chọn mô hình khác cho tác vụ.",
+  "crewmateCloudWindowsHere": "Máy tính này chạy Windows, nơi Infinitary chưa chạy được tác vụ tại {provider}. Trong cài đặt của dự án, hãy đặt “Chạy trong” thành “Bản sao làm việc”, rồi bắt đầu lại tác vụ.",
   "crewmateCompacted": "Cuộc trò chuyện đã được rút gọn cho vừa khung.",
   "crewmateContainerMissing": "{runtime} chưa được cài trên {computer}, mà các lệnh của tác vụ này chạy trong đó. Hãy cài ở đó rồi bắt đầu lại tác vụ.",
   "crewmateContainerMissingHere": "{runtime} chưa được cài trên máy tính này, mà các lệnh của tác vụ này chạy trong đó. Hãy cài rồi bắt đầu lại tác vụ.",

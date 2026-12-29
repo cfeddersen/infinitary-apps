@@ -188,6 +188,7 @@ Infinitary hỏi một lần cho mỗi dự án và nhà cung cấp, và không 
   E2B và Agent37 cũng xóa sandbox sau 14 ngày kể từ khi nó dừng.
 
 Khóa API ở lại trong [Bí mật](/vi/secrets/) trên máy tính nơi thuyền phó của bạn sống, nên máy tính đó chạy các tác vụ này.
+Hiện tại, máy đó phải là máy Mac hoặc máy tính Linux.
 Những mô hình có công cụ riêng chỉ chạy trên máy tính, như của Claude, không nhận tác vụ ở đó.
 
 ## Tập trung vào một dự án {#focus-on-one-project}

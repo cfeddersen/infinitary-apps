@@ -188,6 +188,7 @@ Infinitary asks once for each project and provider, and sends nothing there befo
   E2B and Agent37 also delete a sandbox 14 days after it stopped.
 
 The API key stays in [Secrets](/secrets/) on the computer where your first mate lives, so that computer runs these tasks.
+It has to be a Mac or a Linux computer for now.
 Models whose own tools work only on the computer, such as Claude's, take no tasks there.
 
 ## Focus on one project

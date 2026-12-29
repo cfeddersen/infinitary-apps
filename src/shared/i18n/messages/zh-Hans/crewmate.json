@@ -19,6 +19,7 @@
   "crewmateCloudNoKey": "{provider} 需要 API 密钥，这个任务才能在那里开始。请在项目设置的“运行环境”中添加，然后重新开始任务。",
   "crewmateCloudNotAllowed": "这个项目的代码还不能发送到 {provider}。请在项目设置的“运行环境”中允许，然后重新开始任务。",
   "crewmateCloudOtherModel": "这个模型自带的工具只能在电脑上使用，而这个任务的命令在 {provider} 运行。请为它选择其他模型。",
+  "crewmateCloudWindowsHere": "这台电脑运行 Windows，Infinitary 还不能在上面让任务在 {provider} 运行。请在项目设置中把“运行环境”改为“工作副本”，然后重新开始任务。",
   "crewmateCompacted": "它的对话已被缩短以便容纳。",
   "crewmateContainerMissing": "{computer} 上没有安装 {runtime}，而这个任务的命令要在其中运行。请在那台电脑上安装，然后重新开始任务。",
   "crewmateContainerMissingHere": "这台电脑上没有安装 {runtime}，而这个任务的命令要在其中运行。请安装，然后重新开始任务。",

@@ -63,7 +63,7 @@ export function RunsInRows({
     const { getCloudAccounts, getCloudProject } = window.infinitary.settings;
     Promise.all([getCloudAccounts(), getCloudProject(repo.id)]).then(
       ([accounts, project]) => live && setCloud({ accounts, project }),
-      // A home from before cloud sandboxes refuses the read, and offers none.
+      // A home from before cloud sandboxes, or on Windows, refuses the read and offers none.
       () => {},
     );
     return () => {

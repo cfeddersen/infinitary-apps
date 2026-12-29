@@ -19,6 +19,7 @@
   "crewmateCloudNoKey": "Aby to zadanie mogło tam ruszyć, dostawca {provider} potrzebuje klucza API. Dodaj go w ustawieniach projektu, w wierszu „Działa w”, a potem uruchom zadanie ponownie.",
   "crewmateCloudNotAllowed": "Kod tego projektu nie może jeszcze trafić do dostawcy {provider}. Zezwól na to w ustawieniach projektu, w wierszu „Działa w”, a potem uruchom zadanie ponownie.",
   "crewmateCloudOtherModel": "Własne narzędzia tego modelu działają tylko na komputerze, a polecenia tego zadania działają u dostawcy {provider}. Wybierz dla niego inny model.",
+  "crewmateCloudWindowsHere": "Ten komputer działa w systemie Windows, gdzie Infinitary nie umie jeszcze uruchomić zadania u dostawcy {provider}. W ustawieniach projektu ustaw „Działa w” na „Kopia robocza”, a potem uruchom zadanie ponownie.",
   "crewmateCompacted": "Jego rozmowa została skrócona, żeby się zmieścić.",
   "crewmateContainerMissing": "Na komputerze {computer} nie ma programu {runtime}, w którym działają polecenia tego zadania. Zainstaluj go tam, a potem uruchom zadanie ponownie.",
   "crewmateContainerMissingHere": "Na tym komputerze nie ma programu {runtime}, w którym działają polecenia tego zadania. Zainstaluj go, a potem uruchom zadanie ponownie.",

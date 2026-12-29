@@ -188,6 +188,7 @@ Infinitary fragt einmal je Projekt und Anbieter und sendet vorher nichts dorthin
   E2B und Agent37 löschen eine Sandbox auch 14 Tage, nachdem sie angehalten hat.
 
 Der API-Schlüssel bleibt in [Geheimnisse](/de/secrets/) auf dem Computer, auf dem dein erster Offizier lebt, deshalb führt dieser Computer diese Aufgaben aus.
+Er muss vorerst ein Mac oder ein Linux-Computer sein.
 Modelle, deren eigene Werkzeuge nur auf dem Computer funktionieren, wie die von Claude, übernehmen dort keine Aufgaben.
 
 ## Auf ein Projekt konzentrieren {#focus-on-one-project}

@@ -19,6 +19,7 @@
   "crewmateCloudNoKey": "このタスクを {provider} で始めるには API キーが必要です。プロジェクトの設定の「実行環境」で追加してから、タスクをもう一度開始してください。",
   "crewmateCloudNotAllowed": "このプロジェクトのコードを {provider} に送ることは、まだ許可されていません。プロジェクトの設定の「実行環境」で許可してから、タスクをもう一度開始してください。",
   "crewmateCloudOtherModel": "このモデル自身のツールはコンピューター上でしか動きませんが、このタスクのコマンドは {provider} で実行されます。別のモデルを選んでください。",
+  "crewmateCloudWindowsHere": "このコンピューターは Windows で動いていて、Infinitary はまだそこから {provider} でタスクを実行できません。プロジェクトの設定で「実行環境」を「作業コピー」にしてから、タスクをもう一度開始してください。",
   "crewmateCompacted": "会話は収まるように短縮されました。",
   "crewmateContainerMissing": "{computer} に {runtime} がインストールされていません。このタスクのコマンドはその中で実行されます。インストールしてから、タスクをもう一度開始してください。",
   "crewmateContainerMissingHere": "このコンピューターに {runtime} がインストールされていません。このタスクのコマンドはその中で実行されます。インストールしてから、タスクをもう一度開始してください。",

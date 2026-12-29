@@ -290,6 +290,7 @@ so no program there can run the app's commands:
   No key is written inside, given to a program the driver starts or put in a log.
 
 The key is on the first mate's computer, so that computer runs the tasks, whatever Runs on says, and a started one does not move to another.
+On a Windows computer Settings offers no provider, and a task already set to one is refused by the provider's name before anything is made (`cloudSandboxes.ts`).
 Only a session whose model runs through Pi goes there (`providerEnters`), since the other clients' own tools work where the client runs.
 A secret goes inside only for a run the person allows once (`docs/secrets.md`, "In a task's environment").
 
