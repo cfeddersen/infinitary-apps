@@ -68,11 +68,11 @@ export function home() {
         failures.push(`${secret} to ${connection} (${place})`),
     },
   });
-  const db: AppDatabase = freshDatabase();
+  const db = freshDatabase();
   const settings = new SettingsStore(db);
   return {
     f,
-    db,
+    db: (): AppDatabase => db,
     heard,
     failures,
     settings,
@@ -170,7 +170,7 @@ export const PLACES: Record<string, (h: GiveHome) => Promise<Joined>> = {
   "cloud-sandboxes": async (h) => {
     const stand = await keyed("e2b");
     const sandboxes = cloudSandboxes({
-      db: h.db,
+      db: h.db(),
       secrets: h.f.settings,
       dataDir: h.root,
       resourcesDir: h.root,

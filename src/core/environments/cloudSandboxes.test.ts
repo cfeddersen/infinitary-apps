@@ -36,12 +36,8 @@ let cloud: CloudSandboxes;
 let paused: Set<string>;
 let served: Set<string>;
 
-beforeEach(async () => {
-  stand = await keyedService("e2b", KEY);
-  secrets = integrationKeys();
-  db = openInMemoryDatabase();
-  paused = new Set();
-  served = new Set(["e2b", "e2b-2"]);
+/** The accounts as the app opens them when it starts, on the platform of that moment. */
+const open = () => {
   const dataDir = scratchDir("cloud-accounts-");
   const environments = new TaskEnvironments({
     stateDir: dataDir,
@@ -54,7 +50,7 @@ beforeEach(async () => {
       hosts: (id, hooks) => cloud.clouds.hosts(id, hooks),
     },
   });
-  cloud = cloudSandboxes({
+  const cloud = cloudSandboxes({
     db,
     secrets: secrets.keys,
     dataDir,
@@ -70,7 +66,8 @@ beforeEach(async () => {
     address: stand.url,
     log: () => {},
   });
-});
+  return cloud;
+};
 const none = {
   connections: () => [],
   name: () => undefined,
@@ -78,6 +75,14 @@ const none = {
   refusal: () => undefined,
 };
 
+beforeEach(async () => {
+  stand = await keyedService("e2b", KEY);
+  secrets = integrationKeys();
+  db = openInMemoryDatabase();
+  paused = new Set();
+  served = new Set(["e2b", "e2b-2"]);
+  cloud = open();
+});
 afterEach(async () => {
   on.platform = "darwin";
   vi.useRealTimers();
@@ -168,6 +173,7 @@ describe("an account at a cloud provider", () => {
   // machine stopped still has its work there, and a closed one has none.
   it("names the open tasks that work there, the running ones first", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
+    cloud = open();
     await cloud.add(e2b);
     spend("e2b", 0.5, "stopped-00000000");
     spend("e2b", 0.5, "closed-00000000");
@@ -276,6 +282,8 @@ describe("a task that no cloud provider can take", () => {
     cloud.allow(["e2b"], ["website"]);
     expect(refused()).toBeUndefined();
     on.platform = "win32";
+    cloud.dispose();
+    cloud = open();
     expect(refused()).toBe(
       "This computer runs Windows, where Infinitary cannot run a task in a cloud sandbox yet. In the project’s settings, set Runs in to Working copy, then start the task again.",
     );

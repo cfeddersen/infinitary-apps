@@ -100,6 +100,14 @@ class World {
     return hosts;
   }
 
+  /** The driver's own facts, as the provider keeps them on a machine: base64 in numbered parts. */
+  projectOf(tags: Record<string, string> = {}): string | undefined {
+    const parts = Object.keys(tags).filter((tag) => /-\d+$/.test(tag));
+    const facts = Buffer.from(parts.map((tag) => tags[tag]).join(""), "base64url").toString();
+    const id = /"id":"((?:shop|blog)-[^"]+)"/.exec(facts)?.[1];
+    return id && taskOfEnvironment(id);
+  }
+
   /** The provider's side: which project a machine is for, and whether the person lets its code be there. */
   watch(name: Name): void {
     const account = accounts.now.get(name) as MemoryCloud;
@@ -121,9 +129,7 @@ class World {
       if (event.did === "remove")
         for (const run of runs)
           if (run.handle === event.handle) run.until = Math.min(run.until, Date.now());
-      const machine = account.machines.get(event.handle);
-      const id = Object.values(machine?.tags ?? {}).find((tag) => /^(shop|blog)-/.test(tag));
-      const project = id && taskOfEnvironment(id);
+      const project = this.projectOf(account.machines.get(event.handle)?.tags);
       if (event.did === "create" || event.did === "start") {
         this.made++;
         const may =
