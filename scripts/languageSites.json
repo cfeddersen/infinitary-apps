@@ -250,6 +250,7 @@
           "ar-XB home/thread-working-reveal",
           "ar-XB home/view-card-no-healthcheck",
           "ar-XB home/waiting-pastes",
+          "ar-XB home/waiting-pastes-elsewhere",
           "ar-XB home/waiting-pictures",
           "ar-XB home/work-notice-folds",
           "en-XA home/card-drafts",
@@ -328,6 +329,7 @@
           "pl home/thread-working-reveal",
           "pl home/view-card-no-healthcheck",
           "pl home/waiting-pastes",
+          "pl home/waiting-pastes-elsewhere",
           "pl home/waiting-pictures",
           "pl home/work-notice-folds",
           "ar-XB home/call-turns-beside-cards",
@@ -1091,6 +1093,7 @@
           "en-XA home/thread-working-reveal",
           "en-XA home/view-card-no-healthcheck",
           "en-XA home/waiting-pastes",
+          "en-XA home/waiting-pastes-elsewhere",
           "en-XA home/waiting-pictures",
           "en-XA home/work-notice-folds"
         ],
