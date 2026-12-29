@@ -35,7 +35,9 @@ export const migration: Migration = `
     month TEXT NOT NULL,
     hour_micros INTEGER NOT NULL,
     after_micros INTEGER NOT NULL,
+    gone INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (environment, from_at)
   ) WITHOUT ROWID;
   CREATE INDEX IF NOT EXISTS cloud_spending_month ON cloud_spending (connection, month);
+  CREATE INDEX IF NOT EXISTS cloud_spending_there ON cloud_spending (connection) WHERE gone = 0;
 `;

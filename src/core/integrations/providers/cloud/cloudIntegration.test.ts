@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { MemoryCloud } from "../../../../../tests/worker-environments/memoryCloud";
+import { providerFailed } from "../../../../../worker-environments/lib/protocol.ts";
 import type { CloudHosts } from "../../../environments/cloudDriver";
 import {
   type CloudSandboxes,
@@ -38,6 +39,7 @@ const NOW = new Date("2026-06-10T09:00:00Z");
 const tasks: Record<string, CloudTask> = {
   cart: { repoId: "website", projectId: "shop", key: "SHOP-1", title: "Fix the cart", open: true },
   help: { repoId: "website", projectId: "shop", key: "SHOP-2", title: "Write help", open: true },
+  next: { repoId: "website", projectId: "shop", key: "SHOP-3", title: "Add a gift", open: true },
 };
 
 let db: AppDatabase;
@@ -45,12 +47,19 @@ let sandboxes: CloudSandboxes;
 let binding: IntegrationBinding;
 let hosts: CloudHosts;
 let leave: () => Promise<void>;
+/** What the row's own settings say. */
+let paused: boolean;
+let served: boolean;
+/** A machine of the task's, as its first command makes it. */
+let work: (task: string, id?: string) => Promise<unknown>;
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   account.now = new MemoryCloud(Date.now);
   db = openInMemoryDatabase();
   leave = async () => {};
+  paused = false;
+  served = true;
   const dataDir = scratchDir("cloud-integration-");
   sandboxes = cloudSandboxes({
     db,
@@ -58,7 +67,7 @@ beforeEach(async () => {
     dataDir,
     resourcesDir: ".",
     taskOf: (id) => tasks[id],
-    standing: () => ({ name: "E2B", paused: false, served: true }),
+    standing: () => ({ name: "E2B", paused, served }),
     environments: () => ({ account: () => hosts.account(), leave: () => leave() }),
     changed: () => {},
     log: () => {},
@@ -74,11 +83,13 @@ beforeEach(async () => {
   const opened = sandboxes.clouds.hosts("e2b", { woke: none, rest: none, works: none });
   if (!opened) throw new Error("No account.");
   hosts = opened;
-  /** A machine of the task's, as its first command makes it. */
-  for (const task of ["help", "cart"]) {
+  work = (task, id = "00000000") => {
     const workspace = { mode: "inside" as const, path: join(dataDir, task) };
     const spec = { network: { egress: "open" as const }, ...hosts.spec(), workspace };
-    await hosts.work.create(`${task}-00000000`, spec);
+    return hosts.work.create(`${task}-${id}`, spec);
+  };
+  for (const task of ["help", "cart"]) {
+    await work(task);
     // The first one's half hour ends before the second begins.
     if (task === "help") vi.setSystemTime(NOW.getTime() + 60 * 60_000);
   }
@@ -128,16 +139,113 @@ it("offers only actions that read", () => {
   ]);
 });
 
+const removed = () =>
+  Promise.resolve(binding.remove("e2b")).then(
+    () => "gone",
+    (error: unknown) => {
+      expect(error).toBeInstanceOf(IntegrationRefusal);
+      return (error as Error).message;
+    },
+  );
+const named = () => sandboxes.view("e2b")?.tasks.map(({ task, running }) => [task, running]);
+
+// Found in review: the row and Remove's question named a task by each machine it ever had.
+it("names a task once after its machine was replaced, and none whose machine was never made", async () => {
+  await hosts.work.destroy("help-00000000");
+  expect(named()).toEqual([["SHOP-1", true]]);
+  await work("help", "11111111");
+  expect(named()).toEqual([
+    ["SHOP-1", true],
+    ["SHOP-2", true],
+  ]);
+  if (account.now)
+    account.now.granting = () => {
+      throw providerFailed("no more machines today", false);
+    };
+  await expect(work("next")).rejects.toThrow("no more machines today");
+  expect(named()).toEqual([
+    ["SHOP-1", true],
+    ["SHOP-2", true],
+  ]);
+});
+
+// Found in review: the second one succeeded at once, so the row's pause and Use on were forgotten.
+it("ends a second Remove as the first one ends", async () => {
+  let ended = (_: Error) => {};
+  leave = () =>
+    new Promise((_, reject) => {
+      ended = reject;
+    });
+  const both = [removed(), removed()];
+  const second = vi.fn();
+  void both[1]?.then(second);
+  await new Promise((done) => setImmediate(done));
+  expect(second).not.toHaveBeenCalled();
+  ended(new TasksStay(["cart"]));
+  const words =
+    "E2B stays: the work of SHOP-1 could not come home from there. Nothing was forgotten.";
+  expect(await Promise.all(both)).toEqual([words, words]);
+  expect(binding.connections()).toHaveLength(1);
+  leave = async () => {};
+  expect(await removed()).toBe("gone");
+  expect(binding.connections()).toEqual([]);
+});
+
+it("starts no sandbox there while Remove runs, for a task that begins meanwhile", async () => {
+  expect(sandboxes.clouds.choose("next")).toBe("e2b");
+  let end = () => {};
+  leave = () =>
+    new Promise((done) => {
+      end = done;
+    });
+  const removing = removed();
+  await new Promise((done) => setImmediate(done));
+  expect(() => sandboxes.clouds.choose("next")).toThrow("No cloud sandbox provider is connected");
+  const { bought } = account.now ?? {};
+  await expect(work("next")).rejects.toThrow("No cloud sandbox provider is connected");
+  expect(account.now?.bought).toBe(bought);
+  end();
+  expect(await removing).toBe("gone");
+});
+
+// INF-23026's approved design: "Pause: nothing new or stopped starts", and the row says why it stays.
+it.each([
+  [
+    "is paused",
+    () => {
+      paused = true;
+    },
+    "and none starts there while E2B is paused. Resume E2B, then remove it again.",
+  ],
+  [
+    "no longer serves its project",
+    () => {
+      served = false;
+    },
+    "and E2B no longer serves its project. Change Use on, then remove E2B again.",
+  ],
+  [
+    "has no room under its limit",
+    () => sandboxes.setLimits("e2b", { limitUsd: 1 }),
+    "and the monthly limit has no room to start it. Raise the limit, then remove E2B again.",
+  ],
+])(
+  "says how to go on when a stopped sandbox holds a task's work and the account %s",
+  async (_, set, way) => {
+    leave = async () => {
+      throw new TasksStay(["help"]);
+    };
+    set();
+    expect(await removed()).toBe(`E2B stays: the work of SHOP-2 is in a stopped sandbox, ${way}`);
+    expect(binding.connections()).toHaveLength(1);
+  },
+);
+
 it("refuses Remove by the task's key and forgets nothing when its work could not come home", async () => {
   leave = async () => {
     throw new TasksStay(["cart"]);
   };
-  const refused = await Promise.resolve(binding.remove("e2b")).then(
-    () => undefined,
-    (error: unknown) => error,
-  );
-  expect(refused).toBeInstanceOf(IntegrationRefusal);
-  expect((refused as Error).message).toBe(
+  expect(await removed()).toBe(
     "E2B stays: the work of SHOP-1 could not come home from there. Nothing was forgotten.",
   );
   expect(binding.connections()).toHaveLength(1);

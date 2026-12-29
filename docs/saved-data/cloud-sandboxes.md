@@ -17,7 +17,8 @@ The migration `src/core/storage/migration-steps/cloud-sandboxes.ts` adds three t
   with its account,
   its price for an hour and the most it can cost once stopped,
   both in millionths of a dollar,
-  and the month it began in.
+  the month it began in,
+  and whether the provider has let the machine go since.
 
 `CloudConnectionStore` alone writes the first two and `CloudSpendingStore` the third, and no published view reads them.
 All three are empty on every existing install, so nothing there changes.

@@ -1329,10 +1329,13 @@ The kind is addable where the first mate's computer runs macOS or Linux, and a v
   They are asked as a project first chooses Cloud sandbox, and once for all the projects already there as an account is connected or its Use on is saved.
   The first mate can change Use on and Runs in on the person's words, and neither counts as that yes.
 - **Paused.**
-  Nothing new or stopped starts there, running sandboxes go on until they stop, and closing a task still deletes its own.
+  Nothing new or stopped starts there, and running sandboxes go on until they stop.
+  Closing a task still deletes its own, except a stopped one whose last work did not come home: bringing it home needs that sandbox started, so it stays until the account is on again.
 - **Remove** names the tasks whose work is there and asks.
   Each one's work comes home, the sandboxes this app made are deleted, and then the key, the yeses and the record of cost go.
   Where the provider does not answer or a task's work cannot come home, nothing is forgotten and the row says why (`IntegrationRefusal`, which `remove` in the service lets stop it).
+  When what keeps a stopped sandbox from starting is the pause, Use on or the monthly limit, it names that and the way out.
+  A second Remove meanwhile ends as the first one does.
   With a key the provider refuses, Remove goes through only once no task has work there.
 
 Two actions, both `reads`, answer the first mate, a crewmate and a panel by the rules every action has:

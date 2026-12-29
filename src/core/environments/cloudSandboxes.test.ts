@@ -238,8 +238,15 @@ describe("a new task's account", () => {
         spend("e2b", 5);
       },
     ],
-  ])("skips one %s", (_, set) => {
-    set();
+    [
+      "whose key the provider refused",
+      async () => {
+        stand.takes("e2b_the-other-account's-key");
+        expect(await cloud.reaches("e2b")).toBe(false);
+      },
+    ],
+  ])("skips one %s", async (_, set) => {
+    await set();
     expect(chosen()).toBe("e2b-2");
   });
 });

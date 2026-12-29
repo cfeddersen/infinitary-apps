@@ -38,6 +38,7 @@ Remove, in danger, acts at once when no task has work there.
 Otherwise it opens a question in place that names the tasks: "The work of SHOP-41 comes home from E2B first.
 Then Infinitary deletes the sandboxes there and forgets the key.", with Remove in danger and the focus on Cancel.
 When work could not come home, or the provider does not answer, the row stays and its error says which task's or why.
+A pause, Use on or a full limit that keeps a stopped sandbox from starting is named with its way out, "Resume E2B, then remove it again."
 
 ## The yes
 

@@ -70,6 +70,9 @@
   "integrationsCloudPauseDetail": "再開するまで新しいサンドボックスは始まりません。動作中のものは止まるまで続きます",
   "integrationsCloudRefused": "キーが拒否されました",
   "integrationsCloudRemoveStuck": "{provider} は残ります。{tasks} の作業をそこから持ち帰れませんでした。何も削除していません。",
+  "integrationsCloudRemoveStuckLimit": "{provider} は残ります。{tasks} の作業は停止したサンドボックスにあり、月間上限にはそれを始める余裕がありません。上限を上げてから、{provider} をもう一度削除してください。",
+  "integrationsCloudRemoveStuckNotServed": "{provider} は残ります。{tasks} の作業は停止したサンドボックスにあり、{provider} はそのプロジェクトでは使われなくなりました。「使用先」を変えてから、{provider} をもう一度削除してください。",
+  "integrationsCloudRemoveStuckPaused": "{provider} は残ります。{tasks} の作業は停止したサンドボックスにあり、{provider} が一時停止中はそこで何も始まりません。{provider} を再開してから、もう一度削除してください。",
   "integrationsCloudRemoveUnanswered": "{provider} から応答がなかったため、何も削除していません。少し待ってからもう一度お試しください。",
   "integrationsCloudRemoveWords": "まず {tasks} の作業を {provider} から持ち帰ります。その後、Infinitary がそこのサンドボックスを削除し、キーを破棄します。",
   "integrationsCloudRunning": {

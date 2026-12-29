@@ -74,6 +74,9 @@
   "integrationsCloudPauseDetail": "Nenhum sandbox começa lá até você retomar; os que estão rodando seguem até parar",
   "integrationsCloudRefused": "chave recusada",
   "integrationsCloudRemoveStuck": "{provider} continua aqui: não deu para trazer de lá o trabalho de {tasks}. Nada foi esquecido.",
+  "integrationsCloudRemoveStuckLimit": "{provider} continua aqui: o trabalho de {tasks} está em um sandbox parado, e o limite mensal não tem espaço para iniciá-lo. Aumente o limite e remova {provider} de novo.",
+  "integrationsCloudRemoveStuckNotServed": "{provider} continua aqui: o trabalho de {tasks} está em um sandbox parado, e {provider} não atende mais o projeto. Mude “Usar em” e remova {provider} de novo.",
+  "integrationsCloudRemoveStuckPaused": "{provider} continua aqui: o trabalho de {tasks} está em um sandbox parado, e nenhum começa lá enquanto {provider} está em pausa. Retome {provider} e remova de novo.",
   "integrationsCloudRemoveUnanswered": "{provider} não respondeu, então nada foi removido. Tente de novo em instantes.",
   "integrationsCloudRemoveWords": "Primeiro, o trabalho de {tasks} volta de {provider}. Depois, o Infinitary exclui os sandboxes de lá e esquece a chave.",
   "integrationsCloudRunning": {

@@ -117,7 +117,7 @@ export function cloudSandboxes(options: {
   const stateDir = join(dataDir, ENVIRONMENTS_DIR);
   const supported = hostPlatform() !== "win32";
   /** Those being removed: nothing new starts there, though what brings their tasks' work home still can. */
-  const leaving = new Set<string>();
+  const leaving = new Map<string, Promise<void>>();
   const nameOf = (one: CloudConnection) =>
     standing(one.id, null)?.name ?? one.name ?? CLOUD_NAMES[one.provider];
 
@@ -270,15 +270,59 @@ export function cloudSandboxes(options: {
 
   const tasksAt = (id: string): IntegrationCloudView["tasks"] => {
     const running = new Set(spending.running(id).map(({ environment }) => environment));
-    const all = [...new Set([...running, ...spending.environments(id)])];
-    return all
+    const named = new Set<string>();
+    return [...running, ...spending.environments(id)]
       .flatMap((environment) => {
-        const task = taskOf(taskOfEnvironment(environment));
+        const taskId = taskOfEnvironment(environment);
+        const task = taskOf(taskId);
         const runs = running.has(environment);
-        if (!task || !(runs || task.open)) return [];
+        if (!task || named.has(taskId) || !(runs || task.open)) return [];
+        named.add(taskId);
         return [{ task: task.key ?? "", title: task.title.slice(0, 200), running: runs }];
       })
       .slice(0, 200);
+  };
+
+  /** Why a task's work could not come home from there, where the person's own settings keep its machine from starting. */
+  const stuck = (one: CloudConnection, taskIds: readonly string[]): string => {
+    const provider = nameOf(one);
+    const names = taskIds.map((task) => taskOf(task)?.key ?? taskOf(task)?.title ?? task);
+    const words = { provider, tasks: formatList(names) };
+    const running = new Set(
+      spending.running(one.id).map(({ environment }) => taskOfEnvironment(environment)),
+    );
+    const stopped = taskIds.filter((task) => !running.has(task));
+    // A refused key is told by the row itself, which takes another in place.
+    if (stopped.length && !store.get(one.id)?.refused) {
+      if (standing(one.id, null)?.paused) return m.integrationsCloudRemoveStuckPaused(words);
+      if (stopped.some((task) => !standing(one.id, taskOf(task)?.projectId ?? null)?.served))
+        return m.integrationsCloudRemoveStuckNotServed(words);
+      if (full(one)) return m.integrationsCloudRemoveStuckLimit(words);
+    }
+    return m.integrationsCloudRemoveStuck(words);
+  };
+
+  const leave = async (id: string): Promise<void> => {
+    const one = store.get(id);
+    try {
+      if (!one) return;
+      const tasks = new Set(spending.environments(id).map(taskOfEnvironment));
+      await options.environments().leave(id, tasks, one.refused);
+      // It can have another key by now.
+      const { ref } = store.get(id) ?? one;
+      store.remove(id);
+      // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
+      await secrets.forgetHidden(ref).catch(() => false);
+      await rm(cloudFolder(stateDir, id), { recursive: true, force: true });
+    } catch (error) {
+      log(`${id} stays: ${String(error)}`);
+      if (!one) throw error;
+      if (error instanceof TasksStay) throw new Error(stuck(one, error.tasks));
+      throw new Error(m.integrationsCloudRemoveUnanswered({ provider: nameOf(one) }));
+    } finally {
+      leaving.delete(id);
+      changed();
+    }
   };
 
   // Machines an earlier run of the app left running.
@@ -308,7 +352,8 @@ export function cloudSandboxes(options: {
       let id: string | undefined;
       for (let n = 1; n < 100 && id === undefined; n++) {
         const candidate = n === 1 ? provider : `${provider}-${n}`;
-        if (!store.has(candidate) && (claim?.(candidate) ?? true)) id = candidate;
+        if (!store.has(candidate) && !leaving.has(candidate) && (claim?.(candidate) ?? true))
+          id = candidate;
       }
       // i18n-exempt: never reached with fewer than 99 accounts of one provider
       if (id === undefined) throw new Error("Too many accounts.");
@@ -387,28 +432,14 @@ export function cloudSandboxes(options: {
       }
       return { usedUsd: spending.usedUsd(id), limitUsd: store.get(id)?.limitUsd ?? 0, projects };
     },
-    async remove(id) {
-      const one = store.get(id);
-      if (!one || leaving.has(id)) return;
-      leaving.add(id);
-      try {
-        const tasks = new Set(spending.environments(id).map(taskOfEnvironment));
-        await options.environments().leave(id, tasks, one.refused);
-        store.remove(id);
-        // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
-        await secrets.forgetHidden(one.ref).catch(() => false);
-        await rm(cloudFolder(stateDir, id), { recursive: true, force: true });
-      } catch (error) {
-        log(`${id} stays: ${String(error)}`);
-        const provider = nameOf(one);
-        if (!(error instanceof TasksStay))
-          throw new Error(m.integrationsCloudRemoveUnanswered({ provider }));
-        const names = error.tasks.map((task) => taskOf(task)?.key ?? taskOf(task)?.title ?? task);
-        throw new Error(m.integrationsCloudRemoveStuck({ provider, tasks: formatList(names) }));
-      } finally {
-        leaving.delete(id);
-        changed();
+    remove(id) {
+      // Asked again meanwhile, it ends as the first one does, so no caller forgets more than it did.
+      let removal = leaving.get(id);
+      if (!removal) {
+        removal = Promise.resolve().then(() => leave(id));
+        leaving.set(id, removal);
       }
+      return removal;
     },
     dispose: () => clearTimeout(clock),
   };

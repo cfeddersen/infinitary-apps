@@ -57,17 +57,17 @@ export class CloudSpendingStore {
       this.db,
       // i18n-exempt: SQL, never shown
       `SELECT environment, MAX(until_at) AS until FROM cloud_spending
-       WHERE connection = ? AND until_at > ? GROUP BY environment ORDER BY MIN(from_at), environment`,
+       WHERE connection = ? AND gone = 0 AND until_at > ? GROUP BY environment ORDER BY MIN(from_at), environment`,
     ).all(connection, this.now()) as { environment: string; until: number }[];
     return rows;
   }
 
-  /** Every machine ever asked of the account, those long gone among them. */
+  /** The machines that may still be there: each one asked of the account until the provider let it go. */
   environments(connection: string): string[] {
     const rows = prepared(
       this.db,
       // i18n-exempt: SQL, never shown
-      "SELECT DISTINCT environment FROM cloud_spending WHERE connection = ?",
+      "SELECT DISTINCT environment FROM cloud_spending WHERE connection = ? AND gone = 0",
     ).all(connection) as { environment: string }[];
     return rows.map(({ environment }) => environment);
   }
@@ -150,6 +150,10 @@ export class CloudSpendingStore {
       if (!last) return;
       const stopped = Math.min(last.after_micros, cost(last, now - last.until_at));
       this.write({ ...last, after_micros: stopped });
+      // i18n-exempt: SQL, never shown
+      prepared(this.db, "UPDATE cloud_spending SET gone = 1 WHERE environment = ?").run(
+        environment,
+      );
     })();
   }
 
@@ -184,6 +188,7 @@ export class CloudSpendingStore {
     ).all(environment) as Row[];
   }
 
+  /** One written again is there again, as when the provider is asked anew for a machine it refused. */
   private write(row: Row): void {
     prepared(
       this.db,

@@ -76,6 +76,9 @@
   "integrationsCloudPauseDetail": "Žádný sandbox tam nezačne, dokud ho neobnovíte; běžící pokračují, dokud se nezastaví",
   "integrationsCloudRefused": "klíč odmítnut",
   "integrationsCloudRemoveStuck": "{provider} zůstává: práci úkolů {tasks} se odtud nepodařilo přenést zpět. Na nic se nezapomnělo.",
+  "integrationsCloudRemoveStuckLimit": "{provider} zůstává: práce úkolů {tasks} je v zastaveném sandboxu a měsíční limit nemá místo na jeho spuštění. Zvyšte limit a pak {provider} odeberte znovu.",
+  "integrationsCloudRemoveStuckNotServed": "{provider} zůstává: práce úkolů {tasks} je v zastaveném sandboxu a {provider} už jejich projektu neslouží. Změňte „Použít pro“ a pak {provider} odeberte znovu.",
+  "integrationsCloudRemoveStuckPaused": "{provider} zůstává: práce úkolů {tasks} je v zastaveném sandboxu a žádný tam nezačne, dokud má {provider} pauzu. Obnovte {provider} a pak ho odeberte znovu.",
   "integrationsCloudRemoveUnanswered": "{provider} neodpovídá, takže se nic neodebralo. Zkuste to za chvíli znovu.",
   "integrationsCloudRemoveWords": "Nejdřív se z {provider} vrátí práce úkolů {tasks}. Pak tam Infinitary sandboxy smaže a klíč zapomene.",
   "integrationsCloudRunning": {
