@@ -60,6 +60,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
   Ele começa desativado; ativado, lista cada hook das suas configurações de usuário do Claude Code, das configurações `.claude` dos seus projetos e os que você adiciona ali, com o comando exato e os arquivos que ele executa.
   Nenhum é executado até você pressionar o **Ativar** dele, e um hook pode parar uma chamada ou marcar o resultado dela como falha.
   Se o comando ou os arquivos de um hook mudarem depois, ele mostra **Alterado**, e a versão que você ativou continua sendo executada até você pressionar **Ativar de novo**.
+  Um programa na sua pasta pessoal ou na do projeto, como o Python, é executado onde está instalado, e não a partir de uma cópia; se ele mudar, o hook para todas as chamadas que cobre até você pressionar **Ativar de novo**.
   Cada arquivo que um comando executa tem um botão **Ler** que mostra o texto dele, e a linha diz que os hooks são executados no computador que executa o tripulante, na cópia de trabalho dele.
   Em um computador que a sua organização gerencia, os hooks dela aparecem primeiro em **Definidos pela sua organização**, com onde cada um foi definido; eles são executados antes dos seus em qualquer modelo, com Hooks ativado ou não, e você não pode alterá-los.
   Em um tripulante do Claude, um hook que as configurações gerenciadas do próprio Claude Code também têm fica a cargo do Claude Code, que responde a ele pelas próprias regras e o executa junto com os seus.

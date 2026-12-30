@@ -4,8 +4,8 @@ import { z } from "zod";
  * A person's own hooks for crew work (docs/hooks.md): commands written for
  * Claude Code's hooks that Infinitary runs itself at the action gate, before
  * and after each crewmate call on every model. Off until the person turns
- * Hooks on in Settings, General, and only a kept copy of what they approved
- * there runs.
+ * Hooks on in Settings, General, and only what they approved there runs: a
+ * kept copy, or a native program where it is installed while it is unchanged.
  */
 
 /** The moments a hook runs at: before a call, which it may stop, and after one, whose result it may fail. */
@@ -44,13 +44,19 @@ export const hookFileSchema = z.object({
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
   size: z.number().int().nonnegative(),
   exec: z.boolean(),
+  /**
+   * A native program, which runs where it is installed, since it loads the
+   * libraries beside it, and only while its bytes have this fingerprint.
+   * Absent for a file that runs from its kept copy.
+   */
+  program: z.literal(true).optional(),
 });
 export type HookFile = z.infer<typeof hookFileSchema>;
 
 /**
  * A hook's command line as it runs: its text, with each file it names
- * replaced by that file's kept copy (`{ file }` is an index into the
- * hook's files).
+ * replaced by that file's kept copy, or by a program's own path (`{ file }`
+ * is an index into the hook's files).
  */
 export const hookPartSchema = z.union([
   z.string().max(HOOK_COMMAND_MAX),
@@ -144,6 +150,8 @@ export const hookRunSchema = z.object({
       sha256: z.string().regex(/^[0-9a-f]{64}$/),
       name: z.string().min(1).max(255),
       exec: z.boolean(),
+      /** A native program's path, where it is installed and runs; no copy of it is kept (`hook-programs-in-place.md`). */
+      program: z.string().min(1).max(4096).optional(),
     }),
   ),
 });

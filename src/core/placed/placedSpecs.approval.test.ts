@@ -8,6 +8,7 @@ import {
   ACTION_GATE,
   approvalRefusal,
   CREW_APPROVAL,
+  HOOK_PROGRAMS_IN_PLACE,
   hooksRefusal,
   ORGANIZATION_HOOKS,
   PERSONAL_HOOKS,
@@ -93,6 +94,39 @@ describe("a computer that cannot run the person's hooks", () => {
     const spec = { hooks: { runs: () => [GUARD], context: { copies: undefined, owner: "t" } } };
     expect(hooksRefusal({}, "work-mac", () => false)).toBe(undefined);
     expect(hooksRefusal(spec, "work-mac", (change) => change === PERSONAL_HOOKS)).toBe(undefined);
+  });
+
+  // INF-23627: the home sends no copy of a program, so a computer that would
+  // look for one would stop every call the hook covers.
+  it("is refused while a hook names a program it would look for a copy of, until none does", () => {
+    const names: HookRun = {
+      ...GUARD,
+      parts: [{ file: 0 }],
+      files: [
+        {
+          sha256: "a".repeat(64),
+          name: "python.exe",
+          exec: true,
+          program: "C:\\Users\\sam\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        },
+      ],
+    };
+    let on: HookRun[] = [names];
+    const spec = { hooks: { runs: () => on, context: { copies: undefined, owner: "t" } } };
+    const runsHooks = (change: string) => change === PERSONAL_HOOKS;
+    const refusal = hooksRefusal(spec, "work-pc", runsHooks);
+    expect(refusal?.change).toBe(HOOK_PROGRAMS_IN_PLACE);
+    expect(refusal?.stillRequired?.()).toBe(true);
+    on = [GUARD];
+    expect(refusal?.stillRequired?.()).toBe(false);
+    on = [names];
+    expect(
+      hooksRefusal(
+        spec,
+        "work-pc",
+        (change) => runsHooks(change) || change === HOOK_PROGRAMS_IN_PLACE,
+      ),
+    ).toBe(undefined);
   });
 });
 

@@ -425,14 +425,35 @@ function HookEntry({
       </div>
       {hook.notRun ? <div style={QUIET}>{hookNotRunWords(hook.notRun)}</div> : null}
       <HookRuns hook={hook} />
-      {approved && state !== "on" ? <ApprovedCopy approved={approved} state={state} /> : null}
+      {approved && state !== "on" ? (
+        <ApprovedCopy approved={approved} state={state} found={hook} />
+      ) : null}
       <SettingError error={error ?? null} />
     </div>
   );
 }
 
-/** The copy that keeps running while its source changed or went. */
-function ApprovedCopy({ approved, state }: { approved: ApprovedHook; state: HookRow["state"] }) {
+/**
+ * The copy that keeps running while its source changed or went. A program
+ * has no copy, so a hook whose program changed stops its calls instead.
+ */
+function ApprovedCopy({
+  approved,
+  state,
+  found,
+}: {
+  approved: ApprovedHook;
+  state: HookRow["state"];
+  /** The hook as its source reads now. */
+  found: FoundHook;
+}) {
+  // A program the source's new command no longer names may be unchanged where
+  // it is; one the same command names but no longer finds is gone.
+  const programChanged = approved.files.some(({ program, path, sha256 }) => {
+    if (!program) return false;
+    const now = found.files.find((file) => file.path === path);
+    return now ? now.sha256 !== sha256 : found.command === approved.command;
+  });
   return (
     <div
       data-hook-approved=""
@@ -445,7 +466,11 @@ function ApprovedCopy({ approved, state }: { approved: ApprovedHook; state: Hook
       }}
     >
       <div style={QUIET}>
-        {state === "removed" ? m.settingsHooksRemovedNote() : m.settingsHooksChangedNote()}
+        {state === "removed"
+          ? m.settingsHooksRemovedNote()
+          : programChanged
+            ? m.settingsHooksProgramChangedNote()
+            : m.settingsHooksChangedNote()}
       </div>
       <HookRuns hook={approved} />
     </div>

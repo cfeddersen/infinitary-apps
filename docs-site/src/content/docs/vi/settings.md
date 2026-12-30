@@ -60,6 +60,7 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
   Ban đầu mục này tắt; khi bật, nó liệt kê từng hook trong cài đặt người dùng Claude Code của bạn, trong cài đặt `.claude` của các dự án và những hook bạn thêm ở đó, kèm lệnh chính xác và các tệp mà hook chạy.
   Không hook nào chạy cho đến khi bạn nhấn **Bật** của nó, và một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại.
   Nếu sau đó lệnh hoặc các tệp của một hook thay đổi, nó hiện **Đã thay đổi**, và phiên bản bạn đã bật vẫn tiếp tục chạy cho đến khi bạn nhấn **Bật lại**.
+  Chương trình trong thư mục chính hoặc thư mục dự án của bạn, chẳng hạn Python, chạy tại nơi nó được cài đặt thay vì từ bản sao; nếu chương trình thay đổi, hook dừng mọi lệnh gọi thuộc phạm vi của nó cho đến khi bạn nhấn **Bật lại**.
   Mỗi tệp mà lệnh chạy có nút **Đọc** để hiện nội dung của tệp, và dòng này cho biết hook chạy trên máy tính chạy thủy thủ, trong bản sao làm việc của thủy thủ đó.
   Trên máy tính do tổ chức của bạn quản lý, hook của tổ chức hiện trước trong **Do tổ chức của bạn đặt**, kèm nơi đặt từng hook; chúng chạy trước hook của bạn trên mọi mô hình, dù Hook có bật hay không, và bạn không thể thay đổi chúng.
   Với thủy thủ chạy Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ được để cho Claude Code, nó trả lời theo quy tắc riêng và chạy song song với hook của bạn.

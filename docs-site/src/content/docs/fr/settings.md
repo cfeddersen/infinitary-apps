@@ -60,6 +60,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
   Il est désactivé au départ ; une fois activé, il liste chaque hook de vos réglages utilisateur Claude Code, des réglages `.claude` de vos projets et ceux que vous y ajoutez, avec sa commande exacte et les fichiers qu’il exécute.
   Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel ou faire échouer son résultat.
   Si la commande ou les fichiers d’un hook changent ensuite, il affiche **Modifié**, et la version que vous avez activée continue de s’exécuter jusqu’à ce que vous appuyiez sur **Réactiver**.
+  Un programme de votre dossier personnel ou de celui du projet, comme Python, s’exécute là où il est installé et non depuis une copie ; s’il change, le hook arrête chaque appel qu’il couvre jusqu’à ce que vous appuyiez sur **Réactiver**.
   Chaque fichier qu’une commande exécute a un bouton **Lire** qui affiche son texte, et la ligne indique que les hooks s’exécutent sur l’ordinateur qui exécute l’équipier, dans sa copie de travail.
   Sur un ordinateur que gère votre organisation, ses hooks apparaissent d’abord sous **Définis par votre organisation**, avec l’endroit où chacun a été défini ; ils s’exécutent avant les vôtres sur tous les modèles, que Hooks soit activé ou non, et vous ne pouvez pas les modifier.
   Sur un équipier Claude, un hook que les réglages gérés de Claude Code contiennent aussi est laissé à Claude Code, qui y répond selon ses propres règles et l’exécute à côté des vôtres.

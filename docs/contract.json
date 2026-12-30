@@ -167926,6 +167926,10 @@
                           },
                           "exec": {
                             "type": "boolean"
+                          },
+                          "program": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -168082,6 +168086,10 @@
                           },
                           "exec": {
                             "type": "boolean"
+                          },
+                          "program": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -168564,6 +168572,10 @@
                           },
                           "exec": {
                             "type": "boolean"
+                          },
+                          "program": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -168720,6 +168732,10 @@
                           },
                           "exec": {
                             "type": "boolean"
+                          },
+                          "program": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -241408,6 +241424,11 @@
                                 },
                                 "exec": {
                                   "type": "boolean"
+                                },
+                                "program": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 4096
                                 }
                               },
                               "required": [
@@ -241918,6 +241939,11 @@
                             },
                             "exec": {
                               "type": "boolean"
+                            },
+                            "program": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
                             }
                           },
                           "required": [

@@ -1,13 +1,16 @@
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { readFile, stat } from "node:fs/promises";
 import { isAbsolute, join, posix, resolve, sep, win32 } from "node:path";
 import { HOOK_FILE_MAX_BYTES, type HookFile, type HookPart } from "@shared/hooks";
 import { hostPlatform } from "../platform";
+import { digestFile, needsItsFolder } from "../programFile";
 
 /**
  * The files a hook's command line names, and the line with each replaced by
  * a placeholder for its kept copy (docs/hooks.md, "Kept copies"): only a
- * copy of what the person approved runs, never the file as it is later.
+ * copy of what the person approved runs, never the file as it is later. A
+ * native program is the exception: it loads the libraries beside it, so it
+ * runs where it is installed, while its bytes are the approved ones.
  *
  * A file counts when a word of the line, quotes taken off, resolves to a
  * regular file under the home folder or the project's folder: an absolute
@@ -126,29 +129,36 @@ function wordPath(word: string, places: HookPlaces): string | undefined {
 const under = (path: string, folder: string) =>
   path === folder || path.startsWith(`${folder}${sep}`);
 
-function readFile(path: string): { data: Buffer; exec: boolean } | "large" | undefined {
+/** A file a command names; a program's bytes are not held, since no copy of it is kept. */
+export type NamedHookFile = HookFile & { data?: Buffer };
+
+async function readNamed(path: string): Promise<NamedHookFile | "large" | undefined> {
   try {
-    const stat = statSync(path);
-    if (!stat.isFile()) return undefined;
-    if (stat.size > HOOK_FILE_MAX_BYTES) return "large";
-    return { data: readFileSync(path), exec: (stat.mode & 0o111) !== 0 };
+    const found = await stat(path);
+    if (!found.isFile()) return undefined;
+    const exec = (found.mode & 0o111) !== 0;
+    if (await needsItsFolder(path))
+      return { path, sha256: await digestFile(path), size: found.size, exec, program: true };
+    if (found.size > HOOK_FILE_MAX_BYTES) return "large";
+    const data = await readFile(path);
+    return { path, sha256: sha256(data), size: data.length, exec, data };
   } catch {
     return undefined;
   }
 }
 
 /** The files a command names and its parts, each file read now. */
-export function hookCommandFiles(
+export async function hookCommandFiles(
   command: string,
   places: HookPlaces,
-): {
-  files: (HookFile & { data: Buffer })[];
+): Promise<{
+  files: NamedHookFile[];
   parts: HookPart[];
   large: boolean;
   /** A word names a file from the project's folder that has no kept copy, so it would run from the working copy. */
   unkept: boolean;
-} {
-  const files: (HookFile & { data: Buffer })[] = [];
+}> {
+  const files: NamedHookFile[] = [];
   const parts: HookPart[] = [];
   let large = false;
   let unkept = false;
@@ -158,7 +168,7 @@ export function hookCommandFiles(
     const inside =
       path !== undefined &&
       (under(path, places.home) || (places.project !== undefined && under(path, places.project)));
-    const read = inside && path ? readFile(path) : undefined;
+    const read = inside && path ? await readNamed(path) : undefined;
     if (read === "large") large = true;
     if (!path || !read || read === "large") {
       if (fromProject(word, runs)) unkept = true;
@@ -167,13 +177,7 @@ export function hookCommandFiles(
     if (start > at) parts.push(command.slice(at, start));
     let index = files.findIndex((file) => file.path === path);
     if (index < 0) {
-      files.push({
-        path,
-        sha256: sha256(read.data),
-        size: read.data.length,
-        exec: read.exec,
-        data: read.data,
-      });
+      files.push(read);
       index = files.length - 1;
     }
     parts.push({ file: index });
@@ -214,8 +218,9 @@ export function shellWord(path: string, platform: NodeJS.Platform = hostPlatform
 }
 
 /**
- * The command line that runs, each file part naming its kept copy (`copy`
- * gives a file index's path), or undefined when a copy is missing.
+ * The command line that runs, each file part naming what runs in its place
+ * (`copy` gives a file index's path: its kept copy, or a program's own
+ * path), or undefined when a copy is missing.
  */
 export function runLine(
   parts: readonly HookPart[],

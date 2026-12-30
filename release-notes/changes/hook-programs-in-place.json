@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "hook-programs-in-place",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A hook that runs a program from your home folder now works",
+      "body": "A hook whose command names a program in your home folder by its full path, such as python.org's Python installed for your account on Windows, could fail to start, and the call it guards went on. The hook now runs that program where it is installed, so it can stop a call, and hooks you already turned on do so too. A program over 1 MiB, such as a version manager's Node, works as well. If the program changes, for example after an update, the hook shows Changed and stops every call it covers until you press Turn on again in Settings, General. Scripts still run from the copy you approved.",
+      "noPicture": "The change is in how a hook runs; in Settings only two lines of explanation read differently.",
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
