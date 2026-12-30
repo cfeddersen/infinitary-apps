@@ -1510,6 +1510,7 @@
   "settingsHooksStateOff": "Выкл.",
   "settingsHooksStateOn": "Вкл.",
   "settingsHooksStateRemoved": "Удалён",
+  "settingsHooksStopsNote": "Одобренная вами копия, показанная ниже, называет скрипт, копию которого Infinitary не сохранил. Она останавливает каждый вызов, на который распространяется, пока вы не включите этот хук снова или не выключите его.",
   "settingsHooksTimeLimit": "Лимит времени: {seconds} с",
   "settingsHooksTurnOff": "Выключить",
   "settingsHooksTurnOn": "Включить",

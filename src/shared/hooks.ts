@@ -136,9 +136,10 @@ export const hookRunSchema = z.object({
    */
   organization: z.literal(true).optional(),
   /**
-   * Why an organization's hook cannot run as written: it stops every call
-   * it covers before a call, and fails every result after one, with these
-   * words, as a hook that cannot start does.
+   * Why an organization's hook cannot run as written, or a person's runs a
+   * script it was turned on with no copy of: it stops every call it covers
+   * before a call, and fails every result after one, with these words, as a
+   * hook that cannot start does.
    */
   refuse: z.string().max(512).optional(),
   event: hookEventSchema,
@@ -203,6 +204,8 @@ export const hookRowSchema = z.object({
   state: z.enum(HOOK_STATES),
   /** The copy that runs, when it differs from what the source holds now. */
   approved: approvedHookSchema.optional(),
+  /** That copy names a script it was turned on with no copy of, so it stops every call it covers. */
+  stops: z.literal(true).optional(),
 });
 export type HookRow = z.infer<typeof hookRowSchema>;
 

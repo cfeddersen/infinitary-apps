@@ -1510,6 +1510,7 @@
   "settingsHooksStateOff": "Wyłączony",
   "settingsHooksStateOn": "Włączony",
   "settingsHooksStateRemoved": "Usunięty",
+  "settingsHooksStopsNote": "Zatwierdzona przez ciebie kopia, widoczna poniżej, wskazuje skrypt, którego kopii Infinitary nie zachował. Zatrzymuje każde wywołanie, które obejmuje, dopóki nie włączysz tego hooka ponownie lub go nie wyłączysz.",
   "settingsHooksTimeLimit": "Limit czasu: {seconds} s",
   "settingsHooksTurnOff": "Wyłącz",
   "settingsHooksTurnOn": "Włącz",

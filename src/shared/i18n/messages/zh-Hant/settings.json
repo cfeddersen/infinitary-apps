@@ -1411,6 +1411,7 @@
   "settingsHooksStateOff": "關",
   "settingsHooksStateOn": "開",
   "settingsHooksStateRemoved": "已移除",
+  "settingsHooksStopsNote": "下方你核准的副本指定了一個 Infinitary 沒有保留副本的指令碼。在你重新開啟或關閉這個 Hook 之前，它會停止其涵蓋的每次呼叫。",
   "settingsHooksTimeLimit": "時間限制：{seconds} 秒",
   "settingsHooksTurnOff": "關閉",
   "settingsHooksTurnOn": "開啟",

@@ -1444,6 +1444,7 @@
   "settingsHooksStateOff": "Off",
   "settingsHooksStateOn": "On",
   "settingsHooksStateRemoved": "Removed",
+  "settingsHooksStopsNote": "The copy you approved, below, names a script Infinitary kept no copy of. It stops every call it covers until you turn this hook on again or off.",
   "settingsHooksTimeLimit": "Time limit: {seconds} s",
   "settingsHooksTurnOff": "Turn off",
   "settingsHooksTurnOn": "Turn on",

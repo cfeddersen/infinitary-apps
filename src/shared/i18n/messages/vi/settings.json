@@ -1411,6 +1411,7 @@
   "settingsHooksStateOff": "Tắt",
   "settingsHooksStateOn": "Bật",
   "settingsHooksStateRemoved": "Đã gỡ bỏ",
+  "settingsHooksStopsNote": "Bản sao bạn đã duyệt, ở bên dưới, nêu một tập lệnh mà Infinitary không giữ bản sao. Nó dừng mọi lệnh gọi mà nó áp dụng cho đến khi bạn bật lại hoặc tắt hook này.",
   "settingsHooksTimeLimit": "Giới hạn thời gian: {seconds} giây",
   "settingsHooksTurnOff": "Tắt",
   "settingsHooksTurnOn": "Bật",

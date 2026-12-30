@@ -1444,6 +1444,7 @@
   "settingsHooksStateOff": "Aus",
   "settingsHooksStateOn": "An",
   "settingsHooksStateRemoved": "Entfernt",
+  "settingsHooksStopsNote": "Die Fassung, die du freigegeben hast, unten, nennt ein Skript, von dem Infinitary keine Kopie behalten hat. Sie stoppt jeden Aufruf, für den sie gilt, bis du diesen Hook wieder einschaltest oder ausschaltest.",
   "settingsHooksTimeLimit": "Zeitlimit: {seconds} Sek.",
   "settingsHooksTurnOff": "Ausschalten",
   "settingsHooksTurnOn": "Einschalten",

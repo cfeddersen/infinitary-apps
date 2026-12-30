@@ -22,9 +22,10 @@ import { digestFile, needsItsFolder } from "../programFile";
  * one under `$CLAUDE_PROJECT_DIR`, `./` or `../` anywhere in the line, or a
  * relative path where the line names a program to run or the script a shell
  * or interpreter runs (`.claude/hooks/guard.sh`, `bash scripts/check.sh`),
- * in a user hook or missing from the project's folder. Other relative
- * arguments, such as `eslint src/`, are what a program reads, which is not
- * pinned.
+ * in a user hook or missing from the project's folder. A name with no folder
+ * counts only as that script (`python3 guard.py`): anywhere else it may be
+ * any word. Other relative arguments, such as `eslint src/`, are what a
+ * program reads, which is not pinned.
  */
 
 export type HookPlaces = {
@@ -74,6 +75,44 @@ const RUNS_SCRIPT = new Map<string, readonly string[]>([
   ["perl", ["-e", "-E"]],
 ]);
 
+/** A program's entry in `RUNS_SCRIPT`: looked up by its file name, a Windows path's and `.exe` included. */
+const programName = (program: string) => win32.basename(program).replace(/\.exe$/i, "");
+
+/** The entry of an interpreter under its other names: a version's (`python3.12`), Debian's `nodejs` and Windows' `py`. */
+function otherName(name: string): string {
+  if (name === "nodejs") return "node";
+  return name === "py" ? "python" : name.replace(/[\d.]+$/, "");
+}
+
+/** What may stand before a command's program: a variable it sets, a shell's own word, or a program that starts it. */
+const BEFORE_PROGRAM =
+  /^(?:[A-Za-z_]\w*=.*|!|\{|if|then|elif|else|while|until|do|time|exec|command|(?:.*\/)?(?:env|nohup|nice))$/s;
+
+/**
+ * The options of `RUNS_SCRIPT`'s programs whose value is the next word, so
+ * that value is not the script. One missing here makes its value read as the
+ * script, which lists the hook as Not run rather than running it.
+ */
+const OPTION_VALUE = new Map<string, RegExp>([
+  ...["sh", "bash", "zsh", "dash"].map((shell): [string, RegExp] => [
+    shell,
+    /^(?:[-+][A-Za-z]*[oO]|--rcfile|--init-file)$/,
+  ]),
+  [
+    "node",
+    /^(?:-r|--require|--import|--loader|--experimental-loader|-C|--conditions|--env-file|--env-file-if-exists|--input-type|--run|--title|--watch-path)$/,
+  ],
+  ["bun", /^(?:-r|--preload|--env-file|-c|--config|--cwd)$/],
+  ["python", /^(?:-[A-Za-z]*[WX]|--check-hash-based-pycs)$/],
+  ["python3", /^(?:-[A-Za-z]*[WX]|--check-hash-based-pycs)$/],
+  ["ruby", /^-[rICE]$/],
+  ["perl", /^-I$/],
+]);
+
+/** An option that has `name` read its program from standard input, so a word after it is that program's argument. */
+const readsInput = (name: string, option: string) =>
+  /^(?:sh|bash|zsh|dash)$/.test(name) ? /^-[A-Za-z]*s[A-Za-z]*$/.test(option) : option === "-";
+
 /**
  * Whether `option` is one of `options`, alone or within a cluster of short
  * options such as `-lc` or `-ne`, where the code still follows.
@@ -84,32 +123,89 @@ function inlineCode(option: string, options: readonly string[]): boolean {
   return options.some((one) => /^-[A-Za-z]$/.test(one) && option.includes(one[1] ?? ""));
 }
 
+type LineWord = {
+  word: string;
+  index: number;
+  /** A program, or a word where a shell or interpreter takes its script: what an organization's hook must name in full. */
+  runs: boolean;
+  /** Certainly a file the line runs, so one with no folder in its name is a file too. */
+  script: boolean;
+};
+
 /**
  * Each word of a command line with whether the line runs it: a program, at
  * the line's start and after each `;`, `&`, `|`, `(` or line break, never
  * after a redirection such as `&>` or `2>&1`, or the script a shell or
- * interpreter it names runs. Code given inline, as `bash -c` or `node -e`
- * takes it, is the command's own text, kept whole. A program is looked up
- * by its file name, a Windows path's and `.exe` included.
+ * interpreter it names runs, as an argument or from `<`. Code given inline,
+ * as `bash -c` or `node -e` takes it, is the command's own text, kept whole.
+ * An option's value, a redirection's number and target, and what follows
+ * `python3 -` or `bash -s` are never the script, and since `bun lint` runs a
+ * package's script by its name, a name counts after `bun` only with an ending.
+ *
+ * `runs` holds only an interpreter's first word that is not an option, and
+ * leaves out an interpreter behind another word (`env python3`) or under
+ * another name (`python3.12`): an organization's hook written so already
+ * runs, and would stop every call.
  */
-function* lineWords(command: string): Generator<{ word: string; index: number; runs: boolean }> {
+function* lineWords(command: string): Generator<LineWord> {
   let end = 0;
-  let script: readonly string[] | undefined;
+  let name = "";
+  let inline: readonly string[] | undefined;
+  let value = false;
+  let input = false;
+  let before = false;
+  let plain = true;
   for (const match of command.matchAll(WORD)) {
     const word = match[0];
+    const text = unquoted(word);
     const index = match.index ?? 0;
-    const gap = command.slice(end, index).replace(/&>>?|>>?&|<&/g, "");
+    const between = command.slice(end, index);
+    const gap = between.replace(/&>>?|>>?&|<&/g, "");
     const program = end === 0 ? /^\s*$/.test(gap) : /[;&|(\n]/.test(gap);
-    const runs = program || (script !== undefined && !word.startsWith("-"));
-    if (program) script = RUNS_SCRIPT.get(win32.basename(unquoted(word)).replace(/\.exe$/i, ""));
-    else if (runs || (script && inlineCode(unquoted(word), script))) script = undefined;
+    const runs = program || (inline !== undefined && plain && !word.startsWith("-"));
     end = index + word.length;
-    yield { word, index, runs };
+    let script = false;
+    if (program || (before && !text.startsWith("-"))) {
+      const own = programName(text);
+      name = RUNS_SCRIPT.has(own) ? own : otherName(own);
+      inline = RUNS_SCRIPT.get(name);
+      plain = program && name === own;
+      before = BEFORE_PROGRAM.test(text);
+      script = !program && !before && text.includes("/");
+      value = input = false;
+    } else if (inline) {
+      const redirect = /[<>]+[&|]?(?=\s*$)/.exec(between)?.[0];
+      const redirects =
+        redirect !== undefined || (/^\d+$/.test(word) && /[<>]/.test(command[end] ?? ""));
+      if (runs) plain = false;
+      if (redirects) script = redirect === "<";
+      else if (value) value = false;
+      else if (text.startsWith("-") || (name === "bun" && text === "run")) {
+        if (inlineCode(text, inline)) inline = undefined;
+        value = OPTION_VALUE.get(name)?.test(text) ?? false;
+        input ||= readsInput(name, text);
+      } else {
+        script = !input && (name !== "bun" || win32.extname(text) !== "");
+        inline = undefined;
+      }
+    }
+    yield { word, index, runs, script };
   }
 }
 
-/** A word's text with its quotes taken off and the two folders' names expanded; undefined when it expands anything else. */
-function wordPath(word: string, places: HookPlaces): string | undefined {
+/** A word the line runs from the working copy, unless a kept copy runs in its place. */
+function runsWorkingCopy({ word, runs, script }: LineWord): boolean {
+  if (fromProject(word, runs)) return true;
+  const text = unquoted(word);
+  return script && text !== "" && !isAbsolute(text) && !/^[~$]/.test(text);
+}
+
+/**
+ * A word's text with its quotes taken off and the two folders' names
+ * expanded; undefined when it expands anything else, or is a name with no
+ * folder that is not a `script`.
+ */
+function wordPath(word: string, script: boolean, places: HookPlaces): string | undefined {
   const text = unquoted(word);
   const project = places.project;
   const expanded = text
@@ -117,7 +213,7 @@ function wordPath(word: string, places: HookPlaces): string | undefined {
     .replace(/\$\{HOME\}|\$HOME\b/g, places.home)
     .replace(/\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR\b/g, project ?? "\u0000");
   if (expanded.includes("\u0000") || expanded.includes("$")) return undefined;
-  if (!expanded.includes("/") && !expanded.includes(sep)) return undefined;
+  if (!script && !expanded.includes("/") && !expanded.includes(sep)) return undefined;
   if (expanded.startsWith("-")) return undefined;
   return isAbsolute(expanded)
     ? resolve(expanded)
@@ -163,15 +259,16 @@ export async function hookCommandFiles(
   let large = false;
   let unkept = false;
   let at = 0;
-  for (const { word, index: start, runs } of lineWords(command)) {
-    const path = wordPath(word, places);
+  for (const each of lineWords(command)) {
+    const { word, index: start, script } = each;
+    const path = wordPath(word, script, places);
     const inside =
       path !== undefined &&
       (under(path, places.home) || (places.project !== undefined && under(path, places.project)));
     const read = inside && path ? await readNamed(path) : undefined;
     if (read === "large") large = true;
     if (!path || !read || read === "large") {
-      if (fromProject(word, runs)) unkept = true;
+      if (runsWorkingCopy(each)) unkept = true;
       continue;
     }
     if (start > at) parts.push(command.slice(at, start));
@@ -243,4 +340,18 @@ export function runLine(
 /** Where a kept copy sits under a folder of copies: its fingerprint, then its own name. */
 export function keptCopyPath(root: string, file: { sha256: string; name: string }): string {
   return join(root, file.sha256, file.name);
+}
+
+/**
+ * What an approved command line still runs from the working copy, each file
+ * it keeps a copy of set aside: only one approved while Infinitary did not
+ * read that word as the script it runs.
+ */
+export function unkeptScript(hook: {
+  parts: readonly HookPart[];
+  files: readonly Pick<HookFile, "path">[];
+}): string | undefined {
+  const line = runLine(hook.parts, (index) => hook.files[index]?.path);
+  for (const each of lineWords(line ?? "")) if (runsWorkingCopy(each)) return unquoted(each.word);
+  return undefined;
 }

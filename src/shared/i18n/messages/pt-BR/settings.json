@@ -1477,6 +1477,7 @@
   "settingsHooksStateOff": "Desativado",
   "settingsHooksStateOn": "Ativado",
   "settingsHooksStateRemoved": "Removido",
+  "settingsHooksStopsNote": "A cópia que você aprovou, abaixo, indica um script do qual o Infinitary não guardou cópia. Ela interrompe toda chamada que cobre até você ativar este hook de novo ou desativá-lo.",
   "settingsHooksTimeLimit": "Limite de tempo: {seconds} s",
   "settingsHooksTurnOff": "Desativar",
   "settingsHooksTurnOn": "Ativar",

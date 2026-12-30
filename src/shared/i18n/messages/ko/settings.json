@@ -1411,6 +1411,7 @@
   "settingsHooksStateOff": "꺼짐",
   "settingsHooksStateOn": "켜짐",
   "settingsHooksStateRemoved": "제거됨",
+  "settingsHooksStopsNote": "아래에 있는 승인한 사본은 Infinitary가 사본을 보관하지 않은 스크립트를 지정해요. 이 훅을 다시 켜거나 끌 때까지 해당하는 모든 호출을 중지해요.",
   "settingsHooksTimeLimit": "제한 시간: {seconds}초",
   "settingsHooksTurnOff": "끄기",
   "settingsHooksTurnOn": "켜기",

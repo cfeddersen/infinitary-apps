@@ -1411,6 +1411,7 @@
   "settingsHooksStateOff": "オフ",
   "settingsHooksStateOn": "オン",
   "settingsHooksStateRemoved": "削除済み",
+  "settingsHooksStopsNote": "下に示す承認済みのコピーは、Infinitary がコピーを保持していないスクリプトを指定しています。このフックをもう一度オンにするかオフにするまで、対象の呼び出しをすべて止めます。",
   "settingsHooksTimeLimit": "制限時間：{seconds}秒",
   "settingsHooksTurnOff": "オフにする",
   "settingsHooksTurnOn": "オンにする",

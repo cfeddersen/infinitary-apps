@@ -168146,6 +168146,10 @@
                     "fingerprint",
                     "approvedAt"
                   ]
+                },
+                "stops": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -168792,6 +168796,10 @@
                     "fingerprint",
                     "approvedAt"
                   ]
+                },
+                "stops": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [

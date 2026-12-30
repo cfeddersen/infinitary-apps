@@ -1576,6 +1576,7 @@
   "settingsHooksStateOff": "متوقف",
   "settingsHooksStateOn": "مفعّل",
   "settingsHooksStateRemoved": "أُزيل",
+  "settingsHooksStopsNote": "تذكر النسخة التي وافقت عليها، أدناه، نصًا برمجيًا لم يحتفظ Infinitary بنسخة منه. وهي توقف كل استدعاء تشمله حتى تشغّل هذا الخطاف مجددًا أو توقفه.",
   "settingsHooksTimeLimit": "المهلة: {seconds} ث",
   "settingsHooksTurnOff": "إيقاف",
   "settingsHooksTurnOn": "تشغيل",

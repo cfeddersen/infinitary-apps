@@ -1411,6 +1411,7 @@
   "settingsHooksStateOff": "关",
   "settingsHooksStateOn": "开",
   "settingsHooksStateRemoved": "已移除",
+  "settingsHooksStopsNote": "下方你批准的副本指定了一个 Infinitary 没有保留副本的脚本。在你重新打开或关闭这个钩子之前，它会停止其涵盖的每次调用。",
   "settingsHooksTimeLimit": "时间限制：{seconds} 秒",
   "settingsHooksTurnOff": "关闭",
   "settingsHooksTurnOn": "打开",
