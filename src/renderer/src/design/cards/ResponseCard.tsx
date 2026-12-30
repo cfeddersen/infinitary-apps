@@ -556,9 +556,9 @@ export function ResponseCard({
             position: "relative",
             flex: 1,
             minHeight: 0,
-            // The air above the body sits outside its scroller, so a scrolled
-            // line stops under the head instead of flush against it.
-            marginTop: lead ? 10 : 12,
+            // The title's own air scrolls away with it, leaving the words all
+            // the room under the head, where the top edge's fade ends them.
+            marginTop: lead ? 0 : 12,
             // Keep the frame's width independent of overflow: a scrollbar that
             // takes width shrinks fluid content, whose height report can remove
             // that same scrollbar and start an endless resize feedback loop.
@@ -577,7 +577,7 @@ export function ResponseCard({
           {lead && (
             // The rows that open the body scroll away with it, and the title
             // then stands in the head's line (./cardLead).
-            <div ref={leadRef} data-card-lead="" style={{ paddingBottom: 12 }}>
+            <div ref={leadRef} data-card-lead="" style={{ paddingBlock: "10px 12px" }}>
               {title && aside && (
                 // Taller than these rows, the chrome hangs over the body's words:
                 // it takes its place from this empty row and is laid out in the

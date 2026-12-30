@@ -1,14 +1,18 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { expect, type FrameLocator, type Page, test } from "@playwright/test";
+import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
-import { TURN_IMAGE_MAX_BYTES } from "../../src/shared/cards";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
+import { type Card, SETTLE_FACTS_OPEN, TURN_IMAGE_MAX_BYTES } from "../../src/shared/cards";
 import * as m from "../../src/shared/i18n/messages.generated";
 import type { UiSize } from "../../src/shared/preferences";
 import { scratchDir } from "../helpers/scratchDirs";
 import { baseEnv } from "../helpers/standInGh";
-import { cardBody, cardBodyIn, drawnFrameIn } from "./frames";
+import { seedDelivery } from "../helpers/taskDelivery";
+import { bodyIn, cardBody, drawnFrameIn } from "./frames";
 import { type LaunchedApp, type LaunchOptions, launchApp } from "./launch";
 import { intersects, type Rect, resizeWindow, settled, within } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -28,6 +32,7 @@ import {
   LONG_CARD_TITLE,
   laptopCards,
   SHORT_CARD_MARKER,
+  SHORT_CARD_TEXT,
   SHORT_CARD_TITLE,
 } from "./scenarios/laptopCards";
 import {
@@ -66,7 +71,79 @@ const picture = async (page: Page, name: string) => {
   if (evidence) await windowShot(page, join(evidence, `${name}-after.png`));
 };
 
-async function launchLaptop(options: LaunchOptions = {}): Promise<LaunchedApp> {
+const TASK = "task-meter-readings";
+/** Too long for one line beside the checks, as the branch in the captain's picture is. */
+const BRANCH = "fix/3488-saved-meter-readings-load-back-whole-after-a-restart-part-way-30bc";
+
+/**
+ * The card of the captain's picture, on a finished task: a two-line title, the
+ * task it came from, a risk chart, passed checks and a long change's name, its
+ * story far longer than the window. A short note stands behind it.
+ */
+function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): void {
+  seedTask(tasks, {
+    id: TASK,
+    title: "Load saved readings whole",
+    status: "completed",
+    repoId: "repo-meterlab",
+  });
+  seedDelivery(tasks, TASK, {
+    mode: "queue-pr",
+    changeLabel: BRANCH,
+    ci: "green",
+    ciAt: now - 60 * 60_000,
+    risk: {
+      declared: {
+        blast: { level: "low", why: "The readings page alone" },
+        behavior: { level: "medium", why: "Older readings show again" },
+        undo: { level: "low", why: "A revert restores the old page" },
+        evidence: { level: "low", why: "The readings tests pass" },
+        sensitivity: { level: "low", why: "No sign-in or saved data" },
+        novelty: { level: "medium", why: "A new reader for old files" },
+        deps: { level: "low", why: "Nothing added" },
+      },
+    },
+  });
+  const lines = Array.from(
+    { length: 30 },
+    (_, i) => `<li>Reading ${i + 1} keeps its unit, its time and the meter it came from.</li>`,
+  );
+  const merge: Card = {
+    id: "card-meter-readings",
+    taskId: TASK,
+    author: "crewmate",
+    meta: "Load saved readings whole",
+    priority: 30,
+    title: LONG_CARD_TITLE,
+    asked: { kind: "from", key: "METE-7", text: "Outside intake round", at: now },
+    body: `<h2>Why</h2><p>A meter that restarts part way through a save should still load every reading back.</p><h2>What changed</h2><ul>${lines.join("")}</ul>${SETTLE_FACTS_OPEN}</div>`,
+    status: "ready",
+    createdAt: now,
+    width: "wide",
+    actions: [
+      { id: "merge", label: "Merge", default: true, effect: { kind: "merge", after: "close" } },
+      {
+        id: "discard",
+        label: "Discard",
+        danger: true,
+        effect: { kind: "settle", mode: "discard" },
+      },
+    ],
+  };
+  cards.upsert(merge);
+  cards.upsert({
+    id: "card-meter-lamp",
+    author: "firstmate",
+    meta: "",
+    priority: 20,
+    title: SHORT_CARD_TITLE,
+    body: `<p>${SHORT_CARD_TEXT}</p>`,
+    status: "ready",
+    createdAt: now,
+  });
+}
+
+async function launchLaptop(options: LaunchOptions = {}, pictured = false): Promise<LaunchedApp> {
   const userDataDir = scratchDir("infinitary-laptop-card-");
   const dir = join(userDataDir, "meterlab");
   const git = (...args: string[]) =>
@@ -90,6 +167,8 @@ async function launchLaptop(options: LaunchOptions = {}): Promise<LaunchedApp> {
       addedAt: 1,
     });
     new SettingsStore(db).setRunbookStates({ "formal-verification": true });
+    if (pictured)
+      seedPicturedCards(new TaskService({ db, strict: true }), new CardStore(db), Date.now());
   } finally {
     db.close();
   }
@@ -114,15 +193,20 @@ async function setSize(page: Page, size: UiSize): Promise<void> {
   }, size);
 }
 
-/** The long merge card, shown and drawn in the captain's window, the short one behind it. */
-async function showLongCard({ app, page }: LaunchedApp, language = "en"): Promise<void> {
+/** A scripted crewmate's long merge card, which it can show again, in the captain's window. */
+async function commissionLongCard(launched: LaunchedApp): Promise<void> {
+  const { page } = launched;
   await askFor(page, SHORT_CARD_MARKER);
   await expect(shownCard(page, SHORT_CARD_TITLE)).toBeVisible({ timeout: 60_000 });
   await askFor(page, `meterlab ${LONG_CARD_MARKER}`);
   await expect(() => showCard(page, LONG_CARD_TITLE)).toPass({ timeout: 60_000 });
-  await expect(cardBodyIn(page, LONG_CARD_TITLE, language).locator("body")).toContainText(
-    LONG_CARD_LATE,
-  );
+  await showLongCard(launched);
+}
+
+/** The long merge card, shown and drawn in the captain's window, the short one behind it. */
+async function showLongCard({ app, page }: LaunchedApp): Promise<void> {
+  await showCard(page, LONG_CARD_TITLE);
+  await expect(bodyIn(cardScroller(page)).locator("body")).toContainText(LONG_CARD_LATE);
   await setSize(page, CAPTAINS_SIZE);
   await resizeWindow(app, page, CAPTAINS_WINDOW);
   await stageAtRest(page);
@@ -164,6 +248,8 @@ const scrollTo = async (page: Page, top: number) => {
 
 const messageBox = (page: Page) => page.locator("[data-prompt-dock]");
 const counter = (page: Page) => page.locator("[data-card-pager-lane]");
+/** The counter's own words, which stand in the middle of its taller lane. */
+const counterWords = (page: Page) => counter(page).locator('[role="status"]');
 const backToTitle = (page: Page) => shownEntry(page).locator("[data-card-back-to-title]");
 const metaLine = (page: Page) => shownEntry(page).locator("[data-card-meta]");
 const reminder = (page: Page) => page.locator("[data-key-reminder]");
@@ -205,7 +291,7 @@ async function expectControlsWhole(page: Page): Promise<void> {
 
 test("a long merge card gets a laptop window's spare height, and nothing around it moves", async () => {
   test.setTimeout(240_000);
-  const launched = await launchLaptop({ keys: "vim" });
+  const launched = await launchLaptop({ keys: "vim" }, true);
   try {
     const { app, page } = launched;
     await showLongCard(launched);
@@ -261,19 +347,14 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
       const next = page.getByRole("button", { name: "Next card", exact: true });
       await next.click();
       await next.click();
-      await expect(reminder(page)).toHaveAttribute("data-key-hint-place", "words");
+      await expect(reminder(page)).toHaveAttribute("data-key-hint-place", "line");
       await expect(shownCard(page, LONG_CARD_TITLE)).toBeVisible();
       await stageAtRest(page);
       const hint = await box(reminder(page));
       const during = await places(page);
       expect(during).toEqual(before);
       expect(intersects(hint, during.messageBox)).toBe(false);
-      expect(intersects(hint, during.counter)).toBe(false);
-      // The first mate's reply on the line under the hint stays in sight.
-      const reply = page.locator(
-        '[data-last-turn-pair]:not([data-older], [data-leaving]) [data-last-turn-bubble="firstmate"]',
-      );
-      expect(intersects(hint, await box(reply))).toBe(false);
+      expect(intersects(hint, await box(counterWords(page)))).toBe(false);
       await picture(page, "key-hint");
       await pressWindowKey(app, "Shift");
       await expect(reminder(page)).toHaveCount(0);
@@ -358,10 +439,31 @@ test("the line being read stays through a resize, a revision, Find and quoting",
   const launched = await launchLaptop();
   try {
     const { app, page } = launched;
-    await showLongCard(launched);
+    await commissionLongCard(launched);
     const frame = cardBody(page, LONG_CARD_TITLE);
     await scrollTo(page, 420);
     const under = async () => (await lineTop(page, READ)) - (await box(cardScroller(page))).y;
+
+    await test.step("over the first mate's reply a hint takes the line of the person's own words", async () => {
+      const before = await places(page);
+      const next = page.getByRole("button", { name: "Next card", exact: true });
+      await next.click();
+      await next.click();
+      await expect(reminder(page)).toHaveAttribute("data-key-hint-place", "words");
+      await expect(shownCard(page, LONG_CARD_TITLE)).toBeVisible();
+      await stageAtRest(page);
+      const hint = await box(reminder(page));
+      const reply = page.locator(
+        '[data-last-turn-pair]:not([data-older], [data-leaving]) [data-last-turn-bubble="firstmate"]',
+      );
+      expect(intersects(hint, await box(reply))).toBe(false);
+      expect(intersects(hint, await box(counterWords(page)))).toBe(false);
+      expect(await places(page)).toEqual(before);
+      await picture(page, "key-hint-over-reply");
+      await pressWindowKey(app, "Shift");
+      await expect(reminder(page)).toHaveCount(0);
+      await scrollTo(page, 420);
+    });
 
     await test.step("a resized window", async () => {
       const before = await under();
@@ -380,11 +482,11 @@ test("the line being read stays through a resize, a revision, Find and quoting",
       const title = shownEntry(page).locator("[data-card-title]");
       await expect(field).toBeFocused();
       await typeInto(field, "part way");
-      await expect(count).toHaveText(m.uiCardFindCount({ current: "2", total: "2" }));
-      await expect(frame.getByText("should still load every reading back")).toBeInViewport();
-      await page.keyboard.press("Enter");
       await expect(count).toHaveText(m.uiCardFindCount({ current: "1", total: "2" }));
       await expect(title).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press("Enter");
+      await expect(count).toHaveText(m.uiCardFindCount({ current: "2", total: "2" }));
+      await expect(frame.getByText("should still load every reading back")).toBeInViewport();
       await page.keyboard.press("Escape");
       await scrollTo(page, 420);
     });
@@ -433,7 +535,7 @@ test("a taller window never shows less of the card, at any Size", async () => {
   const launched = await launchLaptop();
   try {
     const { app, page } = launched;
-    await showLongCard(launched);
+    await commissionLongCard(launched);
     const textAt = async (size: UiSize, window: { width: number; height: number }) => {
       await setSize(page, size);
       await resizeWindow(app, page, window);
@@ -456,7 +558,8 @@ test("a taller window never shows less of the card, at any Size", async () => {
       const input = await box(messageBox(page));
       return (await page.evaluate(() => innerHeight)) - input.y - input.height;
     });
-    expect(tall).toBeCloseTo(96, 0);
+    // 96 px, to the nearest px a page at Size 80% can stand on.
+    expect(Math.abs(tall - 96)).toBeLessThan(1);
     const next = page.getByRole("button", { name: "Next card", exact: true });
     await next.click();
     await expect(reminder(page)).toHaveAttribute("data-key-hint-place", "bottom");
@@ -475,10 +578,10 @@ test("a taller window never shows less of the card, at any Size", async () => {
 
 test("a card with files, no card, and a right-to-left window keep the room too", async () => {
   test.setTimeout(240_000);
-  const launched = await launchLaptop({ env: { INFINITARY_LANGUAGE: "ar" } });
+  const launched = await launchLaptop({ env: { INFINITARY_LANGUAGE: "ar" } }, true);
   try {
     const { app, page } = launched;
-    await showLongCard(launched, "ar");
+    await showLongCard(launched);
 
     await test.step("right to left", async () => {
       expect(await textInSight(page)).toBeGreaterThanOrEqual(TEXT_AS_IT_OPENS);

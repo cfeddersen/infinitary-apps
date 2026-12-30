@@ -125,20 +125,20 @@ test("the issue's card gives its words the room: folded files, one-row asked lin
   expect(box(bubble).left).toBeGreaterThan(box(label).right);
 
   // Section: the body's words stand 12 px under the asked line; scrolled, both go up together
-  // under the head, whose own air stays, and the top edge fades only then.
+  // under the head, and the top edge fades only then.
   const body = shown("[data-card-body]") as HTMLElement;
   const words = body.querySelector("[data-card-lead] + *") as HTMLElement;
   const asked = shown("[data-card-asked-row]") as HTMLElement;
   const head = shown("[data-card-head]") as HTMLElement;
   expect(box(words).top - box(asked).bottom).toBeCloseTo(BODY_AIR, 0);
-  expect(box(body).top).toBeGreaterThan(box(head).bottom);
+  expect(box(body).top).toBeCloseTo(box(head).bottom, 0);
   expect(getComputedStyle(body).maskImage).toBe("none");
   const from = box(asked).top;
   body.scrollTop = 30;
   await expect.poll(() => getComputedStyle(body).maskImage).not.toBe("none");
   expect(from - box(asked).top).toBeCloseTo(30, 0);
   expect(box(words).top - box(asked).bottom).toBeCloseTo(BODY_AIR, 0);
-  expect(box(body).top).toBeGreaterThan(box(head).bottom);
+  expect(box(body).top).toBeCloseTo(box(head).bottom, 0);
   body.scrollTop = 0;
   await expect.poll(() => getComputedStyle(body).maskImage).toBe("none");
 

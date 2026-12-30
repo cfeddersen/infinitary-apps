@@ -116,7 +116,7 @@ export function KeyHintBox({
           bottom: `calc(var(--prompt-floor) + var(--prompt-height) + var(--prompt-growth) + ${ABOVE_BOX_PX[place]}px)`,
           boxSizing: "border-box",
           minHeight: 28,
-          padding: "2px var(--space-3)",
+          padding: "0 var(--space-3)",
           alignItems: "center",
         };
   return (
