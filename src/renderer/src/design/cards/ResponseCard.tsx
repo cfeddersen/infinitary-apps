@@ -31,8 +31,14 @@ export type ResponseCardProps = {
    * of any kind, such as the conversation (docs/composer.md "The conversation").
    */
   kindChip?: boolean;
-  /** Host-owned record header on the same card surface. */
-  chrome?: React.ReactNode;
+  /**
+   * A host-owned header in the head's place, on the same card surface. One
+   * that says its own title is given drawn, and the body then opens with its
+   * words. One given as a function leaves the title and the chrome beside it
+   * to open the body's scroller as any card's do, and draws the title's name
+   * it is handed while the title is out of sight.
+   */
+  chrome?: React.ReactNode | ((backToTitle: React.ReactNode) => React.ReactNode);
   recordTaskId?: string;
   title?: string;
   /**
@@ -331,7 +337,8 @@ export function ResponseCard({
   const asideRoom = aside ? `calc(${aside.width}px + var(--space-4))` : "0";
   const leadRef = useRef<HTMLDivElement>(null);
   const titleAway = useTitleAway(leadRef);
-  const lead = !bare && !chrome && Boolean(title || revised || asked || unsafeData);
+  const ownLead = !chrome || typeof chrome === "function";
+  const lead = !bare && ownLead && Boolean(title || revised || asked || unsafeData);
   const backToTitle = titleAway && title ? <BackToTitle title={title} lead={leadRef} /> : null;
   return (
     <section
@@ -366,7 +373,7 @@ export function ResponseCard({
     >
       {bare
         ? null
-        : (chrome ?? (
+        : ((typeof chrome === "function" ? chrome(backToTitle) : chrome) ?? (
             <div
               data-card-head=""
               style={{

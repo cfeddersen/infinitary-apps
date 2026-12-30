@@ -186,9 +186,15 @@ export function PastCardColumn({
     <ResponseCard
       bodyRef={bodyRef}
       title={shownTitle}
+      titleWords={<KeyedText text={shownTitle} />}
+      aside={
+        risk
+          ? { node: <RiskChart risk={risk} />, width: riskChartBox().width, ref: asideRef }
+          : undefined
+      }
       width={width}
       surface={surface}
-      chrome={
+      chrome={(backToTitle) => (
         <>
           <div
             data-past-strip=""
@@ -196,7 +202,7 @@ export function PastCardColumn({
               display: "flex",
               alignItems: "center",
               gap: 10,
-              padding: "12px 10px 0 16px",
+              padding: "12px 10px 0 20px",
               flexShrink: 0,
               minWidth: 0,
             }}
@@ -212,56 +218,30 @@ export function PastCardColumn({
               {m.cardPastMark()}
             </span>
             {!findField && past.taskKey && <PastCardPriority past={past} />}
-            {findField ?? (
-              <span data-past-ending="" {...endingCut} style={{ ...microText, flex: 1 }}>
-                {strip}
-              </span>
-            )}
+            {findField ??
+              (backToTitle ? (
+                <span style={{ fontSize: "var(--text-sm)", flex: 1, minWidth: 0 }}>
+                  {backToTitle}
+                </span>
+              ) : (
+                <span data-past-ending="" {...endingCut} style={{ ...microText, flex: 1 }}>
+                  {strip}
+                </span>
+              ))}
             <CardCorner style={{ marginInlineStart: "auto" }} />
           </div>
           {writer && (
-            <div style={{ padding: "var(--space-2) var(--space-4) 0" }}>
+            <div style={{ padding: "var(--space-2) 20px 0" }}>
               <ModelChip label={writer} />
             </div>
           )}
           {phone && past.risk && (
-            <div style={{ padding: "var(--space-2) var(--space-4) 0" }}>
+            <div style={{ padding: "var(--space-2) 20px 0" }}>
               <PhoneRisk risk={past.risk} />
             </div>
           )}
-          <div
-            data-past-title=""
-            style={{
-              position: risk ? "relative" : undefined,
-              padding: risk
-                ? `8px calc(16px + ${riskChartBox().width}px + var(--space-4)) 0 16px`
-                : "8px 16px 0",
-              fontSize: "var(--text-lg)",
-              fontWeight: 500,
-              letterSpacing: "var(--tracking-display)",
-              color: "var(--fg-1)",
-              lineHeight: "var(--leading-tight)",
-            }}
-          >
-            {risk ? (
-              <span>
-                <KeyedText text={shownTitle} />
-              </span>
-            ) : (
-              <KeyedText text={shownTitle} />
-            )}
-            {risk && (
-              <div
-                ref={asideRef}
-                data-card-aside=""
-                style={{ position: "absolute", top: 8, insetInlineEnd: 16, zIndex: 1 }}
-              >
-                <RiskChart risk={risk} />
-              </div>
-            )}
-          </div>
         </>
-      }
+      )}
       attachment={
         refusedLink !== null || past.files?.length ? (
           <>

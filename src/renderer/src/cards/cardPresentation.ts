@@ -55,9 +55,10 @@ function heldHeight(shown: HTMLElement): number {
 }
 
 /**
- * A card's parts besides its body: the head, the title and the revised line
+ * A card's parts besides its body: the head, the camera and microphone row
  * in its middle (ResponseCard's `data-card-middle`, which holds the body),
- * and the rows under it. Their heights are the card's chrome, and each is an
+ * and the rows under it. The title and its lines are the body's own first
+ * child, counted in the body's height. These parts' heights are the card's chrome, and each is an
  * intrinsic input the natural height follows.
  */
 function chromeParts(card: Element): Element[] {

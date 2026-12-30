@@ -47,7 +47,6 @@ export const useCardFind = create<CardFindState>(() => ({
 /** The parts of a shown entry that are read, in reading order (a part inside another is read once). */
 const REGIONS = [
   "[data-card-title]",
-  "[data-past-title]",
   "[data-record-title]",
   "[data-card-body]",
   "[data-card-facts]",

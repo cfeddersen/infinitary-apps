@@ -209,11 +209,11 @@ No word sums it up: no overall level on the chart, the strip, the record or the 
 The title and the revised line give way by the chart's width plus `--space-4`; the body's first lines flow around its lower part, and from the body's third heading on - Before, After and below - everything clears it and takes the body's whole width.
 It stands beside the title in the card's one scroller, and scrolls away with it.
 Each dot is a target of its own with a 20 px hit circle and a Tab stop, in the axes' order, right after close, drawing the focus ring.
-Resting on a dot, or focusing it, grows it to 6 px, lights its label on the outer ring (`--font-mono` `--text-xs` `--fg-1`; hidden otherwise) and opens its note: 236 px of `--bg-2` with a `--line-1` hairline, `--radius-m`, `--shadow-2`, `--space-2` `--space-3` padding, 10 px left of the chart and level with the dot, never rising more than 8 px above the chart.
+Resting on a dot, or focusing it, grows it to 6 px, lights its label on the outer ring (`--font-mono` `--text-xs` `--fg-1`; hidden otherwise) and opens its note: 236 px of `--bg-2` with a `--line-1` hairline, `--radius-m`, `--shadow-2`, `--space-2` `--space-3` padding, 10 px left of the chart and level with the dot, never rising above the chart's top.
 The note's title row reads in `--fg-1`: the dimension at weight 500, then its level in words after the gap.
 The crewmate's one line sits `--space-2` under it in `--fg-2`, so the two read as separate parts.
 Leaving, Esc (which closes nothing else) or a scroll of the body closes it; a dot reached by the keyboard while the body is scrolled brings the chart back.
-A past card draws the chart its version had, at its title's top right.
+A past card draws the chart its version had, at its title's top right, and it scrolls away with that title.
 
 **Files for the captain.**
 A crewmate's card may carry files for the captain - a form to fill in, a document to attach and send.
@@ -467,7 +467,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
 - **PAST strip.**
   The first row, `--text-sm` `--fg-3`: a `Past` mark in `--accent`, the task key where the card has a task, then how it ended and when: `You chose Approve and build`, `Closed without choosing`, `Withdrawn by its author`, `Taken down when the task ended`, `Taken down by the app`, `Closed as a duplicate`; the time reads absolute (`2 Oct, 18:14`).
   `You chose` is only the captain's own click on a footer button; a choice the body's own script made reads in its card author's name, `Your first mate chose Keep this chart` or `Its crewmate chose Keep this chart`.
-  The strip carries no button but Hide.
+  While the title is scrolled out of sight its name takes the ending's place in the strip, and a press scrolls back to it; the strip carries no other button but Hide.
   A first mate card with a recorded writer shows its saved model chip below this strip, above its title; the strip itself does not change.
   Words: past card, never version, lifecycle or resolution.
 - **The body is the version the captain last saw**, in the normal card frame, with its figures and pictures.
@@ -482,7 +482,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
   Closing the thread column is not offered.
 - **Keyboard.**
   Esc hides the shown past card; focus returns to the stage.
-  Disabled buttons are not focusable; Hide is the card's one tab stop before the body, but for the risk chart's dots on a merge card, which only open their notes.
+  Disabled buttons are not focusable; Hide is the card's one tab stop before the body, but for the title's name while it is scrolled away and the risk chart's dots on a merge card, which only open their notes.
 - **Turn context.**
   Only the shown entry supplies the turn hint: while a past card is shown, the captain's words reach the first mate with that card (its ending and task) as context.
 - **Doors.**
