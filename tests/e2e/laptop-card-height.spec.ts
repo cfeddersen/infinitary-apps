@@ -139,6 +139,7 @@ function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): v
     title: SHORT_CARD_TITLE,
     body: `<p>${SHORT_CARD_TEXT}</p>`,
     status: "ready",
+    actions: [],
     createdAt: now,
   });
 }
