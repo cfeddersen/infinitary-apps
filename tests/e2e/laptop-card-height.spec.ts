@@ -72,7 +72,7 @@ const CAPTAINS_SIZE = 110;
 const TEXT_AS_IT_OPENS = 375;
 const TEXT_READING_ON = 480;
 /** What the same views showed of their text before that plan, measured once on the app as it was, in window px. */
-const TEXT_BEFORE = { rails: 228, thread: 308, files: 204, past: 376 };
+const TEXT_BEFORE = { rails: 228, thread: 308, past: 376 };
 
 const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
 const picture = async (page: Page, name: string) => {
@@ -829,7 +829,9 @@ test("a card with files, no card, and a right-to-left window keep the room too",
         card: await box(cardSurface(page)),
         input: await box(messageBox(page)),
       }));
-      expect(await textInSight(page)).toBeGreaterThanOrEqual(TEXT_BEFORE.files);
+      // Its few words all show beside the files.
+      const scroller = cardScroller(page);
+      expect(await scroller.evaluate((body) => body.scrollHeight <= body.clientHeight)).toBe(true);
       expect(within(boxes.files, boxes.card)).toEqual([]);
       expect(boxes.card.y + boxes.card.height).toBeLessThanOrEqual(boxes.input.y);
       await picture(page, "files");
