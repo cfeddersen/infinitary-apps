@@ -5,6 +5,7 @@ import {
   CLOUD,
   CONTAINER_RUNTIMES,
   type ContainerRuntime,
+  isGuest,
   type RunsIn,
   type RuntimeFact,
   runsInSchema,
@@ -77,9 +78,9 @@ export function ProjectRunsIn({
 /**
  * A project's Runs in (design skill `components/devices/RunsIn`;
  * docs/worker-environments.md, "In the app"): whether its next task's
- * commands run in a working copy on the computer, in a local container or in
- * a cloud sandbox, at whichever provider the person connected. A value this build does not know stays shown,
- * as an option of its own.
+ * commands run in a working copy on the computer, in a local container, in a
+ * virtual machine or in a cloud sandbox, at whichever provider the person
+ * connected. A value this build does not know stays shown, as an option of its own.
  */
 export function RunsInControl({
   repo,
@@ -111,13 +112,18 @@ export function RunsInControl({
       onChange={(event) => onChoose(runsInSchema.parse(event.target.value || null))}
     >
       <option value="">{runsInLabel(null)}</option>
-      <optgroup label={m.settingsProjectsRunsInContainer()}>
-        {CONTAINER_RUNTIMES.map((runtime) => (
-          <option key={runtime} value={runtime}>
-            {option(runtime)}
-          </option>
-        ))}
-      </optgroup>
+      {[false, true].map((guests) => (
+        <optgroup
+          key={String(guests)}
+          label={guests ? m.settingsProjectsRunsInGuest() : m.settingsProjectsRunsInContainer()}
+        >
+          {CONTAINER_RUNTIMES.filter((runtime) => isGuest(runtime) === guests).map((runtime) => (
+            <option key={runtime} value={runtime}>
+              {option(runtime)}
+            </option>
+          ))}
+        </optgroup>
+      ))}
       {(cloud || chosen === CLOUD) && <option value={CLOUD}>{runsInLabel(CLOUD)}</option>}
       {unknown && (
         <option value={chosen} disabled>

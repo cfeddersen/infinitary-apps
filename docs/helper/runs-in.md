@@ -7,7 +7,11 @@ The home asks that computer for the runtime as a required program when it compar
 That computer checks its own runtime before it makes anything, and answers `preparation-failed` with what it found, which the home words with the computer's name.
 A project whose commands run in a cloud sandbox runs on the first mate's computer whatever Runs on says, since only that one keeps the providers' keys,
 and its tasks are sent to no other computer (`runsHereOnly`, `src/shared/repos.ts`).
-A computer whose Infinitary does not list the change is not sent such a task; it waits until that computer is updated.
+A computer whose Infinitary does not list the change is not sent such a task,
+by `runsInChange` in `src/core/placed/placedSpecs.ts`:
+`project-runs-in` for a container,
+`tart-guests` for a virtual machine.
+It waits until that computer is updated.
 
 A computer its home removed (`docs/helper.md`, "Removed") destroys its tasks' containers too,
 and the removal stays unfinished while their container app does not answer (`docs/worker-environments.md`, "Its life").

@@ -382,18 +382,9 @@ const numbered: Check[] = [
       const server = createServer((_request, response) => response.end(page));
       await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
       const { port } = server.address() as AddressInfo;
-      // Only BusyBox's nc can listen for a program.
-      const choose = `if nc --help 2>&1 | grep -q BusyBox; then exec sh ${WORKER_HOME}/relay.sh "$@"; fi
-        exec perl ${WORKER_HOME}/relay.pl "$@"`;
       const relay = async (service: string, inside: number) => {
-        const { child, ended } = await bench.start(id, [
-          "sh",
-          "-c",
-          RELAY,
-          "relay",
-          service,
-          String(inside),
-        ]);
+        const command = ["sh", "-c", RELAY, "relay", service, String(inside)];
+        const { child, ended } = await bench.start(id, command);
         const streams = { output: child.stdout as Readable, input: child.stdin as Writable };
         const carried = carryServices(streams, { page: port });
         let over = false;
@@ -421,13 +412,13 @@ const numbered: Check[] = [
         await until(listening, 10, "the relay's port");
         const digests = await bench.sh(
           id,
-          `${DIGEST} ${fetch} ${get(8791)} | digest >one & ${get(8791)} | digest >two; wait; cat one two`,
+          `${DIGEST} ${get(8791)} | digest >one & ${get(8791)} | digest >two; wait; cat one two`,
         );
         expect(
           digests === `${sha256(page)}\n${sha256(page)}`,
           "the service's answer differs inside",
         );
-        const other = await bench.run(id, ["sh", "-c", `${fetch} ${get(8792)}`]);
+        const other = await bench.run(id, ["sh", "-c", `${get(8792)}`]);
         expect(other.code !== 0 && other.stdout === "", "a service nobody granted answered");
         return "two connections at once, and a service without a grant stayed closed";
       } finally {
@@ -476,7 +467,6 @@ function beyond(bench: Bench): [string, Partial<EnvironmentSpec>][] {
     [true, "resources.memoryMiB", { resources: { memoryMiB: 1_000_000_000 } }],
     [!capabilities.base.includes("image"), "base.image", { base: { image: "any" } }],
     [!capabilities.disk, "resources.diskMiB", { resources: { diskMiB: 10_240 } }],
-    [!capabilities.base.includes("image"), "base.image", { base: { image: "any" } }],
     [!capabilities.base.includes("template"), "base.template", { base: { template: "any" } }],
     [!capabilities.base.includes("vmImage"), "base.vmImage", { base: { vmImage: "any" } }],
     [
@@ -909,18 +899,16 @@ const rules: Check[] = [
       (capabilities.lease !== "none" || isolation === "vm"),
     async run(bench) {
       const { seconds, late } = lease(bench);
-      const { id } = await bench.create(bench.spec({ lease: { seconds } }));
+      const leased = bench.facts.capabilities.lease !== "none";
+      const { id } = await bench.create(bench.spec(leased ? { lease: { seconds } } : {}));
       await bench.sh(id, "echo kept >kept.txt");
       // Without a lease a guest is turned off from inside, and its stream drops as it goes.
       if (!leased) {
         await bench.run(id, ["sh", "-c", "sync; exec $(command -v sudo) shutdown -h now"]);
       }
       const state = async () => (await bench.connection.request("environment/get", { id })).state;
-      await until(
-        async () => (await state()) === "stopped",
-        seconds + late,
-        "the end of the lease",
-      );
+      const turnedOff = async () => (await state()) === "stopped";
+      await until(turnedOff, leased ? seconds + late : 60, "its end");
       const { owner } = bench;
       const again = await bench.connection.request("environment/start", { id, owner });
       expect(again.state === "ready", `its state is ${again.state}`);
@@ -1002,10 +990,12 @@ const rules: Check[] = [
       const { failure } = await bench.run(randomUUID(), ["true"]);
       expect(failure, "an exec in no environment gave no failure");
       requireShape(failure, "driver.schema.json#/$defs/failure", "failure");
-      const { image } = bench.base;
-      if (image) {
-        const absent = image.replace(/@.*|:[^/:]*$|$/, `@sha256:${"0".repeat(64)}`);
-        const spec = bench.spec({ base: { image: absent } });
+      const { image, vmImage } = bench.from.base;
+      const named = image ?? vmImage;
+      if (named !== undefined) {
+        const nobodys = named.replace(/@.*|:[^/:]*$|$/, `@sha256:${"0".repeat(64)}`);
+        const base = image === undefined ? { vmImage: nobodys } : { image: nobodys };
+        const spec = bench.spec({ base });
         const missing = await failureOfCall(bench.create(spec), "an image nobody has");
         expect(missing.kind !== "task", "a missing image was called the task's failure");
       }

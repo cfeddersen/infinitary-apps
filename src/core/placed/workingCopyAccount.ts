@@ -75,7 +75,7 @@ export function workingCopyRunsIn(
   if (runsIn === CLOUD)
     // i18n-exempt: served to the first mate, which words it for the captain.
     throw new Error(`${cloudRunsOnlyHere()} It cannot move.`);
-  if (!listsChange(options.devices.version(deviceId)?.changes, PROJECT_RUNS_IN))
+  if (!listsChange(options.devices.version(deviceId)?.changes, runsInChange(runsIn)))
     throw new ComputerBehindError(
       // i18n-exempt: served to the first mate, which words it for the captain.
       `${options.deviceName(deviceId)} must be updated before it can run this task's commands in ${RUNTIME_NAMES[runsIn]}.`,

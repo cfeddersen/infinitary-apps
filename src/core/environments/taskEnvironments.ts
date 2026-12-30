@@ -7,14 +7,11 @@ import {
   CONTAINER_RUNTIMES,
   type ContainerRuntime,
   type EnvironmentKind,
+  isGuest,
   RUNTIME_NAMES,
   type RuntimeFact,
 } from "@shared/runsIn";
 import type { Account } from "../../../worker-environments/drivers/cloud/driver.ts";
-import {
-  DEFAULT_CPUS,
-  DEFAULT_MEMORY_MIB,
-} from "../../../worker-environments/drivers/container/driver.ts";
 import { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
 import { carryServices } from "../../../worker-environments/lib/carry.ts";
 import type { Exec, ExecValues } from "../../../worker-environments/lib/client.ts";
@@ -36,7 +33,7 @@ import { syncTaskClone, withCloneTurn } from "../workspace/taskClone";
 import { pathExists } from "../workspace/worktreeLink";
 import type { CloudHosts, Hosts } from "./cloudDriver";
 import type { MachineHooks } from "./cloudMachines";
-import { containerHost } from "./containerDriver";
+import { containerHost, execFace, PROGRAMS } from "./containerDriver";
 import { type ContainerRoom, holdRoom } from "./containerRoom";
 import { dialInside } from "./dialInside";
 import type { DriverHost, HostSpec } from "./driverHost";
@@ -85,7 +82,7 @@ const WORDS = {
   windows:
     "A container cannot hold a Windows computer's folders at their own paths, so its projects run in a working copy or on another computer",
   noCloud: "Only the first mate's computer runs work at a cloud provider, since it holds the key",
-  gone: "This task's container is gone",
+  gone: "This task's container or virtual machine is gone",
   leaving:
     "the person is disconnecting the account this sandbox runs in, so its work is on its way home",
   closed: "This task has closed",
@@ -197,7 +194,8 @@ export class TaskEnvironments {
   readonly #options: TaskEnvironmentsOptions;
   /** Every question to a runtime here, for one asked beside these to end with them. */
   readonly questions: Questions;
-  readonly #hosts = new Map<ContainerRuntime, Hosts>();
+  /** By program, since both kinds of guest are one driver's. */
+  readonly #hosts = new Map<string, Hosts>();
   readonly #clouds = new Map<string, CloudHosts>();
   /** Accounts the person is removing: no command starts in their machines, whose work comes home. */
   readonly #leaving = new Set<string>();
@@ -225,22 +223,18 @@ export class TaskEnvironments {
   }
 
   #newHost(runtime: ContainerRuntime): DriverHost {
-    const { stateDir, owner, log, hostOf } = this.#options;
+    const { stateDir, scriptsDir, owner, log, hostOf } = this.#options;
     return (
       hostOf?.(runtime) ??
       containerHost({
         runtime,
         stateDir,
-        execScript: this.#execScript("container"),
+        scriptsDir,
         owner,
         questions: this.questions,
         ...(log ? { log } : {}),
       })
     );
-  }
-
-  #execScript(driver: "container" | "cloud"): string {
-    return join(this.#options.scriptsDir, "drivers", driver, "exec.sh");
   }
 
   #account(connection: string): CloudHosts | undefined {
@@ -262,11 +256,12 @@ export class TaskEnvironments {
   /** The ways in, or none for an account the person removed, with which its machines went. */
   #hostOf(at: At): Hosts | undefined {
     if (at.runtime === CLOUD) return this.#account(at.connection);
-    let hosts = this.#hosts.get(at.runtime);
+    const { command } = PROGRAMS[at.runtime];
+    let hosts = this.#hosts.get(command);
     if (!hosts) {
       const host = this.#newHost(at.runtime);
       hosts = { work: host, look: host, quiet: host };
-      this.#hosts.set(at.runtime, hosts);
+      this.#hosts.set(command, hosts);
     }
     return hosts;
   }
@@ -329,7 +324,10 @@ export class TaskEnvironments {
     }
   }
 
-  #takeRoom({ taskId, runtime }: OpenTask, { resources }: HostSpec): ContainerRoom | undefined {
+  #takeRoom(
+    taskId: string,
+    { runtime, spec: { resources } }: Pick<Kept, "runtime" | "spec">,
+  ): ContainerRoom | undefined {
     // It takes no processor of this computer's.
     if (runtime === CLOUD) return undefined;
     const load = this.#options.load?.(taskId);
@@ -355,13 +353,13 @@ export class TaskEnvironments {
     let environment = kept && asKept ? await found(hosts.work, kept) : undefined;
     if (kept && environment) {
       // It already has its processors and memory, so it takes its place in the line and waits for nothing.
-      this.#takeRoom(task, kept.spec);
+      this.#takeRoom(task.taskId, kept);
     } else {
       if (kept) await this.#end(task.taskId, kept);
       const id = newEnvironmentId(task.taskId);
       const spec: HostSpec = {
         network: { egress: "open" },
-        ...(await projectBase(task.cwd)),
+        ...(await projectBase(task.cwd, at.runtime)),
         ...(at.runtime === CLOUD ? this.#account(at.connection)?.spec() : {}),
         ...(mode === "shared"
           ? {
@@ -371,7 +369,7 @@ export class TaskEnvironments {
           : { workspace: { mode, path: task.cwd } }),
         labels: { task: task.taskId },
       };
-      const room = this.#takeRoom(task, spec);
+      const room = this.#takeRoom(task.taskId, { runtime: task.runtime, spec });
       // A close that came first found no place in line to give up.
       if (this.#closing.has(task.taskId)) throw new Error(WORDS.closed);
       await room?.given;
@@ -599,10 +597,10 @@ export class TaskEnvironments {
     await mkdir(join(this.#options.stateDir, "enter"), { recursive: true, mode: 0o700 });
     const { runtime } = kept;
     const text = enterScript({
-      driver:
+      face:
         runtime === CLOUD
           ? (this.#account(kept.connection)?.enter ?? [])
-          : [this.#execScript("container"), runtime, join(this.#options.stateDir, runtime)],
+          : execFace(runtime, this.#options),
       id: kept.id,
       // The clone is the person's, and a command inside can run as root.
       parameters: [...parameters, "'safe.directory=*'"],
@@ -723,6 +721,7 @@ export class TaskEnvironments {
     const { provider } = await live.hosts.work.facts();
     return {
       name: live.name,
+      ...(live.task.runtime !== CLOUD && isGuest(live.task.runtime) && { guest: true }),
       ...(provider === null ? {} : { provider }),
       exec: (command, values) => live.hosts.work.exec(live.id, command, values),
     };
@@ -826,8 +825,12 @@ export class TaskEnvironments {
         });
       }
     };
+    const asked = new Set<string>();
     for (const runtime of CONTAINER_RUNTIMES) {
-      if (!(await pathExists(join(stateDir, runtime)))) continue;
+      const { command } = PROGRAMS[runtime];
+      if (asked.has(command)) continue;
+      asked.add(command);
+      if (!(await pathExists(join(stateDir, command)))) continue;
       const { state } = await this.fact(runtime);
       if (state === "stopped") unanswered.push(runtime);
       if (state === "ready") await clean({ runtime });
@@ -987,6 +990,7 @@ async function holding(host: DriverHost, id: string): Promise<Environment | unde
     if (error instanceof EnvironmentError && error.failure.kind === "spec") return undefined;
     throw error;
   }
+  if (environment.state === "paused") return host.resume(id);
   if (environment.state !== "stopped") return environment;
   const { capabilities } = await host.facts();
   // A paid one costs from its start, and its next command starts it (`CloudMachines`).
@@ -1013,8 +1017,7 @@ async function writeKept(file: string, kept: Kept): Promise<void> {
 const quoted = (word: string) => `'${word.replaceAll("'", "'\\''")}'`;
 
 function enterScript(of: {
-  /** The driver's exec face and its own words. */
-  driver: readonly string[];
+  face: readonly string[];
   id: string;
   parameters: readonly string[];
 }): string {
@@ -1040,7 +1043,7 @@ set --
 for name in ${CROSSES.join(" ")}; do
   eval "[ -z \\"\\\${$name+set}\\" ]" || set -- "$@" --env "$name"
 done
-exec /bin/sh ${of.driver.map(quoted).join(" ")} exec "$@" ${quoted(of.id)} -- \\
+exec /bin/sh ${of.face.map(quoted).join(" ")} exec "$@" ${quoted(of.id)} -- \\
   /bin/sh -c ${quoted(inside)} workenv "$PWD" "$command"
 `;
 }

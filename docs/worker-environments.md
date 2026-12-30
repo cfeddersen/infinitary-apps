@@ -3,7 +3,7 @@
 Infinitary drafts an open standard for the places an agent orchestrator's workers run: containers, virtual machines and cloud sandboxes.
 The standard's own text is `worker-environments/README.md`, and it speaks to every orchestrator, not to this app.
 This page owns how the app holds to it.
-A project can keep its crew's commands in a local container (below, "In the app") or in a cloud sandbox ("Cloud sandboxes"); virtual machines have no place in the app yet.
+A project can keep its crew's commands in a local container or in a virtual machine on a Mac (below, "In the app"), or in a cloud sandbox ("Cloud sandboxes").
 
 ## What is where
 
@@ -17,10 +17,14 @@ A project can keep its crew's commands in a local container (below, "In the app"
   git's address for a repository inside (`git.ts`) and a worker's journal (`journal.ts`).
 - `worker-environments/helpers/`: the scripts an orchestrator copies inside, in shell and one in Perl, for the journal, for a carried service and for one connection to a port inside.
 - `worker-environments/drivers/container/`: the driver for the `docker`, `podman` and Apple `container` command lines.
+- `worker-environments/drivers/tart/`: Tart's virtual machines behind that same driver, which reaches a runtime only through the `Runtime` type in `container/runtimes.ts`.
 - `worker-environments/drivers/cloud/`: the driver for E2B, boat.dev and Agent37, one file for each provider.
+- `worker-environments/drivers/exec-face.sh`: what the exec faces of the container and Tart drivers share.
+- `worker-environments/drivers/exec-arguments.sh`: how every exec face reads its arguments.
 - `worker-environments/kit/`: the checks that run against any driver.
 - `src/core/environments/driverHost.ts`: the one way the app's code reaches a driver.
 - `src/core/environments/taskEnvironments.ts`: the environments of one computer's tasks.
+- `src/core/environments/containerDriver.ts`: what each local choice of Runs in starts: its program, driver, system and size.
 - `src/core/environments/cloudSandboxes.ts`:
   the accounts a person connected at cloud providers, on the first mate's computer,
   with their keys (`cloudKeys.ts`),
@@ -92,8 +96,10 @@ is a working copy,
 the default,
 a local container on Docker,
 Podman or Apple `container`,
+a Linux or macOS virtual machine on Tart,
 or a cloud sandbox at E2B,
 boat.dev or Agent37.
+What follows calls each local one a container, and says where a virtual machine differs.
 A repository's `.infinitary/settings.json` never sets it, and one that names it is refused (`docs/project-files.md`).
 A task settles its own in the write that begins its start (`TaskStarts.claimForDispatch`),
 and `runsInOf` in `src/core/tasks/taskRunsIn.ts` is the one reader,
@@ -195,8 +201,8 @@ and the container never writes to the project.
 A task's working copy is in one of the standard's two places.
 `shared` is the one above: the clone's folder appears inside, and it is what a task gets wherever its driver can share a folder.
 `inside` shares no folder at all, for an environment that is not on this computer's disk.
-`TaskEnvironments` takes it where the driver cannot share: every cloud provider, and no container runtime,
-which only the stand-in `INFINITARY_WORKSPACE_INSIDE=1` of a development build puts there.
+`TaskEnvironments` takes it where the driver cannot share, which is every virtual machine and every cloud provider.
+The stand-in `INFINITARY_WORKSPACE_INSIDE=1` of a development build puts a container's task there too.
 
 A session on Claude or Pi works in either place, though only Pi's goes to a cloud provider; Antigravity runs on the computer alone.
 A task that was inside and opens again where its driver shares a folder has its work brought out first.

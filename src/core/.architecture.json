@@ -201,7 +201,7 @@
     {
       "name": "environments",
       "path": "src/core/environments",
-      "about": "The containers and cloud machines of this computer's tasks, each opened through a driver held to the standard's rules",
+      "about": "The containers, virtual machines and cloud machines of this computer's tasks, each opened through a driver held to the standard's rules",
       "group": "A crewmate's reach"
     },
     {
@@ -483,7 +483,7 @@
     {
       "name": "worker environments",
       "path": "worker-environments",
-      "about": "The draft standard, its container and cloud drivers and its check kit"
+      "about": "The draft standard, its container, Tart and cloud drivers and its check kit"
     },
     {
       "name": "cloud sandbox providers",

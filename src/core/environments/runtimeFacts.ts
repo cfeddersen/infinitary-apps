@@ -1,21 +1,21 @@
+import { arch } from "node:os";
 import { providerEnters } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import {
   CLOUD,
   type ContainerRuntime,
   type EnvironmentKind,
-  RUNTIME_NAMES,
+  isGuest,
+  RUNTIME_APPS,
   type RuntimeFact,
 } from "@shared/runsIn";
-import {
-  type Questions,
-  RUNTIMES,
-} from "../../../worker-environments/drivers/container/runtimes.ts";
+import type { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
 import { type SaidPart, saidPart } from "../../shared/i18n/said";
 import { SaidError } from "../../shared/i18n/saidError";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { onSearchPath } from "../userBin";
+import { PROGRAMS } from "./containerDriver";
 import type { TaskEnvironments } from "./taskEnvironments";
 
 /** How long a runtime's own program may take to say how it is before it counts as not answering. */
@@ -82,16 +82,7 @@ export async function refuseUncontained(
 
 /** What a person reads when a model's provider does not work in the task's environment (`backendEnters`). */
 export function notEntered(runtime: EnvironmentKind): SaidPart {
-  return saidPart(runtime === CLOUD ? "crewmateCloudOtherModel" : "crewmateContainerNoAntigravity");
-}
-
-/**
- * Why a backend cannot work in this runtime. Antigravity's program runs its
- * own commands on this computer (docs/worker-environments.md, "What is inside
- * and what stays out").
- */
-export function backendRefusal(runtime: ContainerRuntime, backend: string): SaidPart | undefined {
-  if (backend !== "antigravity") return undefined;
+  if (runtime === CLOUD) return saidPart("crewmateCloudOtherModel");
   return saidPart(
     isGuest(runtime) ? "crewmateGuestNoAntigravity" : "crewmateContainerNoAntigravity",
   );

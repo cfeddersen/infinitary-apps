@@ -5,7 +5,7 @@ import type { HookRun } from "@shared/hooks";
 import { offeringKey } from "@shared/modelSlots";
 import { backendForProvider, type SpeedOffer, speedOfferFor } from "@shared/providers";
 import { cloudRunsOnlyHere } from "@shared/repos";
-import { CLOUD } from "@shared/runsIn";
+import { CLOUD, type ContainerRuntime, isGuest } from "@shared/runsIn";
 import { ROUTED_SEARCH } from "@shared/webSearch";
 import { type PlacedSpec, type PlacedState, placedSpecSchema, workOrders } from "@shared/work";
 import { APP_COMMAND_TOOL_NAME } from "../axi/names";

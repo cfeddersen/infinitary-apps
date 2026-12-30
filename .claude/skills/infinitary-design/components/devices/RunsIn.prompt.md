@@ -1,4 +1,4 @@
-Whether a project's crew runs its commands in a working copy, in a local container or in a cloud sandbox.
+Whether a project's crew runs its commands in a working copy, in a local container, in a virtual machine or in a cloud sandbox.
 
 **Runs in** stands right under Runs on (`RunsOn.prompt.md`) in the Tasks group of a project's page in Settings → Projects.
 Runs on names the computer; Runs in names the place on that computer.
@@ -10,7 +10,7 @@ The app that runs it must be installed and running on each computer that runs it
 A computer’s first virtual machine downloads its system, often tens of gigabytes.
 Antigravity models cannot work in a container or a virtual machine.
 Tasks already started keep what they have.", and one native select, the same as Runs on.
-It lists "Working copy", the default, then the group "Local container" with "Docker", "Podman" and "Apple container", and last one option, "Cloud sandbox".
+It lists "Working copy", the default, then the group "Local container" with "Docker", "Podman" and "Apple container", then the group "Virtual machine" with "Tart (Linux)" and "Tart (macOS)", and last one option, "Cloud sandbox".
 No provider is named in the list: which one runs a task follows from the accounts connected in Settings → Integrations (`components/integrations/CloudSandboxes.prompt.md`).
 On a first mate's computer that runs Windows "Cloud sandbox" is left out, unless the project is already set to it: it then keeps its choice, and its tasks are refused.
 A value this build does not know stays shown as a disabled option, never as a working copy.
@@ -21,7 +21,7 @@ With Automatic, or a computer that is out of reach, gone or older than the read,
 The marks are what the computer said when the page opened or Runs on changed, so one can be a moment old; each start checks again.
 A start that finds none says which app, on which computer, and what to do.
 
-Collapsed, a project adds where its commands run after its other words: "commands in Docker", or "commands in a cloud sandbox".
+Collapsed, a project adds where its commands run after its other words: "commands in Docker", "commands in Tart (Linux)" or "commands in a cloud sandbox".
 A working copy adds nothing.
 
 ## Cloud sandbox

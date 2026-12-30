@@ -2,9 +2,10 @@ import { z } from "zod";
 
 /**
  * Where a project's crewmates run their commands (docs/worker-environments.md):
- * `null` is a working copy on the computer, the default, and each name is what
- * holds an environment for each task: a local container runtime, or a cloud
- * sandbox at whichever connected provider takes the task (`cloudSandboxes.ts`).
+ * `null` is a working copy on the computer, the default, and each other name is
+ * what holds an environment for each task: a local program with a container, or
+ * with a Linux or macOS virtual machine, or a cloud sandbox at whichever
+ * connected provider takes the task (`cloudSandboxes.ts`).
  */
 export const containerRuntimeSchema = z.enum([
   "docker",
@@ -26,12 +27,28 @@ export type RunsIn = z.infer<typeof runsInSchema>;
 
 export const CONTAINER_RUNTIMES = containerRuntimeSchema.options;
 
-/** The runtimes' own names. */
+/** Whether it holds a task in a virtual machine, and not in a container. */
+export const isGuest = (runtime: ContainerRuntime) =>
+  runtime === "tart-linux" || runtime === "tart-macos";
+
+/** The program a person installs for each. */
+// i18n-exempt: product names, the same in every language
+export const RUNTIME_APPS: Readonly<Record<ContainerRuntime, string>> = {
+  docker: "Docker",
+  podman: "Podman",
+  container: "Apple container",
+  "tart-linux": "Tart",
+  "tart-macos": "Tart",
+};
+
+/** Each choice's own name. */
 // i18n-exempt: product names, the same in every language
 export const RUNTIME_NAMES: Readonly<Record<ContainerRuntime, string>> = {
   docker: "Docker",
   podman: "Podman",
   container: "Apple container",
+  "tart-linux": "Tart (Linux)",
+  "tart-macos": "Tart (macOS)",
 };
 
 /**

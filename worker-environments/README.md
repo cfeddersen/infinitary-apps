@@ -433,6 +433,26 @@ For SSH the driver makes a key of its own, reads none of the person's settings o
 
 `WORKENV_CLOUD_ADDRESS` names one address that answers in the provider's place, for a run without an account.
 
+### Tart's virtual machines
+
+[`drivers/tart`](drivers/tart/main.ts) drives the `tart` command line on a Mac with Apple silicon, for Linux and macOS guests.
+It needs Node 24 and no package, and an image with Tart's guest agent, as Cirrus Labs' have.
+
+| | Tart 2.42 and later | Before 2.42 |
+| --- | --- | --- |
+| Isolation | `vm` | `vm` |
+| Workspace | `inside` | `inside` |
+| Network | `none`, `open` | `open` |
+| Optional methods | start, pause, resume | start |
+| Refused | a lease, `folders`, `diskMiB`, a list of hosts, every base but `vmImage`, another architecture | the same |
+
+A guest that names no size gets 2 processors and 4096 MiB for Linux, and 4 processors and 8192 MiB for macOS.
+A macOS guest needs at least 4 processors and 4096 MiB.
+Commands run as the image's own user.
+Tart has no labels, so the machine's name holds a digest of its owner, and the driver's folder for the id holds the rest.
+macOS runs at most two macOS guests at a time on one Mac, and a create past that fails as the provider's.
+The driver never changes, stops or deletes a machine or an image it did not make.
+
 ## Security considerations
 
 - Everything read back from an environment is untrusted: files, session messages and git objects.
