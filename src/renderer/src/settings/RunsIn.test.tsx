@@ -67,6 +67,8 @@ describe("Runs in's options", () => {
       "Docker",
       "Podman",
       "Apple container",
+      "Tart (Linux)",
+      "Tart (macOS)",
       "Cloud sandbox",
     ]);
   });
