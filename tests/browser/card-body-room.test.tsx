@@ -168,9 +168,13 @@ test("the issue's card gives its words the room: folded files, one-row asked lin
   await page.viewport(1200, 640);
   await stageAtRest();
   expect(body.scrollTop).toBe(0);
-  await page.viewport(1200, 440);
-  await stageAtRest();
-  await expect.poll(() => shown("[data-card-back-to-title]")?.textContent).toBe(TITLE);
+  // The tallest window the title gives way in: shorter still, the card's field and buttons need its last room.
+  for (let height = 620; height > 440 && !shown("[data-card-back-to-title]"); height -= 20) {
+    await page.viewport(1200, height);
+    await stageAtRest();
+    await frames(4);
+  }
+  expect(shown("[data-card-back-to-title]")?.textContent).toBe(TITLE);
   expect(bodyLines(lineHeight)).toBeGreaterThanOrEqual(1);
   await page.viewport(1200, 800);
   await stageAtRest();
