@@ -703,6 +703,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "android-release.yml:tag",
     "android-release.yml:move",
     "android-release.yml:step",
+    // The check on a build on its way out holds the same service account (docs/android/soak-check.md).
+    "android-soak.yml:look",
     "android-play-pictures.yml:build",
     "android-play-pictures.yml:capture",
     "android-play-pictures.yml:listing",

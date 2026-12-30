@@ -213,7 +213,7 @@ export function listingFindings(root: string, { forMove }: { forMove: boolean })
 type ServiceAccount = { client_email: string; private_key: string; token_uri?: string };
 
 /** A short-lived Android Publisher token for the service account, by Google's signed-assertion grant. */
-export async function playToken(credentials: string, request: typeof fetch = fetch, now = Date.now): Promise<string> {
+export async function playToken(credentials: string, request: typeof fetch = fetch, now = Date.now, api: "androidpublisher" | "playdeveloperreporting" = "androidpublisher"): Promise<string> {
   let account: ServiceAccount;
   try {
     account = JSON.parse(credentials) as ServiceAccount;
@@ -226,7 +226,7 @@ export async function playToken(credentials: string, request: typeof fetch = fet
   const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const unsigned = `${part({ alg: "RS256", typ: "JWT" })}.${part({
     iss: account.client_email,
-    scope: "https://www.googleapis.com/auth/androidpublisher",
+    scope: `https://www.googleapis.com/auth/${api}`,
     aud: audience,
     iat: issued,
     exp: issued + 600,
