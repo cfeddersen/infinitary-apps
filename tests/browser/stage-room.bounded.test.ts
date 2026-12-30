@@ -12,7 +12,7 @@ import styles from "../../src/renderer/src/design/styles.css?inline";
  * - a card never gets less room than the earlier rule gave it, which gave
  *   its air back only below 864 px;
  * - from 1,248 px tall the room is exactly what it was.
- * The room is the card's, and what the air under its title leaves of it.
+ * The room is the card's, and what the air over its title leaves of it.
  */
 const FROM = 400;
 const TO = 1600;

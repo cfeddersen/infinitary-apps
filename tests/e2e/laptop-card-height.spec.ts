@@ -127,7 +127,7 @@ function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): v
     ci: "green",
     ciAt: now - 60 * 60_000,
     reviewVerdict: "pass",
-    changeLines: { base: BASE, head: HEAD, added: 203, deleted: 20 },
+    changeLines: { base: BASE, head: HEAD, added: 203, deleted: 20, at: now - 60 * 60_000 },
     risk: RISK,
   });
   const lines = Array.from(
