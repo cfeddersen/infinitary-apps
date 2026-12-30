@@ -344,7 +344,7 @@ Before the body scrolls, the chrome takes its compact form: two or more files fo
 A card has one scroller: the title, the revised line, the You asked line and the unsafe-reader line open it, and the body's words follow, so reading on gives their room to the words while the head with close, the attachment, the action row and the reply row stay.
 Once the whole title is out of sight, the head's line shows its words in the meta line's place, in the title's own face at `--text-sm`, cut with an ellipsis, and pressing them scrolls back to the whole title (rest: Back to the title); the meta line returns with the title.
 A card too short for its title and any words starts with the title scrolled up, and gets it back when it has the room.
-The title keeps 10 px of air over it, which scrolls away with it; while the scroller is scrolled from its top, its top 12 px fade from transparent, so a line is never cut flush against the head.
+The title keeps 10 px of air over it, 6 px in a window up to 960 px tall, which scrolls away with it; while the scroller is scrolled from its top, its top 12 px fade from transparent, so a line is never cut flush against the head.
 The focused body drops the fade so its inset ring draws whole.
 The body keeps 12 px of air under its last line.
 A card too short even for those scrolls as a whole rather than cutting them.
