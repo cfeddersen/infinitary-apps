@@ -741,7 +741,7 @@ test("a card with files, no card, and a right-to-left window keep the room too",
       await stageAtRest(page);
     });
 
-    await test.step("both side panels open", async () => {
+    await test.step("both side panels open behind the card", async () => {
       const saved = await page.evaluate(() => window.infinitary.settings.getLayout());
       await page.evaluate(
         (layout) =>
@@ -753,14 +753,13 @@ test("a card with files, no card, and a right-to-left window keep the room too",
       );
       const panels = ["activity", "now"].map((id) => page.locator(`[data-side-panel="${id}"]`));
       for (const panel of panels) {
-        await expect(panel).toBeVisible();
         await expect(panel).not.toHaveAttribute("data-side-panel-collapsed", "");
+        // Beside a wide card this window has no room for an open panel: it slides out of sight.
+        await expect(panel).toBeHidden();
       }
       await stageAtRest(page);
       expect(await textInSight(page)).toBeGreaterThanOrEqual(TEXT_BEFORE.rails);
       await expectControlsWhole(page);
-      const card = await box(cardSurface(page));
-      for (const panel of panels) expect(intersects(await box(panel), card)).toBe(false);
       await picture(page, "side-panels");
       await page.evaluate((layout) => window.infinitary.settings.setLayout(layout), saved);
       await stageAtRest(page);
