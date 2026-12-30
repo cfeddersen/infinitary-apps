@@ -220,6 +220,14 @@ async function setSize(page: Page, size: UiSize): Promise<void> {
   }, size);
 }
 
+async function speak(page: Page, language: string): Promise<void> {
+  await page.evaluate(async (next) => {
+    const appearance = await window.infinitary.settings.getAppearance();
+    await window.infinitary.settings.setAppearance({ ...appearance, language: next });
+  }, language);
+  await expect(page.locator("html")).toHaveAttribute("lang", language);
+}
+
 /** A scripted crewmate's long merge card, which it can show again, in the captain's window. */
 async function commissionLongCard(launched: LaunchedApp): Promise<void> {
   const { page } = launched;
@@ -256,7 +264,9 @@ const factLines = (page: Page) =>
   settled(page, async () => {
     const strip = factsStrip(cardBody(page, LONG_CARD_TITLE));
     const boxes: Rect[] = [];
-    for (const fact of await strip.facts()) boxes.push(await box(strip.cell(fact)));
+    // The project's name leaves a shortened line and reads with the change's whole name.
+    for (const fact of await strip.facts())
+      if (await strip.cell(fact).isVisible()) boxes.push(await box(strip.cell(fact)));
     let lines = 0;
     let foot = Number.NEGATIVE_INFINITY;
     for (const each of boxes.sort((a, b) => a.y - b.y)) {
@@ -368,7 +378,8 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
       await expect(whole).toBeHidden();
       await focusOn(change);
       await expect(whole).toBeVisible();
-      await expect(whole).toContainText((await change.textContent()) ?? "");
+      await expect(whole).toContainText(BRANCH);
+      await expect(whole).toContainText("meterlab");
       await focusOn(cardReply(page).field);
       await expect(whole).toBeHidden();
     });
@@ -609,20 +620,25 @@ test("a taller window never shows less of the card, at any Size", async () => {
 
 test("a card with files, no card, and a right-to-left window keep the room too", async () => {
   test.setTimeout(240_000);
-  const launched = await launchLaptop({ env: { INFINITARY_LANGUAGE: "ar" } }, true);
+  const launched = await launchLaptop({}, true);
   try {
     const { app, page } = launched;
     await showLongCard(launched);
 
     await test.step("right to left", async () => {
+      await speak(page, "ar");
+      await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+      await stageAtRest(page);
       expect(await textInSight(page)).toBeGreaterThanOrEqual(TEXT_AS_IT_OPENS);
       await expectControlsWhole(page);
       await scrollTo(page, 420);
       const name = await box(backToTitle(page));
-      const card = await box(cardSurface(page));
-      // The head's line starts at the right.
-      expect(name.x + name.width).toBeGreaterThan(card.x + card.width / 2);
+      // The head's line starts at the right, so the task's key stands right of the title's name.
+      const key = await box(cardSurface(page).locator("[data-card-key]"));
+      expect(key.x).toBeGreaterThanOrEqual(name.x + name.width);
       await picture(page, "right-to-left");
+      await speak(page, "en");
+      await stageAtRest(page);
     });
 
     await test.step("no card up: the message box keeps its place", async () => {
@@ -632,6 +648,8 @@ test("a card with files, no card, and a right-to-left window keep the room too",
       await expect(cardSurface(page)).toHaveCount(0);
       expect(await settled(page, () => box(messageBox(page)))).toEqual(before);
       await pressWindowKey(app, "Shift");
+      // A closed card fades before it goes.
+      await expect(page.locator("[data-response-card]")).toHaveCount(0);
       await picture(page, "no-card");
     });
 
