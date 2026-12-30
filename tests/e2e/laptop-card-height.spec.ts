@@ -393,8 +393,8 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
 
     await test.step("the cursor's keys stand there too", async () => {
       const before = await places(page);
-      await focusOn(cardBody(page, LONG_CARD_TITLE).owner());
-      await pressKey(cardBody(page, LONG_CARD_TITLE).locator("body"), "l");
+      await focusOn(shownEntry(page));
+      await pressWindowKey(app, "w");
       const keys = page.locator('[data-visual-keys="cursor"]');
       await expect(keys).toBeVisible();
       const strip = await box(keys);
@@ -402,7 +402,7 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
       expect(during).toEqual(before);
       expect(intersects(strip, during.messageBox)).toBe(false);
       await picture(page, "cursor-keys");
-      await pressKey(cardBody(page, LONG_CARD_TITLE).locator("body"), "Escape");
+      await pressWindowKey(app, "Escape");
       await expect(keys).toHaveCount(0);
     });
 
@@ -523,7 +523,7 @@ test("the line being read stays through a resize, a revision, Find and quoting",
 
     await test.step("selected words offer a note beside them", async () => {
       const line = frame.getByText(READ, { exact: true });
-      await focusOn(frame.locator("body"));
+      await focusOn(frame.owner());
       await line.evaluate((shown) => {
         const range = document.createRange();
         range.selectNodeContents(shown);
