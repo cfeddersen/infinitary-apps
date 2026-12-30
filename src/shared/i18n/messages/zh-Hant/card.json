@@ -154,6 +154,7 @@
   "cardAsksPanelLead": "你的面板「{panel}」請求在 {place} 上執行這些呼叫。",
   "cardAsksRead": "它們只讀取，不更改任何內容。",
   "cardAsksSend": "其中一些會向其他人傳送內容。",
+  "cardBackToTitle": "回到標題",
   "cardBodyDrawingsOff": "這張卡片太大，無法執行其中的繪圖，所以繪圖已關閉。它的文字和圖片在下方。",
   "cardBodyFailed": "開啟的含繪圖卡片太多，無法繪製這張卡片。",
   "cardBodyFrameTitle": "{title} 內文",

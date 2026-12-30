@@ -8,6 +8,7 @@ import {
   OPENED_TEXT_ANSWER,
 } from "../cardAnswers";
 import { OWN_SPELLING, SPELLINGS } from "../codeNames";
+import { FACT_GAP } from "../factGap";
 import { TYPING_CONTROL_SELECTOR } from "../keyboardOffer";
 import { KNOWLEDGE_ID_IN_TEXT } from "../knowledgeReadArgs";
 import { COMPOSER_COUNT_FROM } from "../limitBand";
@@ -382,6 +383,7 @@ ${FRAME_HOLD_SCRIPT}
     var next = document.createElement("template");
     next.innerHTML = html;
     morphChildren(document.body, next.content);
+    cutFacts();
   }
 ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
   document.addEventListener("DOMContentLoaded", function () {
@@ -699,6 +701,10 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
       var box = document.documentElement.style;
       box.setProperty("--inf-inset-width", Math.max(0, Number(data.width) || 0) + "px");
       box.setProperty("--inf-inset-height", Math.max(0, Number(data.height) || 0) + "px");
+    } else if (data.type === "facts-cut") {
+      factsCut = data.cut === true;
+      cutFacts();
+      resize();
     } else if (data.type === "text-scale") {
       // A phone's Text Size changed while this page shows: its own rule reads the factor (docs/ios.md, "Text size").
       if (typeof data.scale === "number" && isFinite(data.scale) && data.scale > 0) {
@@ -992,6 +998,53 @@ ${FRAME_FORM_SCRIPT}
   function reading(height, width, line) {
     return height + ":" + width + ":" + line + ":" + initialized + ":" + (hold !== null) + ":" + scrollsItself();
   }
+  // A card the window cuts off gives its body the lines its facts would take:
+  // the stylesheet's [data-inf-facts-cut] rules keep them on one, the change's
+  // name shortened. Its whole name and its project's read on the name's rest,
+  // for the pointer, and on a line its focus shows. Facts that fit on one line
+  // whole stay whole.
+  var factsCut = false;
+  function cutFacts() {
+    var root = document.documentElement;
+    var line = document.querySelector("body > .inf-facts > .inf-foot-line");
+    if (!line || (!factsCut && !root.hasAttribute("data-inf-facts-cut"))) return;
+    root.removeAttribute("data-inf-facts-cut");
+    var change = line.querySelector('.inf-foot-ref > [data-fact="change"]');
+    var whole = line.querySelector(".inf-foot-whole");
+    line.style.width = "max-content";
+    var cut = factsCut && line.getBoundingClientRect().width > line.parentElement.getBoundingClientRect().width + 0.5;
+    line.style.width = "";
+    if (change && cut) {
+      var project = line.querySelector('.inf-foot-ref > [data-fact="project"]');
+      var words = (project ? project.textContent + ${JSON.stringify(FACT_GAP)} : "") + change.textContent;
+      change.title = words;
+      if (!change.querySelector("a")) change.tabIndex = 0;
+      if (!whole) {
+        whole = document.createElement("span");
+        whole.className = "inf-foot-rest inf-foot-whole";
+        whole.setAttribute("aria-hidden", "true");
+        whole.setAttribute("data-rest", "change");
+        line.appendChild(whole);
+      }
+      if (whole.textContent !== words) whole.textContent = words;
+      // The least the name keeps beside the states, before it takes a line of its own.
+      change.style.width = "max-content";
+      var least = Math.min(120, Math.ceil(change.getBoundingClientRect().width));
+      change.style.width = "";
+      change.style.setProperty("--inf-foot-change", least + "px");
+    } else {
+      if (whole) whole.remove();
+      if (change) {
+        change.removeAttribute("title");
+        change.removeAttribute("tabindex");
+        change.removeAttribute("style");
+      }
+    }
+    if (!line.getAttribute("style")) line.removeAttribute("style");
+    if (cut) root.setAttribute("data-inf-facts-cut", "");
+    // These edits are no change of the page.
+    sizeWatch.takeRecords();
+  }
   // The width a card's facts take on one line, their page's own edges with
   // them, so the window can tell whether every fact fits beside the buttons.
   // Laid out at that width for the moment of the reading: a state cut by an
@@ -1003,9 +1056,13 @@ ${FRAME_FORM_SCRIPT}
     if (strip.querySelector(".inf-foot-line ~ *")) return undefined;
     var edges = document.documentElement.clientWidth - strip.getBoundingClientRect().width;
     var kept = strip.style.width;
+    var root = document.documentElement;
+    var cut = root.hasAttribute("data-inf-facts-cut");
+    root.removeAttribute("data-inf-facts-cut");
     strip.style.width = "max-content";
     var line = Math.ceil(strip.getBoundingClientRect().width + edges);
     strip.style.width = kept;
+    if (cut) root.setAttribute("data-inf-facts-cut", "");
     if (!strip.getAttribute("style")) strip.removeAttribute("style");
     // The reading's own two edits are no change of the page.
     sizeWatch.takeRecords();
@@ -1018,6 +1075,7 @@ ${FRAME_FORM_SCRIPT}
       resizeQueued = false;
       capFigures();
       if (!document.body) return;
+      cutFacts();
       refreshSteps();
       var height = document.body.getBoundingClientRect().height;
       var width = document.documentElement.clientWidth;

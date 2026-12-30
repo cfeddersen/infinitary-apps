@@ -154,6 +154,7 @@
   "cardAsksPanelLead": "패널 \"{panel}\"이(가) {place}에서 다음 호출을 실행하려고 합니다.",
   "cardAsksRead": "읽기만 하고 아무것도 변경하지 않습니다.",
   "cardAsksSend": "일부는 다른 사람에게 무언가를 보냅니다.",
+  "cardBackToTitle": "제목으로 돌아가기",
   "cardBodyDrawingsOff": "이 카드는 너무 커서 그림을 실행할 수 없어 그림을 껐어요. 글과 사진은 아래에 있어요.",
   "cardBodyFailed": "그림이 있는 카드가 너무 많이 열려 있어서 이 카드를 그릴 수 없어요.",
   "cardBodyFrameTitle": "{title} 본문",

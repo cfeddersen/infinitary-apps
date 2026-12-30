@@ -154,6 +154,7 @@
   "cardAsksPanelLead": "Bảng “{panel}” của bạn xin chạy các lệnh gọi này trên {place}.",
   "cardAsksRead": "Các lệnh này chỉ đọc và không thay đổi gì.",
   "cardAsksSend": "Một số lệnh gửi nội dung cho người khác.",
+  "cardBackToTitle": "Quay lại tiêu đề",
   "cardBodyDrawingsOff": "Thẻ này quá lớn để chạy phần hình vẽ nên phần hình vẽ đã tắt. Chữ và ảnh của thẻ ở bên dưới.",
   "cardBodyFailed": "Đang mở quá nhiều thẻ có hình vẽ nên không thể vẽ thẻ này.",
   "cardBodyFrameTitle": "Nội dung {title}",

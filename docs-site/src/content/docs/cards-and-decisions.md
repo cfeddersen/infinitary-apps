@@ -156,7 +156,7 @@ With other keys, search commands for **Move a cursor in the card** (or **Select 
 On a decision card, use `{` and `}` with Vim or Tmux (or **Next question** and **Previous question** with other keys) to step between questions and onto the footer buttons past the last one; Space picks an option, Enter picks a radio choice and moves to the next question, `1` to `9` pick an option by number, and `i` or Enter opens a text field to type with Escape returning to the cursor.
 From the cursor, press Shift with an arrow (or `v` with Vim or Tmux) to select words, grow the selection with the move keys (`o` swaps its ends under Vim or Tmux), and press Enter to write a note, `y` to copy, or `V` (Shift+V) under Vim or Tmux to point at the whole part.
 Escape leaves selection back to the cursor and a second Escape hides the cursor; after you queue a note, the cursor returns to the end of those words.
-A strip at the bottom of the window lists the active keys for each mode.
+A strip at the bottom of the window lists the active keys for each mode; on a laptop-sized window it stands just above the message box instead, so it never covers what you type.
 
 Each note waits in the thread, marked **Not sent**, with **Edit** and **Remove**.
 **Point at** turns off after each note, so press it again for the next part.
@@ -195,6 +195,14 @@ To bring a card back, click its task in Tasks.
 Your first mate puts a card aside only when you ask it to, and can bring one card or every card back.
 You can name the card in your own words, even a closed one, which comes back read-only; when your words fit more than one card, it asks which you mean.
 A card shown inside an automation's card moves with that card.
+
+## Reading a long card
+
+A card grows to the room your window has, and a laptop-sized window gives it nearly everything between the top bar and the message box.
+Scroll a longer card to read on: its title goes up with its words, so more of them fit.
+Once the title is out of sight, its name stands in the card's top line; press the name to go back to the top.
+The buttons and the field for your words stay in place.
+On a merge card too long for the window, the facts by the buttons take one line, with the change's name cut short; point at the name, or move to it with Tab, to read it whole.
 
 ## Maximizing a card
 

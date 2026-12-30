@@ -897,6 +897,8 @@ export type HostMessage =
     }
   /** The box the card's chrome holds over the document's top right, in CSS pixels. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "inset"; width: number; height: number }
+  /** The window cuts the card's body off: its fact strip takes one line (docs/card-authoring.md, "The fact strip"). */
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "facts-cut"; cut: boolean }
   /**
    * A phone's Text Size reached a shown page (docs/ios.md, "Text size"): the factor its type tokens are the Mac's sizes
    * times, which only a phone's own rule reads. The Mac never sends it.

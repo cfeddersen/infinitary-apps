@@ -54,8 +54,9 @@ const REGIONS = [
   "[data-thread-messages]",
   "[data-crew-log]",
 ].join(",");
-/** Never read: code, a field's value, and the find field itself. */
-const SKIP = "script,style,textarea,select,option,input,noscript,template,[data-card-find]";
+/** Never read: code, a field's value, the find field itself, and what stands with the title in the body's scroller. */
+const SKIP =
+  "script,style,textarea,select,option,input,noscript,template,[data-card-find],[data-card-aside],[data-card-revised],[data-card-asked-row],[data-card-unsafe-data]";
 /** A change of block between two runs of words: a match never runs from one into the next. */
 const BLOCK =
   "p,li,dt,dd,td,th,pre,h1,h2,h3,h4,h5,h6,summary,figcaption,blockquote,legend,label,caption,div,section,article,aside,header,footer,nav,main,figure,details,fieldset,table,tr,ul,ol,dl,button";

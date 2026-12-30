@@ -172,6 +172,7 @@
   "cardAsksPanelLead": "Váš panel „{panel}“ žádá o spuštění těchto volání v {place}.",
   "cardAsksRead": "Jen čtou a nic nemění.",
   "cardAsksSend": "Některá posílají něco jiným lidem.",
+  "cardBackToTitle": "Zpět na název",
   "cardBodyDrawingsOff": "Tato karta je příliš velká na to, aby spustila své kresby, proto jsou vypnuté. Její text a obrázky najdete níže.",
   "cardBodyFailed": "Je otevřeno příliš mnoho karet s kresbami, takže tuto nelze vykreslit.",
   "cardBodyFrameTitle": "Obsah karty {title}",

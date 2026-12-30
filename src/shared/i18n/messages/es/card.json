@@ -166,6 +166,7 @@
   "cardAsksPanelLead": "Tu panel «{panel}» pide ejecutar estas llamadas en {place}.",
   "cardAsksRead": "Solo leen y no cambian nada.",
   "cardAsksSend": "Algunas envían algo a otras personas.",
+  "cardBackToTitle": "Volver al título",
   "cardBodyDrawingsOff": "Esta tarjeta es demasiado grande para ejecutar sus dibujos, así que están desactivados. Sus palabras e imágenes están abajo.",
   "cardBodyFailed": "Hay demasiadas tarjetas con dibujos abiertas para dibujar esta.",
   "cardBodyFrameTitle": "Cuerpo de {title}",

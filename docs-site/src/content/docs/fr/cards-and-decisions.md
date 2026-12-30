@@ -156,7 +156,7 @@ Avec d’autres touches, cherchez **Déplacer un curseur dans la carte** dans le
 Sur une carte de décision, utilisez `{` et `}` avec Vim ou Tmux (ou **Question suivante** et **Question précédente** avec d’autres touches) pour passer d’une question à l’autre et aux boutons du bas après la dernière ; Espace choisit une option, Entrée choisit une option unique et passe à la question suivante, `1` à `9` choisissent par numéro, et `i` ou Entrée ouvrent un champ texte où Échap ramène au curseur.
 Depuis le curseur, appuyez sur Maj avec une flèche (ou `v` avec Vim ou Tmux) pour sélectionner des mots, étendez la sélection avec les touches de déplacement (`o` échange ses bouts avec Vim ou Tmux), puis appuyez sur Entrée pour écrire une note, `y` pour copier ou `V` (Maj+V) avec Vim ou Tmux pour désigner la partie entière.
 Échap quitte la sélection pour revenir au curseur et un second Échap masque le curseur ; après avoir mis une note en attente, le curseur revient à la fin de ces mots.
-Une bande en bas de la fenêtre liste les touches actives de chaque mode.
+Une bande en bas de la fenêtre liste les touches actives de chaque mode ; dans une fenêtre de la taille d’un ordinateur portable, elle se place juste au-dessus de la zone de message, pour ne jamais cacher ce que vous écrivez.
 
 Chaque note attend dans le fil, marquée **Non envoyée**, avec **Modifier** et **Retirer**.
 **Désigner** se désactive après chaque note : appuyez de nouveau dessus pour la partie suivante.
@@ -195,6 +195,14 @@ Pour ramener une carte, cliquez sur sa tâche dans Tâches.
 Votre second ne met une carte de côté que lorsque vous le lui demandez, et peut ramener une carte ou toutes les cartes.
 Vous pouvez désigner la carte avec vos propres mots, même une carte fermée, qui revient en lecture seule ; quand vos mots correspondent à plusieurs cartes, il vous demande laquelle vous voulez dire.
 Une carte affichée dans la carte d’une automatisation se déplace avec cette carte.
+
+## Lire une longue carte {#reading-a-long-card}
+
+Une carte grandit avec la place de votre fenêtre, et une fenêtre de la taille d’un ordinateur portable lui donne presque tout ce qui sépare la barre du haut de la zone de message.
+Faites défiler une carte plus longue pour continuer à lire : son titre monte avec son texte, qui a ainsi plus de place.
+Une fois le titre hors de vue, son nom apparaît dans la ligne du haut de la carte ; appuyez sur ce nom pour revenir en haut.
+Les boutons et le champ pour vos mots restent en place.
+Sur une carte de fusion trop longue pour la fenêtre, les faits près des boutons tiennent sur une ligne, avec le nom de la modification raccourci ; pointez ce nom, ou atteignez-le avec Tab, pour le lire en entier.
 
 ## Agrandir une carte {#maximizing-a-card}
 

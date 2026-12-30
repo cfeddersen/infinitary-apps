@@ -160,6 +160,7 @@
   "cardAsksPanelLead": "Dein Panel „{panel}“ möchte diese Aufrufe bei {place} ausführen.",
   "cardAsksRead": "Sie lesen nur und ändern nichts.",
   "cardAsksSend": "Einige senden etwas an andere Personen.",
+  "cardBackToTitle": "Zurück zum Titel",
   "cardBodyDrawingsOff": "Diese Karte ist zu groß, um ihre Zeichnungen auszuführen, deshalb sind sie aus. Ihre Wörter und Bilder stehen unten.",
   "cardBodyFailed": "Es sind zu viele Karten mit Zeichnungen offen, um diese zu zeichnen.",
   "cardBodyFrameTitle": "Inhalt von {title}",

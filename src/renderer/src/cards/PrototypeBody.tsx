@@ -313,8 +313,8 @@ type BodyProps = {
  * The box a card's chrome holds over its body's top right, measured from
  * the frame's top and right edges in its own pixels: from the frame's right
  * edge to the chrome's left plus the gap, and from the frame's top to the
- * chrome's bottom. A card scaled while it grows into place, and a body
- * scrolled under its chrome, measure the same.
+ * chrome's bottom. The chrome scrolls with the body, so a card scaled while
+ * it grows into place and a scrolled one measure the same.
  */
 function useChromeInset(
   wrapperRef: React.RefObject<HTMLDivElement | null>,
@@ -329,11 +329,7 @@ function useChromeInset(
     const box = wrapper.getBoundingClientRect();
     const scale = box.width / wrapper.offsetWidth;
     if (!(scale > 0)) return;
-    const scroller = wrapper.closest<HTMLElement>("[data-card-body]");
-    const top =
-      box.top +
-      ((scroller?.scrollTop ?? 0) + Number.parseFloat(getComputedStyle(wrapper).paddingTop)) *
-        scale;
+    const top = box.top + Number.parseFloat(getComputedStyle(wrapper).paddingTop) * scale;
     const held = chrome.getBoundingClientRect();
     const next = {
       width: Math.max(0, Math.round((box.right - held.left) / scale) + gap),
@@ -380,6 +376,8 @@ type SrcdocProps = Omit<BodyProps, "inset"> & {
   inPlace?: boolean;
   /** The width the fact strip takes on one line, each time it lays out (`FrameMountSpec.onFactsLine`). */
   onFactsLine?: (width: number | undefined) => void;
+  /** The window cuts off the card the fact strip stands on (`FrameMountSpec.factsCut`). */
+  factsCut?: boolean;
   /** The body's frame height across the frames that draw it (`useBodyFrameHeight`). */
   lastHeight?: React.MutableRefObject<BodyFrameHeight>;
 };
@@ -696,6 +694,7 @@ function cardFrameSpec(
       ? { maximized: isPreviewBody(props.body) ? ("preview" as const) : ("reading" as const) }
       : {}),
     ...(props.frameInset ? { inset: props.frameInset } : {}),
+    ...(props.factsCut ? { factsCut: true } : {}),
     // The action's own outcome goes back to the frame; a body the captain
     // cannot act on is refused, never silently taken.
     onAction: (actionId, value) =>
@@ -1043,6 +1042,8 @@ export function CardFactsFrame(props: {
   title: string;
   width?: CardWidth;
   onLine: (width: number | undefined) => void;
+  /** The window cuts the card's body off, so the strip takes one line. */
+  cut?: boolean;
   onRefusedLink?: (href: string) => void;
   onOpenedLink?: () => void;
 }) {
@@ -1060,6 +1061,7 @@ export function CardFactsFrame(props: {
       onRefusedLink={props.onRefusedLink}
       onOpenedLink={props.onOpenedLink}
       onFactsLine={props.onLine}
+      factsCut={props.cut ?? false}
       inPlace
       {...(props.width ? { width: props.width } : {})}
     />

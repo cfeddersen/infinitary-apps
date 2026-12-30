@@ -154,6 +154,7 @@
   "cardAsksPanelLead": "パネル「{panel}」が {place} でこれらの実行を求めています。",
   "cardAsksRead": "読み取るだけで、何も変更しません。",
   "cardAsksSend": "ほかの人に何かを送信するものがあります。",
+  "cardBackToTitle": "タイトルに戻る",
   "cardBodyDrawingsOff": "このカードは大きすぎて描画を実行できないため、描画はオフになっています。言葉と画像は下にあります。",
   "cardBodyFailed": "描画のあるカードが多く開いているため、このカードを描画できません。",
   "cardBodyFrameTitle": "{title} の本文",

@@ -156,7 +156,7 @@ Com outras teclas, procure **Mover um cursor no cartão** nos comandos (ou **Sel
 Em um cartão de decisão, use `{` e `}` com Vim ou Tmux (ou **Próxima pergunta** e **Pergunta anterior** com outras teclas) para passar entre perguntas e para os botões do rodapé depois da última; Espaço escolhe uma opção, Enter escolhe uma opção única e passa à próxima pergunta, `1` a `9` escolhem por número, e `i` ou Enter abrem um campo de texto onde Esc volta ao cursor.
 A partir do cursor, pressione Shift com uma seta (ou `v` com Vim ou Tmux) para selecionar palavras, amplie a seleção com as teclas de movimento (`o` troca as pontas com Vim ou Tmux) e pressione Enter para escrever uma nota, `y` para copiar ou `V` (Shift+V) com Vim ou Tmux para apontar para a parte inteira.
 Esc sai da seleção de volta ao cursor e um segundo Esc oculta o cursor; depois de colocar uma nota na fila, o cursor volta ao fim dessas palavras.
-Uma faixa no pé da janela lista as teclas ativas de cada modo.
+Uma faixa no pé da janela lista as teclas ativas de cada modo; em uma janela do tamanho de um notebook, ela fica logo acima da caixa de mensagem, para nunca cobrir o que você digita.
 
 Cada nota espera na conversa do cartão, marcada **Não enviada**, com **Editar** e **Remover**.
 **Apontar para** se desliga depois de cada nota, então pressione de novo para a próxima parte.
@@ -195,6 +195,14 @@ Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
 Seu imediato só deixa um cartão de lado quando você pede, e pode trazer de volta um cartão ou todos.
 Você pode citar o cartão com suas próprias palavras, até um cartão fechado, que volta só para leitura; quando suas palavras servem para mais de um cartão, ele pergunta qual você quer dizer.
 Um cartão mostrado dentro do cartão de uma automação se move junto com esse cartão.
+
+## Ler um cartão longo {#reading-a-long-card}
+
+Um cartão cresce com o espaço da sua janela, e uma janela do tamanho de um notebook dá a ele quase tudo entre a barra superior e a caixa de mensagem.
+Role um cartão mais longo para continuar lendo: o título sobe com o texto, então cabe mais texto.
+Quando o título sai de vista, o nome dele aparece na linha de cima do cartão; pressione o nome para voltar ao topo.
+Os botões e o campo para as suas palavras ficam no lugar.
+Em um cartão de merge longo demais para a janela, os fatos ao lado dos botões ocupam uma linha, com o nome da alteração encurtado; aponte para o nome, ou chegue a ele com Tab, para lê-lo inteiro.
 
 ## Maximizar um cartão {#maximizing-a-card}
 

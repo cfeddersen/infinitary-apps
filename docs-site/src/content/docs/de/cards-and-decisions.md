@@ -156,7 +156,7 @@ Mit anderen Tasten suchst du in den Befehlen nach **Cursor in der Karte bewegen*
 Auf einer Entscheidungskarte springst du mit `{` und `}` unter Vim oder Tmux (oder **Nächste Frage** und **Vorherige Frage** mit anderen Tasten) zwischen Fragen und nach der letzten auf die unteren Schaltflächen; Leertaste wählt eine Option, Eingabetaste wählt eine Einzeloption und geht zur nächsten Frage, `1` bis `9` wählen nach Nummer, und `i` oder Eingabetaste öffnen ein Textfeld, aus dem Escape zurück zum Cursor führt.
 Vom Cursor aus startet Umschalt mit einem Pfeil (oder `v` unter Vim oder Tmux) die Wortauswahl, Bewegungstasten erweitern sie (`o` tauscht die Enden unter Vim oder Tmux), und Eingabetaste schreibt eine Notiz, `y` kopiert und `V` (Umschalt+V) unter Vim oder Tmux zeigt auf den ganzen Teil.
 Escape kehrt aus der Auswahl zum Cursor zurück und ein zweites Escape blendet den Cursor aus; nachdem du eine Notiz eingereiht hast, kehrt der Cursor an das Ende dieser Worte zurück.
-Ein Streifen unten im Fenster nennt die aktiven Tasten jedes Modus.
+Ein Streifen unten im Fenster nennt die aktiven Tasten jedes Modus; in einem Fenster in Laptopgröße steht er stattdessen direkt über dem Nachrichtenfeld, damit er nie verdeckt, was du schreibst.
 
 Jede Notiz wartet im Verlauf, mit **Nicht gesendet** gekennzeichnet, mit **Bearbeiten** und **Entfernen**.
 **Zeigen auf** schaltet sich nach jeder Notiz aus, drück es also für den nächsten Teil noch einmal.
@@ -195,6 +195,14 @@ Um eine Karte zurückzuholen, klick in „Aufgaben“ auf ihre Aufgabe.
 Dein erster Offizier legt eine Karte nur beiseite, wenn du ihn darum bittest, und kann eine Karte oder alle Karten zurückholen.
 Du kannst die Karte mit deinen eigenen Worten nennen, auch eine geschlossene, die dann nur zum Lesen zurückkommt; passen deine Worte zu mehr als einer Karte, fragt er, welche du meinst.
 Eine Karte, die in der Karte einer Automatisierung gezeigt wird, bewegt sich mit dieser Karte.
+
+## Eine lange Karte lesen {#reading-a-long-card}
+
+Eine Karte wächst mit dem Platz in deinem Fenster, und ein Fenster in Laptopgröße gibt ihr fast alles zwischen der oberen Leiste und dem Nachrichtenfeld.
+Scrolle eine längere Karte, um weiterzulesen: Ihr Titel wandert mit den Worten nach oben, sodass mehr davon hineinpasst.
+Sobald der Titel außer Sicht ist, steht sein Name in der obersten Zeile der Karte; drücke auf den Namen, um wieder nach oben zu kommen.
+Die Schaltflächen und das Feld für deine Worte bleiben an ihrem Platz.
+Auf einer Merge-Karte, die zu lang für das Fenster ist, stehen die Fakten bei den Schaltflächen in einer Zeile, mit gekürztem Namen der Änderung; zeige auf den Namen oder gehe mit Tab zu ihm, um ihn ganz zu lesen.
 
 ## Eine Karte maximieren {#maximizing-a-card}
 

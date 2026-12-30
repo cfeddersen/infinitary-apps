@@ -351,6 +351,9 @@ The strip is at most two parts: the status line, and under it what needs the cap
   A strip that is one status line starts the buttons' row when it fits there: its frame reports the width its facts take on one line (`resize`'s `line`, `src/shared/plugins/frameScript.ts`),
   `ResponseCard` gives the strip that width, and the row wraps unless it and the buttons all fit, so a strip with more facts, or with something that needs the captain,
   keeps the card's full width above the buttons.
+  In a card whose body would scroll with the facts whole, the strip takes one line (`useBodyWouldScroll`, `src/renderer/src/cards/bodyWouldScroll.ts`; the bridge's `facts-cut`):
+  the states stay whole, the change's name is cut with an ellipsis before its line counts, and the project's name, the change's whole name and the rest show on rest and focus.
+  With under 120 px left for the change's name, the change takes one line of its own under the states.
   It takes the merge line out of that strip (`splitMergeClosesLine`): that the merge closes the task is the merge button's note on rest, and that the task continues stands before the buttons,
   on a line above them when the row is too narrow.
   A past card shows the body whole, strip last, and the phone draws the same strip with the merge line above its own buttons.
@@ -409,7 +412,7 @@ The headline and the revised line give way by the chart's width.
 The body carries the app's spacer at its start (`INSET_SPACER`), floated right and as big as the chart's box over the body, which the stage measures and sends the frame (the bridge's `inset`, as `--inf-inset-width` and `--inf-inset-height`), so Why and What changed flow around the chart.
 From the third heading on - Before, After and every section below - each heading clears the spacer (`CARD_INSET_STYLE`), so those take the body's whole width.
 A body the stage prepares before its chrome joins keeps clear of the box a one-line headline leaves (`riskBodyInset`), so the body keeps one document when the chrome arrives.
-The chart scrolls away with the top of the body, clipped at the headline's top.
+The chart stands in the card's one scroller beside the headline, so it scrolls away with it.
 
 **Reading it.**
 Each dot is a target and a Tab stop of its own, in the radar's order, right after the card's close.
@@ -454,7 +457,13 @@ The file draws in a frame of its own whose bytes come through `inf:cards:file`, 
 A card with one to four files draws a row for each; one with five or more folds (INF-4427): the first three in the crewmate's order, then one counting row reading how many more files there are and their total size, with Show all and Save all, so the folded strip is never taller than four rows.
 Show all opens every row in a list that scrolls after six rows, and the counting row stays below it, counting every file, with Show fewer and Save all; the toggle keeps the focus.
 In a card whose body would scroll with those rows whole, two or more files fold further, to the counting row alone (#627): it reads every file's count and total size, then the files' names in mono as one list in the app's language, cut with an ellipsis and whole on hover, with Show all and Save all; Show all opens every row as above and Show fewer folds back to the one row, and one file keeps its own row.
-The card decides from what the middle's title, asked line and body content need against the room the middle would have with the rows whole and the card grown to its cap (`useBodyWouldScroll`, `CardFiles.tsx`); folded, that room leaves out what the whole rows took, so folding never gives back the room that would unfold it, and the layout cannot loop.
+The card decides from what the title,
+asked line and body content need against the room the middle would have with the rows whole and the card grown to its cap (`useBodyWouldScroll`,
+`src/renderer/src/cards/bodyWouldScroll.ts`);
+folded,
+that room leaves out what the whole rows took,
+so folding never gives back the room that would unfold it,
+and the layout cannot loop.
 It decides again when the window, the body or its revision changes, and a list the captain opened stays open until they fold it.
 The fold is display only: a crewmate may still hand any number of files, and a revision's new list folds again from its own count.
 Save all asks the window's own process (`inf:cards:save-files`, a host channel) to save every file into one new folder in Downloads named for the task's title, or `title (2)` and on when a folder or file of that name is there, so it never writes into an existing folder (`saveAllIntoDownloads`, `src/core/files/downloadsSave.ts`).

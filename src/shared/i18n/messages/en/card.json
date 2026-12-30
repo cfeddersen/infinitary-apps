@@ -160,6 +160,7 @@
   "cardAsksPanelLead": "Your panel “{panel}” asks to run these on {place}.",
   "cardAsksRead": "They read and change nothing.",
   "cardAsksSend": "Some send something to other people.",
+  "cardBackToTitle": "Back to the title",
   "cardBodyDrawingsOff": "This card is too large to run its drawings, so they are off. Its words and pictures are below.",
   "cardBodyFailed": "Too many cards with drawings are open to draw this one.",
   "cardBodyFrameTitle": "{title} body",

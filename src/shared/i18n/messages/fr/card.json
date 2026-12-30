@@ -166,6 +166,7 @@
   "cardAsksPanelLead": "Votre panneau « {panel} » demande à lancer ces appels sur {place}.",
   "cardAsksRead": "Ils lisent seulement et ne modifient rien.",
   "cardAsksSend": "Certains envoient quelque chose à d’autres personnes.",
+  "cardBackToTitle": "Revenir au titre",
   "cardBodyDrawingsOff": "Cette carte est trop grande pour exécuter ses dessins, ils sont donc désactivés. Ses mots et ses images figurent ci-dessous.",
   "cardBodyFailed": "Trop de cartes avec des dessins sont ouvertes pour dessiner celle-ci.",
   "cardBodyFrameTitle": "Corps de {title}",

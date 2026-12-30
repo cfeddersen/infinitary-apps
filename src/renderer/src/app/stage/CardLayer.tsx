@@ -67,6 +67,7 @@ import type { CardFind } from "../../design/cards/CardFind";
 import { CardMenu } from "../../design/cards/CardMenu";
 import { type CardSize, CardSizeContext } from "../../design/cards/CardSize";
 import { type CardViewSwitch, drawsLane } from "../../design/cards/CardStack";
+import { leadHeight } from "../../design/cards/cardLead";
 import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
@@ -1085,6 +1086,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             top: body.scrollTop,
             height: body.clientHeight,
             scrollHeight: body.scrollHeight,
+            lead: leadHeight(body),
           }),
         }
       : null;

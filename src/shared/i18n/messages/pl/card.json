@@ -172,6 +172,7 @@
   "cardAsksPanelLead": "Twój panel „{panel}” prosi o uruchomienie tych wywołań w {place}.",
   "cardAsksRead": "Tylko odczytują i niczego nie zmieniają.",
   "cardAsksSend": "Niektóre wysyłają coś do innych osób.",
+  "cardBackToTitle": "Wróć do tytułu",
   "cardBodyDrawingsOff": "Ta karta jest zbyt duża, aby uruchomić jej rysunki, więc są wyłączone. Jej tekst i obrazy znajdziesz poniżej.",
   "cardBodyFailed": "Zbyt wiele kart z rysunkami jest otwartych, aby narysować tę.",
   "cardBodyFrameTitle": "Treść karty „{title}”",

@@ -156,7 +156,7 @@ Với các bộ phím khác, hãy tìm lệnh **Di chuyển con trỏ trong th�
 Trên thẻ quyết định, dùng `{` và `}` với Vim hoặc Tmux (hoặc **Câu hỏi tiếp theo** và **Câu hỏi trước** với các bộ phím khác) để chuyển giữa các câu hỏi và tới các nút ở chân thẻ sau câu hỏi cuối cùng; Space chọn một lựa chọn, Enter chọn một lựa chọn dạng nút radio và chuyển sang câu hỏi tiếp theo, `1` đến `9` chọn một lựa chọn theo số, và `i` hoặc Enter mở một ô nhập để gõ, với Escape để quay về con trỏ.
 Từ con trỏ, nhấn Shift cùng một phím mũi tên (hoặc `v` với Vim hoặc Tmux) để chọn từ, mở rộng vùng chọn bằng các phím di chuyển (`o` đổi chỗ hai đầu vùng chọn với Vim hoặc Tmux), rồi nhấn Enter để viết ghi chú, `y` để sao chép, hoặc `V` (Shift+V) với Vim hoặc Tmux để chỉ vào toàn bộ phần đó.
 Escape thoát vùng chọn về lại con trỏ và Escape lần thứ hai ẩn con trỏ; sau khi bạn xếp hàng một ghi chú, con trỏ trở về cuối những từ đó.
-Một dải ở cuối cửa sổ liệt kê các phím đang dùng được cho từng chế độ.
+Một dải ở cuối cửa sổ liệt kê các phím đang dùng được cho từng chế độ; trong cửa sổ cỡ máy tính xách tay, dải này nằm ngay trên ô tin nhắn, nên không bao giờ che những gì bạn gõ.
 
 Mỗi ghi chú chờ trong chuỗi trao đổi, được ghi **Chưa gửi**, với **Sửa** và **Gỡ bỏ**.
 **Chỉ vào** tắt sau mỗi ghi chú, nên hãy nhấn lại cho phần tiếp theo.
@@ -195,6 +195,14 @@ Khi đang tập trung vào một dự án, **Đặt mọi thẻ sang một bên 
 Thuyền phó của bạn chỉ đặt một thẻ sang một bên khi bạn yêu cầu, và có thể đưa một thẻ hoặc mọi thẻ trở lại.
 Bạn có thể gọi thẻ bằng lời của mình, kể cả thẻ đã đóng, thẻ đó trở lại ở chế độ chỉ đọc; khi lời bạn khớp với nhiều thẻ, thuyền phó sẽ hỏi bạn muốn nói thẻ nào.
 Thẻ hiện bên trong thẻ của một tự động hóa sẽ di chuyển cùng thẻ đó.
+
+## Đọc một thẻ dài {#reading-a-long-card}
+
+Thẻ lớn lên theo chỗ trống trong cửa sổ, và cửa sổ cỡ máy tính xách tay dành cho thẻ gần như toàn bộ khoảng giữa thanh trên cùng và ô tin nhắn.
+Cuộn một thẻ dài hơn để đọc tiếp: tiêu đề đi lên cùng phần chữ, nên hiện được nhiều chữ hơn.
+Khi tiêu đề đã khuất, tên của nó hiện ở dòng trên cùng của thẻ; nhấn vào tên để quay lại đầu thẻ.
+Các nút và ô nhập lời của bạn vẫn ở nguyên chỗ.
+Trên một thẻ hợp nhất dài hơn cửa sổ, các thông tin cạnh nút gói trong một dòng, với tên thay đổi được rút ngắn; trỏ vào tên, hoặc chuyển đến nó bằng Tab, để đọc đầy đủ.
 
 ## Phóng to một thẻ {#maximizing-a-card}
 

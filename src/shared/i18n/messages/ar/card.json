@@ -184,6 +184,7 @@
   "cardAsksPanelLead": "تطلب لوحتك «{panel}» تشغيل هذه الاستدعاءات على {place}.",
   "cardAsksRead": "تقرأ فقط ولا تغيّر شيئًا.",
   "cardAsksSend": "بعضها يرسل شيئًا إلى أشخاص آخرين.",
+  "cardBackToTitle": "العودة إلى العنوان",
   "cardBodyDrawingsOff": "هذه البطاقة أكبر من أن تُشغَّل رسومها، لذا أُوقفت. كلماتها وصورها في الأسفل.",
   "cardBodyFailed": "توجد بطاقات مفتوحة كثيرة فيها رسوم، فلا يمكن رسم هذه البطاقة.",
   "cardBodyFrameTitle": "نص {title}",

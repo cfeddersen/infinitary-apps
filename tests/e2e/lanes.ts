@@ -164,6 +164,7 @@ export const APPLICATION_SUITES = [
   "keyboard-settings.spec.ts",
   "knowledge-gate.spec.ts",
   "knowledge.spec.ts",
+  "laptop-card-height.spec.ts",
   "lesson-loop.spec.ts",
   "login-search-path.spec.ts",
   "model-lists.spec.ts",
