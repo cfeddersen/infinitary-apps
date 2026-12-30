@@ -617,6 +617,7 @@ so a page 960px tall or shorter gives back all of it and a page 1248px or taller
 Half a pixel for each pixel keeps a taller window from ever giving a card less room: the cap loses a pixel of the page and gets half of one back.
 `tests/browser/stage-room.bounded.test.ts` checks that for every page height from 400px to 1600px.
 The air gives way in proportion, all of it together: the 46px between the top bar and the stack (`--stage-yield-top`), the 14px between the pager and the last turn (`--stage-yield-lane`), and 84 of the 96px under the input (`--prompt-floor`).
+Inside the card, 4 of the 12px between the title and the words go with them (`--stage-yield-lead`).
 The card's cap (`CARD_MAX_HEIGHT`),
 the input's foot and the stage's centre (`STAGE_TOP`) read those variables,
 so a card on a laptop's window reads nearly to the top bar and to the message box,

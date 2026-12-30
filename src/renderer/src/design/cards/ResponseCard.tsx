@@ -251,6 +251,9 @@ export function cardKindChip(kind: ResponseCardKind): { label: string; tone: Bad
 export const CARD_MAX_HEIGHT =
   "var(--card-max-height, calc(100vh - 2 * var(--space-9) - var(--space-7) - var(--space-2) - var(--prompt-floor) - var(--prompt-rise) + var(--stage-yield-top) + var(--stage-yield-lane)))";
 
+/** The air between the title's rows and the words, which gives 4px of itself in a short window. */
+export const CARD_LEAD_AIR = "calc(var(--space-3) - var(--stage-yield-lead))";
+
 /**
  * A card surface's floor, `px` under the cap. A maximized card's stage sets
  * `--card-floor` on the card it shows, so its surface fills the room the
@@ -577,7 +580,7 @@ export function ResponseCard({
           {lead && (
             // The rows that open the body scroll away with it, and the title
             // then stands in the head's line (./cardLead).
-            <div ref={leadRef} data-card-lead="" style={{ paddingBlock: "10px 12px" }}>
+            <div ref={leadRef} data-card-lead="" style={{ paddingBlock: `10px ${CARD_LEAD_AIR}` }}>
               {title && aside && (
                 // Taller than these rows, the chrome hangs over the body's words:
                 // it takes its place from this empty row and is laid out in the

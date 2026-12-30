@@ -84,6 +84,7 @@ const ROUND = "task-meter-round";
 const BRANCH = "fix/3488-saved-meter-readings-load-back-whole-after-a-restart-part-way-30bc";
 
 const HEAD = "3488".repeat(10);
+const BASE = "a41c".repeat(10);
 
 const RISK: RiskAssessment = {
   declared: {
@@ -126,7 +127,7 @@ function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): v
     ci: "green",
     ciAt: now - 60 * 60_000,
     reviewVerdict: "pass",
-    changeLines: { head: HEAD, added: 203, deleted: 20 },
+    changeLines: { base: BASE, head: HEAD, added: 203, deleted: 20 },
     risk: RISK,
   });
   const lines = Array.from(
