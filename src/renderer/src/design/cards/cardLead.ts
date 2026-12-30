@@ -6,8 +6,8 @@ import { type RefObject, useLayoutEffect, useState } from "react";
  * needs to know of them.
  */
 
-/** What a card too short for its title keeps of its body: a frame out of sight never draws. */
-const BODY_KEEPS_PX = 24;
+/** What a card too short for its title keeps of its body: one whole line, with the air over it. A frame out of sight never draws. */
+const BODY_KEEPS_PX = 32;
 
 /** Where the host itself scrolled a body, for a card too short to show its title and its words. */
 const placed = new WeakMap<HTMLElement, number>();
