@@ -558,7 +558,8 @@ export function ResponseCard({
           style={{
             position: "relative",
             flex: 1,
-            minHeight: 0,
+            // Room for a line of words once the camera and microphone row is scrolled away.
+            minHeight: !bare && capture ? CAPTURE_FLOOR : 0,
             // The title's own air scrolls away with it, leaving the words all
             // the room under the head, where the top edge's fade ends them.
             marginTop: lead ? 0 : 12,

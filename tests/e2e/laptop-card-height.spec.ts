@@ -639,7 +639,7 @@ test("a card with files, no card, and a right-to-left window keep the room too",
       const key = await box(cardSurface(page).locator("[data-card-key]"));
       expect(key.x).toBeGreaterThanOrEqual(name.x + name.width);
       // The change's name reads left to right, so its start stays and its end is cut.
-      const change = factsStrip(cardBody(page, LONG_CARD_TITLE)).cell("change");
+      const change = factsStrip(bodyIn(cardScroller(page))).cell("change");
       const start = await change.evaluate((name) => {
         const text = document.createTreeWalker(name, NodeFilter.SHOW_TEXT).nextNode() as Text;
         const first = document.createRange();
