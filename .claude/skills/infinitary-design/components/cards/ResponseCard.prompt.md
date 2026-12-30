@@ -408,7 +408,7 @@ A task record supplies its host header and lifecycle footer to the same surface 
 
 ## A card's camera and microphone
 
-A card whose own code asks for the camera or microphone gets one row under its head, above its title, that never scrolls away (`capture`), with Allow and Not now, then Stop while it runs: `../voice/VoiceInput.prompt.md`, "A card's camera and microphone".
+A card whose own code asks for the camera or microphone gets one row under its head, above its title, that stays while the body is read on and scrolls away only in a card too short for both (`capture`), with Allow and Not now, then Stop while it runs: `../voice/VoiceInput.prompt.md`, "A card's camera and microphone".
 No other card has the row, and it takes no room before the card asks.
 
 ## Task keys in a body (FI3-594)

@@ -127,7 +127,7 @@ test("the issue's card gives its words the room: folded files, one-row asked lin
   // Section: the body's words stand 12 px under the asked line; scrolled, both go up together
   // under the head, whose own air stays, and the top edge fades only then.
   const body = shown("[data-card-body]") as HTMLElement;
-  const words = body.querySelector("iframe") as HTMLIFrameElement;
+  const words = body.querySelector("[data-card-lead] + *") as HTMLElement;
   const asked = shown("[data-card-asked-row]") as HTMLElement;
   const head = shown("[data-card-head]") as HTMLElement;
   expect(box(words).top - box(asked).bottom).toBeCloseTo(BODY_AIR, 0);

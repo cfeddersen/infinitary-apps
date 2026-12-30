@@ -165,9 +165,9 @@ export type ResponseCardProps = {
    */
   unsafeData?: boolean;
   /**
-   * Host chrome under the head, above everything that scrolls: the row for
-   * the card's camera and microphone (../voice/CaptureControls), in sight
-   * for as long as either is on.
+   * Host chrome under the head, above the body's scroller: the row for the
+   * card's camera and microphone (../voice/CaptureControls), in sight while
+   * the body is read on. Only a card too short for both scrolls it away.
    */
   capture?: React.ReactNode;
   /**
@@ -532,7 +532,11 @@ export function ResponseCard({
           minHeight: bare ? 0 : capture ? CAPTURE_FLOOR : comment ? COMMENT_BODY_FLOOR : 0,
           display: "flex",
           flexDirection: "column",
-          overflow: "hidden",
+          // A card too short for the camera and microphone row and its body
+          // scrolls the row away, and the top bar's chip then stands in for it.
+          overflowX: "hidden",
+          overflowY: !bare && capture ? "auto" : "hidden",
+          scrollbarWidth: "none",
         }}
       >
         {!bare && capture && (
@@ -549,6 +553,7 @@ export function ResponseCard({
             )
           }
           style={{
+            position: "relative",
             flex: 1,
             minHeight: 0,
             // The air above the body sits outside its scroller, so a scrolled
@@ -573,11 +578,24 @@ export function ResponseCard({
             // The rows that open the body scroll away with it, and the title
             // then stands in the head's line (./cardLead).
             <div ref={leadRef} data-card-lead="" style={{ paddingBottom: 12 }}>
+              {title && aside && (
+                // Taller than these rows, the chrome hangs over the body's words:
+                // it takes its place from this empty row and is laid out in the
+                // scroller, so it moves with them and stretches neither.
+                <div style={{ display: "flex", justifyContent: "right", height: 0 }}>
+                  <div
+                    ref={aside.ref}
+                    data-card-aside=""
+                    style={{ position: "absolute", zIndex: 1 }}
+                  >
+                    {aside.node}
+                  </div>
+                </div>
+              )}
               {title && (
                 <div
                   data-card-title=""
                   style={{
-                    position: aside ? "relative" : undefined,
                     padding: `0 ${asideRoom} 0 0`,
                     fontSize: "var(--text-lg)",
                     fontWeight: 500,
@@ -588,15 +606,6 @@ export function ResponseCard({
                 >
                   {/* The title's own words keep an element of their own beside the chrome. */}
                   {aside ? <span>{titleWords ?? title}</span> : (titleWords ?? title)}
-                  {aside && (
-                    <div
-                      ref={aside.ref}
-                      data-card-aside=""
-                      style={{ position: "absolute", top: 0, right: 0, zIndex: 1 }}
-                    >
-                      {aside.node}
-                    </div>
-                  )}
                 </div>
               )}
               {revised && (
