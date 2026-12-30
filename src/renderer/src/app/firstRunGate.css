@@ -3,10 +3,14 @@
    follows the room notices need, and dissolves over --dur-slow on close. */
 
 .fm-gate {
-  /* The band is wider than the input, so it ends above the collapsed panel
-     headers in its own columns too (`--gate-panels`, app/promptFoot.ts):
-     drawn over them it would take their presses. */
-  --gate-floor: max(var(--prompt-floor), var(--gate-panels, 0px));
+  /* The band is wider than the input, so on the input's own foot in a short
+     window it would lie over the side panels, open or collapsed, and take
+     their presses. It gives up less of its foot: the whole share from a
+     720px page down, none from 864px up. */
+  --gate-floor: max(
+    var(--prompt-floor),
+    calc(var(--space-9) - clamp(0px, 864px - 100vh, 144px) * 84 / 144)
+  );
   /* A window overlay like the card layer: the character and the input are
      window-centred, so the caption must be too - never the stage's centre,
      which an unpaired rail shifts. The width still follows the stage. */

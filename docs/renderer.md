@@ -678,11 +678,6 @@ With no card up, `--prompt-floor` is the larger of that and `--prompt-floor-base
 While a card is up (`data-card-stack-open`) the floor stays at `--prompt-floor-base`, so the card keeps the room the short-window rule gives it.
 The headers the input would stand on then step aside: while `--prompt-panels` is above that base the hook marks the document (`data-prompt-on-panels`), and the collapsed panels at the rails' feet are hidden in place, keeping their boxes and running pages, skipped by F6, and back when the last card goes.
 The mark reads only the headers' boxes and the base, never the floor it decided, so a header stepping aside cannot undo it.
-The first launch's band stands in the hidden input's room and is wider than the input,
-so the hook also publishes how high the headers in the band's own columns reach,
-as `--gate-panels`,
-and the band ends above them (`app/firstRunGate.css`):
-Activity and Tasks still open while nobody is signed in.
 A foot the headers lift takes the composer's growth down with it (`promptShellMax` less the lift), so the input's top still stops at the first mate's frame; the two floors are registered lengths (`@property`) so the hook reads them back in px.
 `window-size.spec.ts` ("keeps the collapsed panel headers clear of the main message") checks at every Size from 100% up (a smaller Size only gives the page more room), in a 1200 × 800 and the smallest window, that each drawn collapsed header shares no area with the input's box, with no card up and with a regular card up, and that the card stays clear of the input.
 

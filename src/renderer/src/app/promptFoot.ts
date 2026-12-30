@@ -172,12 +172,6 @@ const FOOT_HEADERS = [
   `[data-rail][${HEADERS_ONLY}] > [data-side-panel][data-side-panel-collapsed]:not([hidden])`,
 ].join(", ");
 
-/**
- * The first launch's band (./FirstRunGate), which takes the hidden input's
- * room and is wider than the input, so it meets headers the input clears.
- */
-const GATE_BAND = "[data-first-run-gate]";
-
 /** Set on the document while the input's foot would stand on those headers. */
 const ON_PANELS = "data-prompt-on-panels";
 
@@ -189,8 +183,7 @@ function readPx(styles: CSSStyleDeclaration, name: string): number {
 /**
  * Publishes what the input's foot stands on: the notices' height under it
  * as `--prompt-notices`, how high the collapsed headers it shares columns
- * with reach as `--prompt-panels`, the same for the first launch's band as
- * `--gate-panels`, and whether that is above where the
+ * with reach as `--prompt-panels`, and whether that is above where the
  * window and the notices put the foot (`data-prompt-on-panels`). Returns how
  * far the headers lift the foot now, which the composer's growth gives up
  * so its top stays clear of the Firstmate's frame. It also marks each rail
@@ -246,11 +239,6 @@ export function usePromptFoot(
             ]
           : [],
       );
-      const band = document.querySelector(GATE_BAND)?.getBoundingClientRect();
-      root.style.setProperty(
-        "--gate-panels",
-        `${band ? headersReach(band, headers, window.innerHeight) : 0}px`,
-      );
       const reach = headersReach(input, headers, window.innerHeight);
       root.style.setProperty("--prompt-panels", `${reach}px`);
       const styles = getComputedStyle(root);
@@ -288,7 +276,6 @@ export function usePromptFoot(
     };
     for (const box of [dock, notices, ...rails]) sizes.observe(box);
     changes.observe(root, { attributeFilter: ["data-card-stack-open"] });
-    changes.observe(dock, { attributeFilter: ["data-gate-up"] });
     watch();
     window.addEventListener("resize", publish);
     return () => {
@@ -297,7 +284,6 @@ export function usePromptFoot(
       window.removeEventListener("resize", publish);
       root.style.removeProperty("--prompt-notices");
       root.style.removeProperty("--prompt-panels");
-      root.style.removeProperty("--gate-panels");
       root.removeAttribute(ON_PANELS);
       for (const rail of rails) {
         rail.removeAttribute(LIFTED);
