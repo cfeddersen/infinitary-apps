@@ -15,7 +15,7 @@ const TASK_ID = "task-wide-cards";
 /** The card's thread, which the window reads when the card shows. */
 export const asked: HomeRead[] = [["inf:cards:thread", [CARD_ID]]];
 
-type Words = { title: string; risk: RiskAssessment; before: string; after: string };
+type Words = { title: string; risk: RiskAssessment; ask: string; before: string; after: string };
 
 /** A screenshot-sized view as a data picture, so the body needs no file. */
 function view(shade: number, alt: string): string {
@@ -25,14 +25,21 @@ function view(shade: number, alt: string): string {
 
 /**
  * A merge card as the host stores it, its crewmate's risk already declared,
- * on a finished task whose checks passed: the declaration's own refusals and
+ * on a finished task that answers a long message of the captain's and whose
+ * checks passed: the declaration's own refusals and
  * persistence are the card tool's and the supervisor's tests.
  */
-export default function seed(userDataDir: string, { title, risk, before, after }: Words): void {
+export default function seed(
+  userDataDir: string,
+  { title, risk, ask, before, after }: Words,
+): void {
   const db = openDatabase(userDataDir);
   try {
     const tasks = new TaskService({ db, strict: true });
     seedTask(tasks, { id: TASK_ID, title: "Open cards wide", status: "completed" });
+    tasks.capture.openAsk({ id: "ask-wide-cards", text: ask });
+    tasks.capture.attachAsk("ask-wide-cards", TASK_ID, "tool:commission", true);
+    tasks.capture.closeAsk("ask-wide-cards", "closed");
     seedDelivery(tasks, TASK_ID, { mode: "local-only", ci: "green", ciAt: Date.now(), risk });
     new CardStore(db).upsert({
       id: CARD_ID,
@@ -42,7 +49,7 @@ export default function seed(userDataDir: string, { title, risk, before, after }
       priority: 30,
       title,
       body: `${completionCardBody(
-        "<p>You asked for cards to open wider.</p>",
+        "<p>You asked for cards to open wider, so that a table, a chart or a pair of pictures reads whole without scrolling sideways on a laptop or a larger screen.</p>",
         "<p>Every card opens at 800 px, and saved widths move over.</p>",
         `<p>Cards opened at 560 px.</p>${view(24, before)}`,
         `<p>Cards open at 800 px.</p>${view(30, after)}`,

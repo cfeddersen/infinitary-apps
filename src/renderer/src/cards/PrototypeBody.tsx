@@ -347,8 +347,10 @@ function useChromeInset(
     if (!chrome || !wrapper) return;
     const observer = new ResizeObserver(() => measure());
     observer.observe(wrapper);
-    // The title the chrome sits in: a title wrapping to another line moves the body.
-    if (chrome.parentElement) observer.observe(chrome.parentElement);
+    // The rows the chrome stands beside: a title wrapping to another line, or a
+    // long asked message opening, moves the body without a render here.
+    const lead = chrome.closest("[data-card-lead]");
+    if (lead) observer.observe(lead);
     return () => observer.disconnect();
   }, [from, wrapperRef, measure]);
   return inset;
