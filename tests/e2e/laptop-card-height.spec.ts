@@ -8,7 +8,7 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import type { UiSize } from "../../src/shared/preferences";
 import { scratchDir } from "../helpers/scratchDirs";
 import { baseEnv } from "../helpers/standInGh";
-import { cardBody, cardBodyIn } from "./frames";
+import { cardBody, cardBodyIn, drawnFrameIn } from "./frames";
 import { type LaunchedApp, type LaunchOptions, launchApp } from "./launch";
 import { intersects, type Rect, resizeWindow, settled, within } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -40,7 +40,6 @@ import {
   factsStrip,
   showCard,
   shownCard,
-  shownCardFrame,
   shownEntry,
   stageAtRest,
 } from "./stack";
@@ -132,7 +131,7 @@ async function showLongCard({ app, page }: LaunchedApp, language = "en"): Promis
 /** The height of the shown card's own words in sight, in window px. */
 const textInSight = (page: Page) =>
   settled(page, async () => {
-    const words = await box(shownCardFrame(page).owner());
+    const words = await box(drawnFrameIn(cardScroller(page)));
     const sight = await box(cardScroller(page));
     const zoom = await page.evaluate(
       async () => ((await window.infinitary.settings.getAppearance()).size ?? 100) / 100,
