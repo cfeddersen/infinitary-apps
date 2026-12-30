@@ -135,7 +135,7 @@ const textInSight = (page: Page) =>
     const words = await box(shownCardFrame(page).owner());
     const sight = await box(cardScroller(page));
     const zoom = await page.evaluate(
-      async () => (await window.infinitary.settings.getAppearance()).size / 100,
+      async () => ((await window.infinitary.settings.getAppearance()).size ?? 100) / 100,
     );
     const bottom = Math.min(words.y + words.height, sight.y + sight.height);
     return Math.max(0, bottom - Math.max(words.y, sight.y)) * zoom;

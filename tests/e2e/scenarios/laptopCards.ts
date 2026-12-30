@@ -27,19 +27,26 @@ export const SHORT_CARD_TITLE = "The meter lamp is green again";
 export const SHORT_CARD_TEXT = "The lamp now turns green once the first reading is saved.";
 
 type Story = typeof MOCK_GITHUB_STORY & Partial<ChangePresentationDraft>;
-const story = (added: readonly string[]): Story => ({
+const story = (added: readonly string[], part: string): Story => ({
   ...MOCK_GITHUB_STORY,
   why: ["A meter that restarts part way through a save should still load every reading back."],
-  whatChanged: [
+  whatChanged: [...added, "Every saved reading keeps its unit, its time and its meter."],
+  whatChangedPart: part,
+  checked: [{ check: "Meter unit tests", result: "12 of 12 passed three runs in a row." }],
+  sections: [{ id: "formal-verification", data: { rules: [FORMAL_RULE] } }],
+});
+
+/** What changed as the card draws it, from a file in the crewmate's card body folder. */
+const changedPart = (added: readonly string[]) =>
+  `<ul>${[
     ...added,
     ...Array.from(
       { length: 30 },
       (_, i) => `Reading ${i + 1} keeps its unit, its time and the meter it came from.`,
     ),
-  ],
-  checked: [{ check: "Meter unit tests", result: "12 of 12 passed three runs in a row." }],
-  sections: [{ id: "formal-verification", data: { rules: [FORMAL_RULE] } }],
-});
+  ]
+    .map((line) => `<li>${line}</li>`)
+    .join("")}</ul>`;
 
 export const laptopCards: Scenario =
   () =>
@@ -64,21 +71,23 @@ export const laptopCards: Scenario =
       .slice(replied >= 0 ? replied + 1 : 0)
       .flatMap((message) => (message.role === "tool" ? [message.text] : []));
     const file = replied >= 0 ? "gauge" : "meter";
+    const added = replied >= 0 ? [LONG_CARD_ADDED] : [];
+    const bodies = body.match(
+      /Your card body folder is ([^(]+) \(create it if it is missing\)/,
+    )?.[1];
+    if (!bodies) throw new Error("The long card needs the card body folder");
+    const part = `${bodies}/${file}-change.html`;
     const steps: ScriptedCall[] = [
       mergeShellCall(
         body,
-        `printf '${file}\\n' > ${file}.txt && git add ${file}.txt && git commit -m 'fix: keep the ${file} file' && git rev-parse main HEAD`,
+        `mkdir -p '${bodies}' && printf '%s' '${changedPart(added)}' > '${part}' && printf '${file}\\n' > ${file}.txt && git add ${file}.txt && git commit -m 'fix: keep the ${file} file' && git rev-parse main HEAD`,
       ),
       {
         name: "show_merge_card",
         args: {
           id: "merge-long-meter",
           after: "continue",
-          story: mockStory(
-            LONG_CARD_TITLE,
-            results[0],
-            story(replied >= 0 ? [LONG_CARD_ADDED] : []),
-          ),
+          story: mockStory(LONG_CARD_TITLE, results[0], story(added, part)),
           ...(replied >= 0
             ? {
                 since_seen: "I added how the gauge behaves.",
