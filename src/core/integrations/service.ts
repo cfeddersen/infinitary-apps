@@ -84,6 +84,7 @@ import {
   sameAction,
   sendingRef,
 } from "./connectionRows";
+import { connectionFacts } from "./connectionView";
 import { answerWithMedia, saveDeliveredFile } from "./deliveredFile";
 import { eventShown, eventView } from "./eventViews";
 import { DENIED_TOOL_WORDS, heldFacts } from "./heldWords";
@@ -1714,14 +1715,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.runs !== undefined ? { runs: row.connection.runs } : {}),
       ...(row.connection.runsAt ? { runsAt: row.connection.runsAt } : {}),
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
-      ...(row.connection.door ? { door: row.connection.door } : {}),
-      ...(row.connection.signIn ? { signIn: true as const } : {}),
-      ...(row.connection.firstSignIn ? { firstSignIn: true as const } : {}),
-      ...(row.connection.held ? { held: row.connection.held } : {}),
-      ...(row.connection.blocked ? { blocked: true as const } : {}),
-      ...(row.connection.outOfCredits ? { outOfCredits: true as const } : {}),
-      ...(row.connection.discord ? { discord: row.connection.discord } : {}),
-      ...(row.connection.cloud ? { cloud: row.connection.cloud } : {}),
+      ...connectionFacts(row.connection),
       ...(row.binding.client ? { client: row.binding.client(row.connection.id) } : {}),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       groupRules: [...(reads.groupRules()[row.ref]?.allow ?? [])],

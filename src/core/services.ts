@@ -30,7 +30,7 @@ import { CaptainPlaces } from "./devices/captainPlaces";
 import { ownComputerName } from "./devices/computerName";
 import { homeDeviceServices, startHomeDevices } from "./devices/homeDevices";
 import { homeSourceOf, ownSourceLocation, starterBuild } from "./devices/sourceArchive";
-import { cloudSandboxes } from "./environments/cloudSandboxes";
+import { cloudSandboxes, cloudTask } from "./environments/cloudSandboxes";
 import { computerEnvironments } from "./environments/computerEnvironments";
 import { createEventSeam } from "./eventSeam";
 import type { CoreEventSink } from "./events";
@@ -718,18 +718,7 @@ async function buildServices(
     secrets: integrationKeys,
     dataDir: paths.userData,
     resourcesDir,
-    taskOf: (taskId) => {
-      const task = tasks.get(taskId);
-      return (
-        task && {
-          repoId: task.repoId ?? undefined,
-          projectId: task.projectId ?? null,
-          key: task.key ?? undefined,
-          title: task.title,
-          open: task.status === "open" || task.status === "active",
-        }
-      );
-    },
+    taskOf: (taskId) => cloudTask(tasks.get(taskId)),
     standing: (id, projectId) => integrations.useOn.standing(id, projectId),
     environments: () => environments,
     changed: () => integrations.changed(),

@@ -20,6 +20,7 @@ import { hostPlatform } from "../platform";
 import { type CloudConnection, CloudConnectionStore } from "../storage/cloudConnectionStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import type { AppDatabase } from "../storage/db";
+import type { TaskRecord } from "../storage/taskRecordTypes";
 import { cloudFolder, cloudHosts } from "./cloudDriver";
 import { CLOUD_CONSUMER, cloudKeys } from "./cloudKeys";
 import { GRANT_MS, type MachineTime } from "./cloudMachines";
@@ -39,6 +40,18 @@ export type CloudTask = {
   /** Neither done nor dropped, so a machine asked for it may still be there. */
   open: boolean;
 };
+
+/** A saved task as the accounts know it. */
+export const cloudTask = (task: TaskRecord | null | undefined): CloudTask | undefined =>
+  task
+    ? {
+        repoId: task.repoId ?? undefined,
+        projectId: task.projectId ?? null,
+        key: task.key ?? undefined,
+        title: task.title,
+        open: task.status === "open" || task.status === "active",
+      }
+    : undefined;
 
 /** One machine of an account as the list action tells it. */
 export type CloudMachineLine =
