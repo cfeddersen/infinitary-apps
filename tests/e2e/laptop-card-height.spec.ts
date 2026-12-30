@@ -430,11 +430,11 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
       expect(await factLines(page)).toBe(1);
       expect(await change.evaluate((name) => name.scrollWidth > name.clientWidth)).toBe(true);
       await expect(whole).toBeHidden();
+      // At rest the pointer reads it in the system's own tooltip, which no page can see drawn.
       await change.hover();
-      await expect(whole).toBeVisible();
-      await expect(whole).toContainText(BRANCH);
+      await expect(change).toHaveAttribute("title", /^meterlab\s/);
+      await expect(change).toHaveAttribute("title", new RegExp(`\\s${BRANCH}$`));
       await messageBox(page).hover();
-      await expect(whole).toBeHidden();
       await focusOn(change);
       await expect(whole).toBeVisible();
       await expect(whole).toContainText(BRANCH);
