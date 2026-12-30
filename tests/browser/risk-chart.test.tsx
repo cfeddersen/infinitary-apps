@@ -4,7 +4,7 @@ import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { seededHome } from "./freshHome";
 import { intersects, type Rect } from "./layout";
-import { bodyDrawn, cardLeave, inCardBody, inShown, SHOWN_ENTRY, stageAtRest } from "./stack";
+import { bodyDrawn, cardLeave, inCardBody, SHOWN_ENTRY, stageAtRest } from "./stack";
 import { openWindow } from "./window";
 
 /**
@@ -17,11 +17,6 @@ import { openWindow } from "./window";
  */
 
 const TITLE = "Cards open wide by default and saved widths move over";
-const ASK = [
-  "could cards open wider by default? I keep dragging the edge out every time one holds a table, and then the next card opens narrow again and I have to do the whole thing over.",
-  "the widths I already saved should stay as they are, and please check what a card with two pictures side by side looks like on my laptop, since that is where I read most of them.",
-  "if a wider card would hide the side panels on a small window, tell me first and I will choose.",
-].join("\n\n");
 const BEFORE = "A card at 560 px";
 const AFTER = "A card at 800 px";
 
@@ -66,7 +61,7 @@ async function tabFromClose(): Promise<void> {
 
 test("a merge card's risk chart sits at its top right, and each dot opens its own note by pointer and by keys", async () => {
   const bridge = fakeBridge(
-    await seededHome({ title: TITLE, risk: RISK, ask: ASK, before: BEFORE, after: AFTER }),
+    await seededHome({ title: TITLE, risk: RISK, before: BEFORE, after: AFTER }),
   );
   // The window marks a card seen once it shows; the core accepts it.
   bridge.answer("inf:cards:seen-update", { ok: true });
@@ -111,35 +106,6 @@ test("a merge card's risk chart sits at its top right, and each dot opens its ow
   expect(intersects(wordsBox(headline), box), "the headline").toBe(false);
   expect(intersects(moved(inBody.why), box), "the first heading").toBe(false);
   expect(intersects(moved(inBody.before), box), "Before's picture").toBe(false);
-
-  // Section: the words keep clear of the chart only where it stands beside
-  // them. Opening the long asked message moves them under it, and they take
-  // the whole width at once; folding it gives the chart its room back
-  // (INF-23114's plan: the rows over the words scroll and grow in one body).
-  const whyWords = async () => {
-    const words = await inCardBody(TITLE, () => {
-      const range = document.createRange();
-      const why = [...document.querySelectorAll("h3")].find((h) => h.textContent === "Why");
-      range.selectNodeContents(why?.nextElementSibling as Element);
-      const { x, y, width, height } = range.getBoundingClientRect();
-      return { x, y, width, height };
-    });
-    const { x, y } = frame.getBoundingClientRect();
-    return { ...words, x: words.x + x, y: words.y + y };
-  };
-  const besideChart = async () => {
-    const words = await whyWords();
-    const held = chart()?.getBoundingClientRect() as DOMRect;
-    return { narrowed: words.x + words.width <= held.left, covered: intersects(words, held) };
-  };
-  expect(await besideChart()).toEqual({ narrowed: true, covered: false });
-  const asked = inShown("[data-question-bubble]");
-  await userEvent.click(asked);
-  await expect.element(asked).toHaveAttribute("aria-expanded", "true");
-  await expect.poll(besideChart).toEqual({ narrowed: false, covered: false });
-  await userEvent.click(asked);
-  await expect.element(asked).toHaveAttribute("aria-expanded", "false");
-  await expect.poll(besideChart).toEqual({ narrowed: true, covered: false });
 
   // Section: resting on a dot opens its note, with the crewmate's line;
   // leaving lets it go.

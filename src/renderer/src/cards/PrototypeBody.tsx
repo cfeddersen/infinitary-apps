@@ -303,10 +303,12 @@ type BodyProps = {
    * The chrome the card holds over the body's top right - a merge card's
    * risk chart (docs/card-authoring.md "The risk chart") - and the box to
    * keep clear until it is drawn (a body the stage prepares has no chrome
-   * yet). Either one puts the spacer at the start of the body, so a body
-   * keeps one document whether its chrome is drawn or not.
+   * yet). `from` is the element itself, never a ref to it: a prepared body
+   * is drawn before its chrome, and only the element's arrival starts the
+   * watch on the rows beside it. Either one puts the spacer at the start of
+   * the body, so a body keeps one document whether its chrome is drawn or not.
    */
-  inset?: { from: React.RefObject<HTMLElement | null>; until: FrameInset; gap: number };
+  inset?: { from: HTMLElement | null; until: FrameInset; gap: number };
 };
 
 /**
@@ -318,12 +320,11 @@ type BodyProps = {
  */
 function useChromeInset(
   wrapperRef: React.RefObject<HTMLDivElement | null>,
-  from: React.RefObject<HTMLElement | null> | undefined,
+  chrome: HTMLElement | null | undefined,
   gap: number,
 ): FrameInset | undefined {
   const [inset, setInset] = useState<FrameInset>();
   const measure = useCallback(() => {
-    const chrome = from?.current;
     const wrapper = wrapperRef.current;
     if (!chrome || !wrapper || wrapper.offsetWidth === 0) return;
     const box = wrapper.getBoundingClientRect();
@@ -338,11 +339,10 @@ function useChromeInset(
     setInset((shown) =>
       shown && shown.width === next.width && shown.height === next.height ? shown : next,
     );
-  }, [from, wrapperRef, gap]);
+  }, [chrome, wrapperRef, gap]);
   // Every render: a revised line coming or going moves the body, resizing nothing.
   useLayoutEffect(() => measure());
   useLayoutEffect(() => {
-    const chrome = from?.current;
     const wrapper = wrapperRef.current;
     if (!chrome || !wrapper) return;
     const observer = new ResizeObserver(() => measure());
@@ -352,7 +352,7 @@ function useChromeInset(
     const lead = chrome.closest("[data-card-lead]");
     if (lead) observer.observe(lead);
     return () => observer.disconnect();
-  }, [from, wrapperRef, measure]);
+  }, [chrome, wrapperRef, measure]);
   return inset;
 }
 

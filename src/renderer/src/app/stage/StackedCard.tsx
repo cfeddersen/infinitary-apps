@@ -367,7 +367,7 @@ export function StackedCard({
   const shownTitle = wordedTitle(card.title, card.body);
   // A merge card's risk chart is chrome at its top right (docs/card-authoring.md
   // "The risk chart"); the body keeps clear of the box it holds.
-  const asideRef = useRef<HTMLDivElement>(null);
+  const [aside, setAside] = useState<HTMLDivElement | null>(null);
   const risk = card.risk;
   const phone = usePhoneLayout();
   // A card the window cuts off keeps its facts on one line, giving its body the rest.
@@ -1021,7 +1021,7 @@ export function StackedCard({
         commentEnd={lifted}
         aside={
           risk && !showThread && !phone
-            ? { node: <RiskChart risk={risk} />, width: riskChartBox().width, ref: asideRef }
+            ? { node: <RiskChart risk={risk} />, width: riskChartBox().width, ref: setAside }
             : undefined
         }
         capture={capturing ? <CardCapture cardId={card.id} /> : undefined}
@@ -1143,7 +1143,7 @@ export function StackedCard({
               split && start > split.at ? start - split.facts.length : start
             }
             {...(risk && !phone
-              ? { inset: { from: asideRef, until: riskBodyInset(), gap: RISK_CHART_GAP } }
+              ? { inset: { from: aside, until: riskBodyInset(), gap: RISK_CHART_GAP } }
               : {})}
             onAction={(actionId, value) => onAction(actionId, "frame", value, undefined, card)}
             onRefusedLink={noteRefusedLink}

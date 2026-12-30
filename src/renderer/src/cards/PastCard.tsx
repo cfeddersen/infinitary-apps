@@ -7,7 +7,7 @@ import { wordedCardText } from "@shared/i18n/said";
 import { pastCardEndingWords } from "@shared/pastCard";
 import type { FramePicture } from "@shared/plugins/bridge";
 import { wordedTitle } from "@shared/welcome";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Button, MicroLabel } from "../design";
 import { useCardFindField } from "../design/cards/CardFind";
 import { CardCorner } from "../design/cards/CardSize";
@@ -169,7 +169,7 @@ export function PastCardColumn({
   const findField = useCardFindField();
   // The risk chart the card showed, at the title's top right as it stood
   // (docs/card-authoring.md "The risk chart").
-  const asideRef = useRef<HTMLDivElement>(null);
+  const [aside, setAside] = useState<HTMLDivElement | null>(null);
   const phone = usePhoneLayout();
   const risk = phone ? undefined : past.risk;
   const sentWords = anythingElseOf(past.answers);
@@ -189,7 +189,7 @@ export function PastCardColumn({
       titleWords={<KeyedText text={shownTitle} />}
       aside={
         risk
-          ? { node: <RiskChart risk={risk} />, width: riskChartBox().width, ref: asideRef }
+          ? { node: <RiskChart risk={risk} />, width: riskChartBox().width, ref: setAside }
           : undefined
       }
       width={width}
@@ -360,9 +360,7 @@ export function PastCardColumn({
           declaredActionIds={[]}
           width={size}
           maximized={maximized}
-          {...(risk
-            ? { inset: { from: asideRef, until: riskBodyInset(), gap: RISK_CHART_GAP } }
-            : {})}
+          {...(risk ? { inset: { from: aside, until: riskBodyInset(), gap: RISK_CHART_GAP } } : {})}
           onAction={noAction}
           onRefusedLink={noteRefusedLink}
           onOpenedLink={clearRefusedLink}

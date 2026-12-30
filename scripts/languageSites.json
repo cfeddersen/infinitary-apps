@@ -1889,31 +1889,6 @@
         "issues": [
           "data-card-files-count-line horizontal overflow"
         ]
-      },
-      {
-        "on": [
-          "ar-XB home/risk-chart",
-          "en-XA home/risk-chart",
-          "pl home/risk-chart"
-        ],
-        "issues": [
-          "data-last-turn horizontal overflow",
-          "data-last-turn vertical overflow",
-          "data-last-turn-pair horizontal overflow",
-          "data-last-turn-pair vertical overflow",
-          "data-last-turn-words horizontal overflow",
-          "data-question-bubble-words vertical overflow",
-          "data-round horizontal overflow",
-          "data-round vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "en-XA home/risk-chart"
-        ],
-        "issues": [
-          "data-card-asked-label text: <local time>"
-        ]
       }
     ],
     "cards/record": [
