@@ -71,6 +71,8 @@ const CAPTAINS_SIZE = 110;
 /** The plan's own floors for its text in sight, in window px. */
 const TEXT_AS_IT_OPENS = 375;
 const TEXT_READING_ON = 480;
+/** What the same views showed of their text before that plan, measured once on the app as it was, in window px. */
+const TEXT_BEFORE = { rails: 228, thread: 308, files: 204, past: 376 };
 
 const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
 const picture = async (page: Page, name: string) => {
@@ -98,38 +100,53 @@ const RISK: RiskAssessment = {
   },
 };
 
+/** A merge card whose whole story fits the window, facts included. */
+const FITTING_TITLE = "fix: the gauge names its meter";
+/** The captain's merge card as an answered one: read again from its task. */
+const PAST_CARD = "card-meter-past";
+const PAST_TITLE = "fix: older meter readings load back whole after the meter restarts part way";
+
 /**
  * The card of the captain's picture, on a finished task: a two-line title, the
  * task it came from, a risk chart, two passed states, a long change's name and
  * its line counts, too much for one line of facts, and a story far longer than
- * the window. A short note stands behind it.
+ * the window. A short note stands behind it. `beside` adds a merge card that
+ * fits and a long one already answered.
  */
-function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): void {
+function seedPicturedCards(
+  tasks: TaskService,
+  cards: CardStore,
+  now: number,
+  beside: boolean,
+): void {
   seedTask(tasks, {
     id: ROUND,
     title: "Outside intake round",
     status: "cancelled",
     repoId: "repo-meterlab",
   });
-  seedTask(tasks, {
-    id: TASK,
-    title: "Load saved readings whole",
-    status: "idle",
-    repoId: "repo-meterlab",
-    parentId: ROUND,
-    outcome: "Saved readings load back whole. The change waits for its merge.",
-  });
-  // Waiting for the person, the crewmate rests: a working one's row would take a line of the card.
-  tasks.placement.setGate(TASK, { kind: "captain" });
-  seedDelivery(tasks, TASK, {
-    mode: "queue-pr",
-    changeLabel: BRANCH,
-    ci: "green",
-    ciAt: now - 60 * 60_000,
-    reviewVerdict: "pass",
-    changeLines: { base: BASE, head: HEAD, added: 203, deleted: 20, at: now - 60 * 60_000 },
-    risk: RISK,
-  });
+  const finished = (id: string, title: string) => {
+    seedTask(tasks, {
+      id,
+      title,
+      status: "idle",
+      repoId: "repo-meterlab",
+      parentId: ROUND,
+      outcome: "Saved readings load back whole. The change waits for its merge.",
+    });
+    // Waiting for the person, the crewmate rests: a working one's row would take a line of the card.
+    tasks.placement.setGate(id, { kind: "captain" });
+    seedDelivery(tasks, id, {
+      mode: "queue-pr",
+      changeLabel: BRANCH,
+      ci: "green",
+      ciAt: now - 60 * 60_000,
+      reviewVerdict: "pass",
+      changeLines: { base: BASE, head: HEAD, added: 203, deleted: 20, at: now - 60 * 60_000 },
+      risk: RISK,
+    });
+  };
+  finished(TASK, "Load saved readings whole");
   const lines = Array.from(
     { length: 30 },
     (_, i) => `<li>Reading ${i + 1} keeps its unit, its time and the meter it came from.</li>`,
@@ -157,6 +174,33 @@ function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): v
     ],
   };
   cards.upsert(merge);
+  if (beside) {
+    finished("task-meter-gauge", "Name the gauge's meter");
+    cards.upsert({
+      ...merge,
+      id: "card-meter-gauge",
+      taskId: "task-meter-gauge",
+      meta: "Name the gauge's meter",
+      priority: 10,
+      title: FITTING_TITLE,
+      body: `<h2>Why</h2><p>Two gauges read alike.</p><h2>What changed</h2><p>Each names its meter.</p>${SETTLE_FACTS_OPEN}</div>`,
+    });
+    finished("task-meter-past", "Load older readings whole");
+    cards.upsert({
+      ...merge,
+      id: PAST_CARD,
+      taskId: "task-meter-past",
+      meta: "Load older readings whole",
+      title: PAST_TITLE,
+    });
+    cards.resolve(PAST_CARD, "close");
+    tasks.close("task-meter-past", {
+      status: "done",
+      reason: "answered",
+      actor: "captain",
+      text: "answered",
+    });
+  }
   cards.upsert({
     id: "card-meter-lamp",
     author: "firstmate",
@@ -170,7 +214,10 @@ function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): v
   });
 }
 
-async function launchLaptop(options: LaunchOptions = {}, pictured = false): Promise<LaunchedApp> {
+async function launchLaptop(
+  options: LaunchOptions = {},
+  seeded: "nothing" | "pictured" | "beside" = "nothing",
+): Promise<LaunchedApp> {
   const userDataDir = scratchDir("infinitary-laptop-card-");
   const dir = join(userDataDir, "meterlab");
   const git = (...args: string[]) =>
@@ -194,8 +241,13 @@ async function launchLaptop(options: LaunchOptions = {}, pictured = false): Prom
       addedAt: 1,
     });
     new SettingsStore(db).setRunbookStates({ "formal-verification": true });
-    if (pictured)
-      seedPicturedCards(new TaskService({ db, strict: true }), new CardStore(db), Date.now());
+    if (seeded !== "nothing")
+      seedPicturedCards(
+        new TaskService({ db, strict: true }),
+        new CardStore(db),
+        Date.now(),
+        seeded === "beside",
+      );
   } finally {
     db.close();
   }
@@ -260,9 +312,9 @@ const textInSight = (page: Page) =>
   });
 
 /** How many lines the shown merge card's facts take: facts beside each other share one. */
-const factLines = (page: Page) =>
+const factLines = (page: Page, title = LONG_CARD_TITLE) =>
   settled(page, async () => {
-    const strip = factsStrip(cardBody(page, LONG_CARD_TITLE));
+    const strip = factsStrip(cardBody(page, title));
     const boxes: Rect[] = [];
     // The project's name leaves a shortened line and reads with the change's whole name.
     for (const fact of await strip.facts())
@@ -313,13 +365,13 @@ const lineTop = (
   frame: FrameLocator = cardBody(page, LONG_CARD_TITLE),
 ) => settled(page, async () => (await box(frame.getByText(words, { exact: true }))).y);
 
-async function expectControlsWhole(page: Page): Promise<void> {
+async function expectControlsWhole(page: Page, title = LONG_CARD_TITLE): Promise<void> {
   const boxes = await settled(page, async () => ({
     window: await page.evaluate(() => ({ x: 0, y: 0, width: innerWidth, height: innerHeight })),
     card: await box(cardSurface(page)),
     input: await box(messageBox(page)),
     leave: await box(cardLeave(page)),
-    choice: await box(await completionAction(page, LONG_CARD_TITLE)),
+    choice: await box(await completionAction(page, title)),
     reply: await box(cardReply(page).field),
   }));
   for (const name of ["leave", "choice", "reply"] as const)
@@ -330,7 +382,7 @@ async function expectControlsWhole(page: Page): Promise<void> {
 
 test("a long merge card gets a laptop window's spare height, and nothing around it moves", async () => {
   test.setTimeout(240_000);
-  const launched = await launchLaptop({ keys: "vim" }, true);
+  const launched = await launchLaptop({ keys: "vim" }, "pictured");
   try {
     const { app, page } = launched;
     await showLongCard(launched);
@@ -372,11 +424,16 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
       await scrollTo(page, 0);
     });
 
-    await test.step("the merge facts take one line, the whole name on focus", async () => {
+    await test.step("the merge facts take one line, the whole name on rest and on focus", async () => {
       const change = facts.cell("change");
       const whole = facts.rest("change");
       expect(await factLines(page)).toBe(1);
       expect(await change.evaluate((name) => name.scrollWidth > name.clientWidth)).toBe(true);
+      await expect(whole).toBeHidden();
+      await change.hover();
+      await expect(whole).toBeVisible();
+      await expect(whole).toContainText(BRANCH);
+      await messageBox(page).hover();
       await expect(whole).toBeHidden();
       await focusOn(change);
       await expect(whole).toBeVisible();
@@ -403,6 +460,21 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
       await pressWindowKey(app, "Shift");
       await expect(reminder(page)).toHaveCount(0);
       expect(await places(page)).toEqual(before);
+    });
+
+    await test.step("the keys that may follow the first of two stand there too", async () => {
+      const before = await places(page);
+      await focusOn(shownEntry(page));
+      await pressWindowKey(app, "g");
+      const keys = page.locator("[data-next-keys]");
+      await expect(keys).toHaveAttribute("data-key-hint-place", "line");
+      const strip = await box(keys);
+      const during = await places(page);
+      expect(during).toEqual(before);
+      expect(intersects(strip, during.messageBox)).toBe(false);
+      await picture(page, "next-keys");
+      await pressWindowKey(app, "Escape");
+      await expect(keys).toHaveCount(0);
     });
 
     await test.step("the cursor's keys stand there too", async () => {
@@ -467,6 +539,16 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
       expect(await cardTop(page)).toBeCloseTo(top, 0);
       await expectControlsWhole(page);
       await picture(page, "notice");
+      const next = page.getByRole("button", { name: "Next card", exact: true });
+      await next.click();
+      await next.click();
+      await expect(reminder(page)).toBeVisible();
+      await stageAtRest(page);
+      const hint = await box(reminder(page));
+      expect(intersects(hint, await box(notice)), "a hint beside a notice").toBe(false);
+      expect(intersects(hint, await box(messageBox(page)))).toBe(false);
+      await pressWindowKey(app, "Shift");
+      await expect(reminder(page)).toHaveCount(0);
       await notice.getByRole("button").click();
       await expect(notice).toHaveCount(0);
     });
@@ -566,7 +648,8 @@ test("the line being read stays through a resize, a revision, Find and quoting",
       await picture(page, "thread-open");
     });
 
-    await test.step("beside the thread the facts take at most two lines", async () => {
+    await test.step("beside the thread the words have at least the room they had, and the facts at most two lines", async () => {
+      expect(await textInSight(page)).toBeGreaterThanOrEqual(TEXT_BEFORE.thread);
       expect(await factLines(page)).toBeLessThanOrEqual(2);
     });
   } finally {
@@ -597,6 +680,21 @@ test("a taller window never shows less of the card, at any Size", async () => {
       }
     }
 
+    // Across the usual screens too, in the page's own px: 1,920 × 1,050 is a page this window
+    // reaches at Size 80%, on a screen too small for it.
+    let smaller = 0;
+    for (const { size, width, height } of [
+      { size: 100, width: 1280, height: 720 },
+      { size: 100, width: 1440, height: 900 },
+      { size: 100, width: 1512, height: 945 },
+      { size: 80, width: 1536, height: 840 },
+    ] as const) {
+      const text = (await textAt(size, { width, height })) / (size / 100);
+      expect(text, `${width} × ${height} at ${size}%`).toBeGreaterThanOrEqual(smaller);
+      smaller = text;
+    }
+
+    await textAt(80, { width: 1512, height: 1010 });
     // From 1,248 px tall the stage keeps the air it has always had, and a hint the window's bottom.
     const tall = await settled(page, async () => {
       const input = await box(messageBox(page));
@@ -622,10 +720,66 @@ test("a taller window never shows less of the card, at any Size", async () => {
 
 test("a card with files, no card, and a right-to-left window keep the room too", async () => {
   test.setTimeout(240_000);
-  const launched = await launchLaptop({}, true);
+  const launched = await launchLaptop({}, "beside");
   try {
     const { app, page } = launched;
     await showLongCard(launched);
+
+    await test.step("a merge card that fits keeps its facts whole", async () => {
+      await showCard(page, FITTING_TITLE);
+      await stageAtRest(page);
+      const scroller = cardScroller(page);
+      expect(await scroller.evaluate((body) => body.scrollHeight <= body.clientHeight)).toBe(true);
+      const facts = factsStrip(cardBody(page, FITTING_TITLE));
+      const change = facts.cell("change");
+      await expect(change).toContainText(BRANCH);
+      expect(await change.evaluate((name) => name.scrollWidth <= name.clientWidth)).toBe(true);
+      expect(await factLines(page, FITTING_TITLE)).toBe(2);
+      await expectControlsWhole(page, FITTING_TITLE);
+      await picture(page, "merge-fits");
+      await showCard(page, LONG_CARD_TITLE);
+      await stageAtRest(page);
+    });
+
+    await test.step("both side panels open", async () => {
+      const saved = await page.evaluate(() => window.infinitary.settings.getLayout());
+      await page.evaluate(
+        (layout) =>
+          window.infinitary.settings.setLayout({
+            ...layout,
+            collapsedPanels: { ...layout.collapsedPanels, activity: false, now: false },
+          }),
+        saved,
+      );
+      const panels = ["activity", "now"].map((id) => page.locator(`[data-side-panel="${id}"]`));
+      for (const panel of panels) {
+        await expect(panel).toBeVisible();
+        await expect(panel).not.toHaveAttribute("data-side-panel-collapsed", "");
+      }
+      await stageAtRest(page);
+      expect(await textInSight(page)).toBeGreaterThanOrEqual(TEXT_BEFORE.rails);
+      await expectControlsWhole(page);
+      const card = await box(cardSurface(page));
+      for (const panel of panels) expect(intersects(await box(panel), card)).toBe(false);
+      await picture(page, "side-panels");
+      await page.evaluate((layout) => window.infinitary.settings.setLayout(layout), saved);
+      await stageAtRest(page);
+    });
+
+    await test.step("a past merge card's title and chart leave with its words", async () => {
+      await page.evaluate((id) => window.infinitary.cards.showPast(id), PAST_CARD);
+      await expect(shownCard(page, PAST_TITLE)).toBeVisible();
+      await stageAtRest(page);
+      expect(await textInSight(page)).toBeGreaterThanOrEqual(TEXT_BEFORE.past);
+      await picture(page, "past-open");
+      await scrollTo(page, 420);
+      await expect(riskChart(page).chart).not.toBeInViewport();
+      await expect(backToTitle(page)).toHaveText(PAST_TITLE);
+      await picture(page, "past-read-on");
+      await cardLeave(page).click();
+      await showCard(page, LONG_CARD_TITLE);
+      await stageAtRest(page);
+    });
 
     await test.step("right to left", async () => {
       await speak(page, "ar");
@@ -655,8 +809,10 @@ test("a card with files, no card, and a right-to-left window keep the room too",
 
     await test.step("no card up: the message box keeps its place", async () => {
       const { messageBox: before } = await places(page);
-      await cardLeave(page).click();
-      await cardLeave(page).click();
+      for (const title of [LONG_CARD_TITLE, SHORT_CARD_TITLE, FITTING_TITLE]) {
+        await expect(shownCard(page, title)).toBeVisible();
+        await cardLeave(page).click();
+      }
       await expect(cardSurface(page)).toHaveCount(0);
       expect(await settled(page, () => box(messageBox(page)))).toEqual(before);
       await pressWindowKey(app, "Shift");
@@ -674,6 +830,7 @@ test("a card with files, no card, and a right-to-left window keep the room too",
         card: await box(cardSurface(page)),
         input: await box(messageBox(page)),
       }));
+      expect(await textInSight(page)).toBeGreaterThanOrEqual(TEXT_BEFORE.files);
       expect(within(boxes.files, boxes.card)).toEqual([]);
       expect(boxes.card.y + boxes.card.height).toBeLessThanOrEqual(boxes.input.y);
       await picture(page, "files");
