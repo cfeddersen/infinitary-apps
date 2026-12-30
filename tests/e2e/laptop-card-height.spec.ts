@@ -287,6 +287,8 @@ const messageBox = (page: Page) => page.locator("[data-prompt-dock]");
 const counter = (page: Page) => page.locator("[data-card-pager-lane]");
 /** The counter's own number, which stands in the middle of its taller lane. */
 const counterWords = (page: Page) => counter(page).locator("[data-pager-number]");
+/** The card's top once it stands still: what lifts it eases after the message box has grown. */
+const cardTop = async (page: Page) => (await settled(page, () => box(cardSurface(page)))).y;
 const backToTitle = (page: Page) => shownEntry(page).locator("[data-card-back-to-title]");
 const metaLine = (page: Page) => shownEntry(page).locator("[data-card-meta]");
 const reminder = (page: Page) => page.locator("[data-key-reminder]");
@@ -433,11 +435,11 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
     await test.step("four typed lines keep the card's top and the line being read", async () => {
       await scrollTo(page, 420);
       const input = promptInput(page);
-      const before = { top: (await box(cardSurface(page))).y, line: await lineTop(page, READ) };
+      const before = { top: await cardTop(page), line: await lineTop(page, READ) };
       const room = await textInSight(page);
       await input.fill("one\ntwo\nthree\nfour");
       await stageAtRest(page);
-      expect((await box(cardSurface(page))).y).toBeCloseTo(before.top, 0);
+      expect(await cardTop(page)).toBeCloseTo(before.top, 0);
       expect(await lineTop(page, READ)).toBeCloseTo(before.line, 0);
       await expectControlsWhole(page);
       await picture(page, "four-lines");
@@ -448,7 +450,7 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
     });
 
     await test.step("a notice stands whole under the box, and the card's top stays", async () => {
-      const top = (await box(cardSurface(page))).y;
+      const top = await cardTop(page);
       await pastePictures(promptInput(page), [
         { name: "huge.png", bytes: TURN_IMAGE_MAX_BYTES + 1 },
       ]);
@@ -462,7 +464,7 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
       }));
       expect(within(shown.notice, shown.window)).toEqual([]);
       expect(shown.notice.y).toBeGreaterThanOrEqual(shown.input.y + shown.input.height);
-      expect((await box(cardSurface(page))).y).toBeCloseTo(top, 0);
+      expect(await cardTop(page)).toBeCloseTo(top, 0);
       await expectControlsWhole(page);
       await picture(page, "notice");
       await notice.getByRole("button").click();
@@ -636,6 +638,16 @@ test("a card with files, no card, and a right-to-left window keep the room too",
       // The head's line starts at the right, so the task's key stands right of the title's name.
       const key = await box(cardSurface(page).locator("[data-card-key]"));
       expect(key.x).toBeGreaterThanOrEqual(name.x + name.width);
+      // The change's name reads left to right, so its start stays and its end is cut.
+      const change = factsStrip(cardBody(page, LONG_CARD_TITLE)).cell("change");
+      const start = await change.evaluate((name) => {
+        const text = document.createTreeWalker(name, NodeFilter.SHOW_TEXT).nextNode() as Text;
+        const first = document.createRange();
+        first.setStart(text, 0);
+        first.setEnd(text, 1);
+        return first.getBoundingClientRect().left - name.getBoundingClientRect().left;
+      });
+      expect(start).toBeGreaterThanOrEqual(0);
       await picture(page, "right-to-left");
       await speak(page, "en");
       await stageAtRest(page);
