@@ -6,7 +6,12 @@ import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
-import { type Card, SETTLE_FACTS_OPEN, TURN_IMAGE_MAX_BYTES } from "../../src/shared/cards";
+import {
+  type Card,
+  type RiskAssessment,
+  SETTLE_FACTS_OPEN,
+  TURN_IMAGE_MAX_BYTES,
+} from "../../src/shared/cards";
 import * as m from "../../src/shared/i18n/messages.generated";
 import type { UiSize } from "../../src/shared/preferences";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -43,6 +48,7 @@ import {
   completionAction,
   crewCardReady,
   factsStrip,
+  riskChart,
   showCard,
   shownCard,
   shownEntry,
@@ -72,8 +78,22 @@ const picture = async (page: Page, name: string) => {
 };
 
 const TASK = "task-meter-readings";
+/** The task it came from, which the card names under its title. */
+const ROUND = "task-meter-round";
 /** Too long for one line beside the checks, as the branch in the captain's picture is. */
 const BRANCH = "fix/3488-saved-meter-readings-load-back-whole-after-a-restart-part-way-30bc";
+
+const RISK: RiskAssessment = {
+  declared: {
+    blast: { level: "low", why: "The readings page alone" },
+    behavior: { level: "medium", why: "Older readings show again" },
+    undo: { level: "low", why: "A revert restores the old page" },
+    evidence: { level: "low", why: "The readings tests pass" },
+    sensitivity: { level: "low", why: "No sign-in or saved data" },
+    novelty: { level: "medium", why: "A new reader for old files" },
+    deps: { level: "low", why: "Nothing added" },
+  },
+};
 
 /**
  * The card of the captain's picture, on a finished task: a two-line title, the
@@ -82,27 +102,27 @@ const BRANCH = "fix/3488-saved-meter-readings-load-back-whole-after-a-restart-pa
  */
 function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): void {
   seedTask(tasks, {
-    id: TASK,
-    title: "Load saved readings whole",
-    status: "completed",
+    id: ROUND,
+    title: "Outside intake round",
+    status: "cancelled",
     repoId: "repo-meterlab",
   });
+  seedTask(tasks, {
+    id: TASK,
+    title: "Load saved readings whole",
+    status: "idle",
+    repoId: "repo-meterlab",
+    parentId: ROUND,
+    outcome: "Saved readings load back whole. The change waits for its merge.",
+  });
+  // Waiting for the person, the crewmate rests: a working one's row would take a line of the card.
+  tasks.placement.setGate(TASK, { kind: "captain" });
   seedDelivery(tasks, TASK, {
     mode: "queue-pr",
     changeLabel: BRANCH,
     ci: "green",
     ciAt: now - 60 * 60_000,
-    risk: {
-      declared: {
-        blast: { level: "low", why: "The readings page alone" },
-        behavior: { level: "medium", why: "Older readings show again" },
-        undo: { level: "low", why: "A revert restores the old page" },
-        evidence: { level: "low", why: "The readings tests pass" },
-        sensitivity: { level: "low", why: "No sign-in or saved data" },
-        novelty: { level: "medium", why: "A new reader for old files" },
-        deps: { level: "low", why: "Nothing added" },
-      },
-    },
+    risk: RISK,
   });
   const lines = Array.from(
     { length: 30 },
@@ -115,7 +135,7 @@ function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): v
     meta: "Load saved readings whole",
     priority: 30,
     title: LONG_CARD_TITLE,
-    asked: { kind: "from", key: "METE-7", text: "Outside intake round", at: now },
+    risk: RISK,
     body: `<h2>Why</h2><p>A meter that restarts part way through a save should still load every reading back.</p><h2>What changed</h2><ul>${lines.join("")}</ul>${SETTLE_FACTS_OPEN}</div>`,
     status: "ready",
     createdAt: now,
@@ -249,8 +269,8 @@ const scrollTo = async (page: Page, top: number) => {
 
 const messageBox = (page: Page) => page.locator("[data-prompt-dock]");
 const counter = (page: Page) => page.locator("[data-card-pager-lane]");
-/** The counter's own words, which stand in the middle of its taller lane. */
-const counterWords = (page: Page) => counter(page).locator('[role="status"]');
+/** The counter's own number, which stands in the middle of its taller lane. */
+const counterWords = (page: Page) => counter(page).locator("[data-pager-number]");
 const backToTitle = (page: Page) => shownEntry(page).locator("[data-card-back-to-title]");
 const metaLine = (page: Page) => shownEntry(page).locator("[data-card-meta]");
 const reminder = (page: Page) => page.locator("[data-key-reminder]");
@@ -299,6 +319,10 @@ test("a long merge card gets a laptop window's spare height, and nothing around 
     const title = shownEntry(page).locator("[data-card-title]");
     const meta = await metaLine(page).innerText();
     const facts = factsStrip(cardBody(page, LONG_CARD_TITLE));
+    // The card measured is the captain's picture's: its From line, its chart, and nobody at work.
+    await expect(shownEntry(page).locator("[data-card-asked-row]")).toBeVisible();
+    await expect(riskChart(page).chart).toBeVisible();
+    await expect(shownEntry(page).locator("[data-working-before-thread]")).toHaveCount(0);
 
     await test.step("the text in sight, as it opens and reading on", async () => {
       expect(await textInSight(page)).toBeGreaterThanOrEqual(TEXT_AS_IT_OPENS);
