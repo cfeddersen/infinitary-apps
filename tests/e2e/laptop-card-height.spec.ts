@@ -83,6 +83,8 @@ const ROUND = "task-meter-round";
 /** Too long for one line beside the checks, as the branch in the captain's picture is. */
 const BRANCH = "fix/3488-saved-meter-readings-load-back-whole-after-a-restart-part-way-30bc";
 
+const HEAD = "3488".repeat(10);
+
 const RISK: RiskAssessment = {
   declared: {
     blast: { level: "low", why: "The readings page alone" },
@@ -97,8 +99,9 @@ const RISK: RiskAssessment = {
 
 /**
  * The card of the captain's picture, on a finished task: a two-line title, the
- * task it came from, a risk chart, passed checks and a long change's name, its
- * story far longer than the window. A short note stands behind it.
+ * task it came from, a risk chart, two passed states, a long change's name and
+ * its line counts, too much for one line of facts, and a story far longer than
+ * the window. A short note stands behind it.
  */
 function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): void {
   seedTask(tasks, {
@@ -122,6 +125,8 @@ function seedPicturedCards(tasks: TaskService, cards: CardStore, now: number): v
     changeLabel: BRANCH,
     ci: "green",
     ciAt: now - 60 * 60_000,
+    reviewVerdict: "pass",
+    changeLines: { head: HEAD, added: 203, deleted: 20 },
     risk: RISK,
   });
   const lines = Array.from(
