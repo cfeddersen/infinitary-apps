@@ -8,6 +8,7 @@ import { freshDatabase } from "../../../tests/helpers/database";
 import { mergeApproval } from "../../../tests/helpers/mergeApproval";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { ComputerBehindError } from "../connection/contractChanges";
 import { WorkingCopies } from "../helper/workingCopies";
 import { appPathsFor } from "../paths";
 import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
@@ -172,13 +173,14 @@ it("fetches a stale pull request target before counting its shared commits", asy
   await expect.poll(change.lineReader()).toBe("+1 −1");
 });
 
-// Independent review: the first read and the recount excluding approved work both need the target.
-it("keeps the pull request target on both reads of a change on a paired computer", async () => {
-  const change = await meterChange("main", true);
+async function pairMeter(
+  change: Awaited<ReturnType<typeof meterChange>>,
+  changes: string[],
+  workingBranch?: string,
+) {
   const copies = new WorkingCopies(scratchDir("meter-computer-"), { pool: false });
   const { dir } = await copies.prepare(taskId, { origin: change.origin });
   await git(dir, ["fetch", "--quiet", "origin", "inf/meter-unit"]);
-  await git(dir, ["update-ref", "refs/remotes/origin/beta", "refs/remotes/origin/main"]);
   const devices = new WorkDevices();
   const revise = vi.spyOn(copies, "revision");
   const orders: unknown[] = [];
@@ -188,12 +190,7 @@ it("keeps the pull request target on both reads of a change on a paired computer
     welcomedNow: () => ({
       work: [],
       views: [],
-      versions: [
-        [
-          deviceId,
-          { contract: PROTOCOL_VERSION, takesWork: true, changes: ["working-branch-prepare"] },
-        ],
-      ],
+      versions: [[deviceId, { contract: PROTOCOL_VERSION, takesWork: true, changes }]],
     }),
     ask: async (_device, channel, args) => {
       if (channel !== "inf:working-copy:revision") throw new Error(`Unexpected order: ${channel}`);
@@ -221,11 +218,34 @@ it("keeps the pull request target on both reads of a change on a paired computer
     profiles: { pi: PI_CONTROL_PROFILE },
     deviceName: () => "Work computer",
     projectName: () => "Meter",
-    workingBranch: () => "main",
+    homeRepo: async () => change.repoDir,
+    workingBranch: () => workingBranch,
     broadcastEvent: () => {},
     now: () => 3_000,
   });
+  return {
+    machines,
+    dir,
+    revise,
+    orders,
+    async stop() {
+      await Promise.allSettled(revise.mock.results.map(({ value }) => value));
+      detach();
+      await machines.stopCopies();
+    },
+  };
+}
+
+// Independent review: the first read and the recount excluding approved work both need the target.
+it("keeps the pull request target on both reads of a change on a paired computer", async () => {
+  const change = await meterChange("main", true);
+  const { dir, machines, orders, revise, stop } = await pairMeter(
+    change,
+    ["working-branch-prepare"],
+    "main",
+  );
   try {
+    await git(dir, ["update-ref", "refs/remotes/origin/beta", "refs/remotes/origin/main"]);
     change.target("beta");
     change.lineReader(machines)();
     await expect(revise.mock.results[0]?.value).resolves.toMatchObject({
@@ -246,7 +266,36 @@ it("keeps the pull request target on both reads of a change on a paired computer
       .poll(() => change.tasks.get(taskId)?.delivery?.changeLines)
       .toMatchObject({ added: 1, deleted: 1 });
   } finally {
-    detach();
-    await machines.stopCopies();
+    await stop();
+  }
+});
+
+// Independent review: an old computer can still count a request to the known default.
+it("lets an older computer count the known default without guessing at another target", async () => {
+  const change = await meterChange("main");
+  await git(change.repoDir, ["fetch", "--quiet", "origin", "main"]);
+  await git(change.repoDir, ["remote", "set-head", "origin", "main"]);
+  const { machines, orders, stop } = await pairMeter(change, []);
+  const count = (target: string) =>
+    machines.revision(
+      deviceId,
+      taskId,
+      change.headSha,
+      undefined,
+      undefined,
+      true,
+      undefined,
+      undefined,
+      undefined,
+      target,
+    );
+  try {
+    await expect(count("main")).resolves.toMatchObject({ changeLines: { added: 4, deleted: 1 } });
+    await expect(count("beta")).rejects.toThrow(ComputerBehindError);
+    await git(change.repoDir, ["symbolic-ref", "--delete", "refs/remotes/origin/HEAD"]);
+    await expect(count("main")).rejects.toThrow(ComputerBehindError);
+    expect(orders).toEqual([{ task: taskId, headSha: change.headSha, freshReading: true }]);
+  } finally {
+    await stop();
   }
 });
