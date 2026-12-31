@@ -159,6 +159,10 @@ export type ComputerCustomSide = {
 
 /** Project-host sign-ins on one computer. */
 export type ComputerForgesSide = {
+  /** The project's GitHub address, as held here or last reported by this computer. */
+  commitCredit: (
+    account?: string | null,
+  ) => import("@shared/taskCommitCredit").GitHubCommitReading | undefined;
   signIn: (host: string) => Promise<ForgeSignInFlow | { signInId: string }> | ForgeSignInFlow;
   signInBrowser: (
     input: ForgeBrowserSignIn,

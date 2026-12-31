@@ -97,7 +97,7 @@ Nennt keines von beiden einen Namen, tragen neue Commits die private Commit-Adre
 Auf einem GitHub Enterprise Server wird diese Adresse womöglich nicht deinem Konto zugeordnet.
 Deine Anmeldung und frühere Commits bleiben unverändert.
 
-Bitte für einen einzelnen GitHub-Beitrag auf dem Computer deines ersten Maats darum, für diese Aufgabe die private Adresse deines verbundenen Kontos zu verwenden.
+Bitte für einen einzelnen GitHub-Beitrag darum, die private Adresse des Kontos zu verwenden, das auf dem Computer der Aufgabe verbunden ist.
 Drücke bei **Deine GitHub-Commit-Adresse verwenden?** auf **Adresse verwenden und neu öffnen**, um die Adresse für neue Commits in dieser Aufgabe zu verwenden, oder auf **Aktuelle Adresse behalten**, um die Aufgabe unverändert zu lassen.
 Das ändert weder **Commits als** noch die Git-Einstellungen oder vorhandene Commits.
 

@@ -2,6 +2,7 @@ import { standingCutOff } from "@shared/accounts";
 import type { ComputerReach } from "@shared/devices";
 import type { ModelCheckList } from "@shared/modelCheck";
 import type { ComputerSignIns } from "@shared/signIns";
+import { gitHubCommitReading } from "@shared/taskCommitCredit";
 import { listsChange } from "../connection/contractChanges";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
 import { withNewModels } from "../models/accountStore";
@@ -134,6 +135,8 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
           signIns.custom(deviceId, "inf:sign-ins:custom-recheck", [accountId]),
       },
       forges: {
+        commitCredit: (account) =>
+          gitHubCommitReading(signIns.lastSaid(deviceId)?.forges?.signIns ?? [], account),
         signIn: (host) => signIns.startForge(deviceId, host),
         signInBrowser: (input) => signIns.forgeBrowser(deviceId, input),
         signInKey: (input) => signIns.forgeWithKey(deviceId, input),

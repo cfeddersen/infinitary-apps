@@ -31,6 +31,7 @@ export type ChoiceSource = CardActionSource | "voice";
  * - A setting's own card (`CHANGE_SETTING_OP`), such as what a computer may
  *   do, which outlasts the call.
  * - Run in Terminal, a step the captain runs in their own terminal.
+ * - GitHub commit address approval, which applies the person’s identity after the call too.
  * - Keep and Bring into Secrets, whose values only the window's fields send.
  * - Every open effect but a browser hand-off's: Settings and the rest open in
  *   the window that pressed, and a voice's press has no window to open them

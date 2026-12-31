@@ -1092,7 +1092,7 @@
   "cardTabStripLabel": "Task card",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "Use address and reopen",
-  "cardTaskCommitCreditChanged": "The task or GitHub connection changed. Ask for a new approval.",
+  "cardTaskCommitCreditChanged": "The task or GitHub connection changed. No address was applied.",
   "cardTaskCommitCreditDecline": "Keep current address",
   "cardTaskCommitCreditScope": "Reopen “{task}” with your GitHub account’s private address for new commits on this task.",
   "cardTaskCommitCreditTitle": "Use your GitHub commit address?",

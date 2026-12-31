@@ -1202,7 +1202,7 @@
   "cardTabStripLabel": "Karta úkolu",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "Použít adresu a znovu otevřít",
-  "cardTaskCommitCreditChanged": "Úkol nebo připojení ke GitHubu se změnilo. Vyžádejte nové schválení.",
+  "cardTaskCommitCreditChanged": "Úloha nebo připojení ke GitHubu se změnily. Žádná adresa se nepoužila.",
   "cardTaskCommitCreditDecline": "Ponechat aktuální adresu",
   "cardTaskCommitCreditScope": "Znovu otevřete úkol „{task}“ se soukromou adresou účtu GitHub pro nové commity v tomto úkolu.",
   "cardTaskCommitCreditTitle": "Použít vaši adresu GitHubu pro commity?",

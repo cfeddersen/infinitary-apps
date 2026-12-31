@@ -1202,7 +1202,7 @@
   "cardTabStripLabel": "Karta zadania",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "Użyj adresu i otwórz ponownie",
-  "cardTaskCommitCreditChanged": "Zadanie lub połączenie z GitHub uległo zmianie. Poproś o ponowne zatwierdzenie.",
+  "cardTaskCommitCreditChanged": "Zadanie lub połączenie z GitHubem uległo zmianie. Nie zastosowano żadnego adresu.",
   "cardTaskCommitCreditDecline": "Zachowaj obecny adres",
   "cardTaskCommitCreditScope": "Otwórz ponownie „{task}”, by używać prywatnego adresu Twojego konta GitHub do nowych commitów w tym zadaniu.",
   "cardTaskCommitCreditTitle": "Użyć Twojego adresu GitHub do commitów?",

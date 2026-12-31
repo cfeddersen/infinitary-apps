@@ -6,7 +6,11 @@ import { saidLine } from "@shared/i18n/said";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { isFolderRepair } from "@shared/routingPolicy";
-import { approvedGitHubCommitIdentity } from "@shared/taskCommitCredit";
+import {
+  creditForTaskPlacement,
+  gitHubCommitReading,
+  matchingGitHubCommitIdentity,
+} from "@shared/taskCommitCredit";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
@@ -350,7 +354,7 @@ export function startHomeCrew({
     ...(later.projectRunbooks ? { projectRunbooks: later.projectRunbooks } : {}),
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
     forgeAccounts: (host) => forgeSignIns.accounts(host),
-    privateGitHubCommitIdentity: (account) => forgeSignIns.privateGitHubCommitIdentity(account),
+    taskCommitCreditComputer: (deviceId) => later.port().at(deviceId),
     theirStories,
     projectReading: (computerId, origin, account) =>
       automaticPlacement.projectReading(computerId, origin, account),
@@ -366,16 +370,20 @@ export function startHomeCrew({
       // At first open the record holds no branch name yet; the task id finds the marked branch.
       const branch = task?.branch;
       const project = task?.repoId ? repos.get(task.repoId) : undefined;
+      const credit = creditForTaskPlacement(
+        task?.shape?.github_commit_credit,
+        project?.id,
+        task?.deviceId,
+      );
       return sessionCommitName(
         cwd,
         branch ? { branch } : { taskId },
         projectCommitNames(forgeSignIns, project),
         (host) =>
-          host === "github.com" && project?.host?.name === host && task?.shape?.github_commit_credit
-            ? approvedGitHubCommitIdentity(
-                task.shape.github_commit_credit,
-                project.id,
-                forgeSignIns.privateGitHubCommitIdentity(project.forgeAccount),
+          host === "github.com" && project?.host?.name === host && credit
+            ? matchingGitHubCommitIdentity(
+                credit,
+                gitHubCommitReading(forgeSignIns.view().signIns, project.forgeAccount),
               )
             : undefined,
       );

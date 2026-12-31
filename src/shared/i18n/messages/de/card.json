@@ -1092,7 +1092,7 @@
   "cardTabStripLabel": "Aufgabenkarte",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "Adresse verwenden und neu öffnen",
-  "cardTaskCommitCreditChanged": "Die Aufgabe oder die GitHub-Verbindung hat sich geändert. Bitte um eine neue Bestätigung.",
+  "cardTaskCommitCreditChanged": "Die Aufgabe oder die GitHub-Verbindung hat sich geändert. Es wurde keine Adresse übernommen.",
   "cardTaskCommitCreditDecline": "Aktuelle Adresse behalten",
   "cardTaskCommitCreditScope": "„{task}“ wird neu geöffnet und verwendet für neue Commits dieser Aufgabe die private Adresse deines GitHub-Kontos.",
   "cardTaskCommitCreditTitle": "Deine GitHub-Commit-Adresse verwenden?",

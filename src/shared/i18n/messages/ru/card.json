@@ -1202,7 +1202,7 @@
   "cardTabStripLabel": "Карточка задачи",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "Использовать адрес и открыть заново",
-  "cardTaskCommitCreditChanged": "Задача или подключение к GitHub изменились. Запросите новое подтверждение.",
+  "cardTaskCommitCreditChanged": "Задача или подключение к GitHub изменились. Адрес не применён.",
   "cardTaskCommitCreditDecline": "Сохранить текущий адрес",
   "cardTaskCommitCreditScope": "Откройте задачу «{task}» заново, чтобы использовать приватный адрес вашего аккаунта GitHub для новых коммитов в ней.",
   "cardTaskCommitCreditTitle": "Использовать ваш адрес GitHub для коммитов?",

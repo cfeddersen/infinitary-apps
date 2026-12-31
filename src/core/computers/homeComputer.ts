@@ -15,6 +15,7 @@ import type { ProviderView } from "@shared/providers";
 import { CLAUDE_PROVIDER_ID, isOneActiveProvider, keepsOneAccount } from "@shared/providers";
 import type { QuotaSnapshotView, RoutingSettings } from "@shared/quota";
 import type { AntigravityMoved, LimitRefusal } from "@shared/signIns";
+import { gitHubCommitReading } from "@shared/taskCommitCredit";
 import { installClient, missingClients } from "../accounts/clientSetup";
 import type { AccountVault } from "../pi/accountVault";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
@@ -146,6 +147,7 @@ export function homeComputer(options: HomeComputerOptions): Computer {
         recheck: (accountId) => recheckCustomHere(options, accountId),
       },
       forges: {
+        commitCredit: (account) => gitHubCommitReading(options.forges.view().signIns, account),
         signIn: (host) => options.forges.signIn(host),
         signInBrowser: (input) => options.forges.signInWithBrowser(input),
         signInKey: (input) => options.forges.signInWithKey(input),

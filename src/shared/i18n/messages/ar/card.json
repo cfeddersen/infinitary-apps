@@ -1312,7 +1312,7 @@
   "cardTabStripLabel": "بطاقة المهمة",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "استخدام العنوان وإعادة الفتح",
-  "cardTaskCommitCreditChanged": "تغيّرت المهمة أو تغيّر اتصال GitHub. اطلب موافقة جديدة.",
+  "cardTaskCommitCreditChanged": "تغيّرت المهمة أو تغيّر اتصال GitHub. لم يُطبّق أي عنوان.",
   "cardTaskCommitCreditDecline": "الإبقاء على العنوان الحالي",
   "cardTaskCommitCreditScope": "أعد فتح «{task}» لاستخدام العنوان الخاص بحساب GitHub في الإيداعات الجديدة لهذه المهمة.",
   "cardTaskCommitCreditTitle": "هل تريد استخدام عنوان GitHub للإيداعات؟",

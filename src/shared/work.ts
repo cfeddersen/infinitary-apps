@@ -39,6 +39,7 @@ import {
   taskBrowserFrameSchema,
   taskBrowserHandleSchema,
 } from "./taskBrowser";
+import { taskGitHubCommitCreditSchema } from "./taskCommitCredit";
 import { toolObservationSchema } from "./toolCompletion";
 import { runbookSkillsUnstagedSchema } from "./unstagedRunbookSkills";
 import {
@@ -252,6 +253,7 @@ export type PlacedState = z.infer<typeof placedStateSchema>;
  * callbacks that ask the home.
  */
 export const placedSpecSchema = z.object({
+  githubCommitCredit: taskGitHubCommitCreditSchema.optional(),
   /** Home build identity only; each computer resolves its own source path. */
   homeSource: sourceIdentitySchema.optional(),
   /** Resolve the home’s saved speed before each request; eligibility stays on this computer. */

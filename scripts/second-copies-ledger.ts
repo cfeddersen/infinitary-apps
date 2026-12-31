@@ -73,9 +73,6 @@ export const LEDGER: Ledger = {
       stands("link", OUT_OF_REACH, 1),
     ],
     "src/core/orchestrator/crewmateCards.ts": [stands("owns", FILES_THERE, 3)],
-    "src/core/orchestrator/taskCommitCredit.ts": [
-      stands("owns", "the approval uses the home's connected GitHub identity and reopens the session the home holds; a computer running work uses its own connection", 1),
-    ],
     "src/core/orchestrator/crewRenewals.ts": [
       stands("owns", "a lane held after a run ended unexpectedly names the computer whose run it was", 1),
     ],
@@ -594,7 +591,6 @@ export const LEDGER: Ledger = {
         "src/core/orchestrator/startSettle.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/starts.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/taskClose.ts": [merges("copy-shape", 2)],
-        "src/core/orchestrator/taskCommitCredit.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/taskDrop.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/workflowEvidence.ts": [stands("one record", FOLDER_RECORD, 3)],
         "src/core/secrets/wiring.ts": [stands("one record", FOLDER_RECORD, 4)],

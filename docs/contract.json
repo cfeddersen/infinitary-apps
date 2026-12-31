@@ -244399,6 +244399,57 @@
                 "spec": {
                   "type": "object",
                   "properties": {
+                    "githubCommitCredit": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "identity": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200,
+                              "pattern": "^[^<>\\p{Cc}]+$"
+                            },
+                            "email": {
+                              "type": "string",
+                              "maxLength": 254,
+                              "format": "email",
+                              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "email"
+                          ]
+                        },
+                        "repoId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "computerId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "user",
+                        "identity",
+                        "repoId",
+                        "computerId"
+                      ]
+                    },
                     "homeSource": {
                       "type": "object",
                       "properties": {

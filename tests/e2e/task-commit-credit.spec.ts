@@ -1,16 +1,26 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { userInfo } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { joinHome } from "../../src/core/helper/join";
 import { CONTRIBUTION_WORDS } from "../../src/shared/contributions";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { scratchDir } from "../helpers/scratchDirs";
+import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
+import { startContributionForge } from "./contributionForge";
 import { startContributionWorld } from "./contributionWorld";
 import { cardBody } from "./frames";
-import { STUB_LOGIN } from "./githubStub";
+import { STUB_LOGIN, seedGitHubSignIn } from "./githubStub";
+import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
+import { type HelperRun, startHelper } from "./helperRun";
+import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
 import { type Scenario, SPAWN_PROMPT_MARKER, STEER_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, windowShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { isTaskRequest, sinceLastUser } from "./providerRequest";
 import { taskKey } from "./rails";
 import { cardSurface, showCard, shownCard } from "./stack";
+import { starterFor } from "./starters";
 import { focusOn, pressKey } from "./windowKeys";
 
 const TITLE = m.cardTaskCommitCreditTitle();
@@ -49,7 +59,9 @@ function scriptedContribution() {
             name: "bash",
             args: {
               command:
-                latestUserTail.includes(FOLLOW_UP) && title === CONTRIBUTION
+                (latestUserTail.includes(FOLLOW_UP) ||
+                  latestUserTail.includes(m.cardTaskCommitCreditDecline())) &&
+                title === CONTRIBUTION
                   ? `${readGit}; ${commit}`
                   : readGit,
               description: "Read Git attribution in the disposable task shell",
@@ -148,7 +160,7 @@ for (const approve of [true, false]) {
       await pressKey(choice, "Enter");
       await expect(shownCard(page, TITLE)).not.toBeVisible();
       await taskIdle(page, CONTRIBUTION);
-      await send(page, `${STEER_PROMPT_MARKER} ${CONTRIBUTION}: ${FOLLOW_UP}`);
+      if (approve) await send(page, `${STEER_PROMPT_MARKER} ${CONTRIBUTION}: ${FOLLOW_UP}`);
       const last = () => readings.get(CONTRIBUTION)?.find((line) => line.includes("CREDIT="));
       await expect.poll(last, { timeout: 45_000 }).toBeDefined();
       const after = last() ?? "";
@@ -171,3 +183,150 @@ for (const approve of [true, false]) {
     }
   });
 }
+
+const WORK_LOGIN = "octo-workshop";
+const WORK_PROFILE = { id: 2, login: WORK_LOGIN };
+const WORK_CREDIT = `${WORK_LOGIN} <2+${WORK_LOGIN}@users.noreply.github.com>`;
+const WORK_MODEL = starterFor("xai", "medium");
+
+function workModels(port: number): string {
+  const original = JSON.parse(mockModelsJson(port));
+  return JSON.stringify({
+    providers: {
+      ...original.providers,
+      xai: {
+        ...original.providers[MOCK_PROVIDER_ID],
+        models: [{ id: WORK_MODEL, name: "Mock Grok", input: ["text"] }],
+      },
+    },
+  });
+}
+
+function seedWorkModel(dataDir: string, port: number) {
+  const account = {
+    id: "acct_commit_credit",
+    providerId: "xai",
+    kind: "api_key" as const,
+    label: "Workshop",
+    enabled: true,
+    createdAt: 1,
+  };
+  seedAccountStore(dataDir, account.providerId, account.id);
+  seedAccountAuth(dataDir, account.providerId, account.id, {
+    xai: { type: "api_key", key: "disposable-key" },
+  });
+  seedAccountRegistry(dataDir, [account]);
+  mkdirSync(join(dataDir, "pi-base"), { recursive: true });
+  writeFileSync(join(dataDir, "pi-base", "models.json"), workModels(port));
+}
+
+// The captain chose coverage wherever tasks run. The same GitHub account has a newer
+// login on the worker, so the home’s older address cannot satisfy this journey.
+test("the approval uses the paired work computer’s own GitHub sign-in", async () => {
+  test.setTimeout(120_000);
+  const { script, readings } = scriptedContribution();
+  const world = await startContributionWorld(true, [script], workModels);
+  const workForge = await startContributionForge(WORK_PROFILE);
+  const env = {
+    ...workForge.env,
+    GIT_CONFIG_GLOBAL: join(world.homeDir, ".gitconfig"),
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_ALLOW_PROTOCOL: "file",
+    PI_OFFLINE: "1",
+  };
+  const previous = Object.entries(env).map(([key]) => [key, process.env[key]] as const);
+  let worker: HelperRun | undefined;
+  try {
+    const { app, page } = world.app;
+    const destination = CONTRIBUTION_WORDS.destinationTitle(world.repo.name);
+    await showCard(page, destination);
+    await shownCard(page, destination)
+      .getByRole("button", { name: CONTRIBUTION_WORDS.contribute, exact: true })
+      .click();
+    const port = world.app.mockProvider?.port;
+    if (!port) throw new Error("The stand-in model is not listening");
+    const dataDir = scratchDir("infinitary-credit-work-computer-");
+    seedWorkModel(dataDir, port);
+    seedGitHubSignIn(dataDir);
+    const invite = await page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
+    const joined = await joinHome({
+      text: invite.link,
+      dataDir,
+      io: { say: () => {}, ask: async () => "yes" },
+      device: { name: "Workshop Mac", user: { name: "builder", uid: userInfo().uid + 1000 } },
+      timeoutMs: 5_000,
+    });
+    if (!joined.ok) throw new Error(joined.reason);
+    Object.assign(process.env, env);
+    const started = startHelper({ dataDir, say: () => {}, retryMs: [50], log: () => {} });
+    if (!started.ok) throw new Error(started.reason);
+    worker = started.run;
+    await expect
+      .poll(() => worker?.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
+      .toBe("in-reach");
+    const deviceId = joined.grant.deviceId;
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            async (id) =>
+              (await window.infinitary.devices.signIns())
+                .find((row) => row.deviceId === id)
+                ?.signIns?.forges?.signIns.find((row) => row.host === "github.com")?.accountAddress
+                ?.email,
+            deviceId,
+          ),
+        { timeout: FIRST_CONTACT_TIMEOUT_MS },
+      )
+      .toBe(`2+${WORK_LOGIN}@users.noreply.github.com`);
+    await page.evaluate(
+      ({ repoId, deviceId }) => window.infinitary.devices.runsOn(repoId, deviceId),
+      { repoId: world.repo.id, deviceId },
+    );
+
+    await send(page, `${SPAWN_PROMPT_MARKER} ${CONTRIBUTION}`);
+    await expect.poll(() => readings.get(CONTRIBUTION)?.length, { timeout: 45_000 }).toBe(1);
+    await showCard(page, TITLE);
+    await expect(cardBody(page, TITLE).getByText(WORK_CREDIT, { exact: true })).toBeVisible();
+    const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
+    if (evidence && test.info().repeatEachIndex === 0) {
+      await app.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows()[0]?.setSize(960, 640),
+      );
+      await windowShot(page, join(evidence, "commit-credit-after-work-computer.png"));
+    }
+    const before = readings.get(CONTRIBUTION)?.[0] ?? "";
+    const choice = shownCard(page, TITLE).getByRole("button", {
+      name: m.cardTaskCommitCreditApprove(),
+      exact: true,
+    });
+    await focusOn(choice, { focusVisible: true });
+    await pressKey(choice, "Enter");
+    await expect(shownCard(page, TITLE)).not.toBeVisible();
+    await taskIdle(page, CONTRIBUTION);
+    await send(page, `${STEER_PROMPT_MARKER} ${CONTRIBUTION}: ${FOLLOW_UP}`);
+    const result = () => readings.get(CONTRIBUTION)?.find((line) => line.includes("CREDIT="));
+    await expect.poll(result, { timeout: 45_000 }).toBeDefined();
+    const after = result() ?? "";
+    expect(readingValue(after, "DIR")).toBe(readingValue(before, "DIR"));
+    expect(readingValue(after, "HEAD")).toBe(readingValue(before, "HEAD"));
+    expect(readingValue(after, "CONFIG")).toBe("contributor@example.invalid");
+    expect(readingValue(after, "CREDIT")).toBe(`${WORK_CREDIT} / ${WORK_CREDIT}`);
+    const home = await page.evaluate(async () =>
+      (await window.infinitary.forges.list()).signIns.find((row) => row.host === "github.com"),
+    );
+    expect(home?.accountAddress?.email).toBe(`2+${STUB_LOGIN}@users.noreply.github.com`);
+    expect(home?.commitIdentity).toBeNull();
+  } finally {
+    try {
+      await worker?.stop();
+      await workForge.close();
+    } finally {
+      for (const [key, value] of previous) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+      await world.close();
+    }
+  }
+});

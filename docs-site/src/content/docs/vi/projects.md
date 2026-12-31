@@ -97,7 +97,7 @@ Khi cả hai đều không đặt tên, các commit mới mang địa chỉ comm
 Trên GitHub Enterprise Server, địa chỉ đó có thể không liên kết với tài khoản của bạn.
 Việc này không thay đổi đăng nhập của bạn hay các commit trước đó.
 
-Nếu bạn đóng góp một lần trên GitHub ở máy tính của thuyền phó, hãy yêu cầu dùng địa chỉ riêng của tài khoản đã kết nối cho tác vụ đó.
+Khi đóng góp cho GitHub, hãy yêu cầu dùng địa chỉ riêng của tài khoản đã kết nối trên máy tính chạy tác vụ đó.
 Trên thẻ **Dùng địa chỉ commit GitHub của bạn?**, bấm **Dùng địa chỉ và mở lại** để dùng địa chỉ cho các commit mới của tác vụ, hoặc **Giữ địa chỉ hiện tại** để giữ nguyên tác vụ.
 Thao tác này không đổi **Commit với tên**, thiết lập Git hay các commit hiện có.
 

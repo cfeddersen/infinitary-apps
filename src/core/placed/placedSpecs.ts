@@ -1,3 +1,4 @@
+import { TASK_COMMIT_CREDIT } from "../connection/taskCommitCreditChange";
 /** What the home asks a computer that runs work to open, how a conversation there opens again, and what it confirmed it opened against what the home asked. */
 
 import type { CrewApproval } from "@shared/approvalMode";
@@ -300,6 +301,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     },
     instructions: spec.instructions.base,
     ...(spec.homeSource ? { homeSource: spec.homeSource } : {}),
+    ...(spec.githubCommitCredit && takes.listsChange(deviceId, TASK_COMMIT_CREDIT)
+      ? { githubCommitCredit: spec.githubCommitCredit }
+      : {}),
     ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
     ...(spec.runbooks
       ? { runbooks: runbooksThere(spec.runbooks, takes.listsChange(deviceId, PROJECT_RUNBOOKS)) }

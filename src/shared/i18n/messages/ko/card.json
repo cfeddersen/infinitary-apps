@@ -1037,7 +1037,7 @@
   "cardTabStripLabel": "작업 카드",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "주소를 사용해 다시 열기",
-  "cardTaskCommitCreditChanged": "작업 또는 GitHub 연결이 변경되었습니다. 다시 승인을 요청하세요.",
+  "cardTaskCommitCreditChanged": "작업 또는 GitHub 연결이 바뀌었어요. 주소는 적용되지 않았어요.",
   "cardTaskCommitCreditDecline": "현재 주소 유지",
   "cardTaskCommitCreditScope": "“{task}”을 다시 열어 이 작업의 새 커밋에 GitHub 계정의 비공개 주소를 사용합니다.",
   "cardTaskCommitCreditTitle": "GitHub 커밋 주소를 사용할까요?",

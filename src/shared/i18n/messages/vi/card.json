@@ -1037,7 +1037,7 @@
   "cardTabStripLabel": "Thẻ tác vụ",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "Dùng địa chỉ và mở lại",
-  "cardTaskCommitCreditChanged": "Tác vụ hoặc kết nối GitHub đã thay đổi. Hãy yêu cầu phê duyệt lại.",
+  "cardTaskCommitCreditChanged": "Tác vụ hoặc kết nối GitHub đã thay đổi. Không có địa chỉ nào được áp dụng.",
   "cardTaskCommitCreditDecline": "Giữ địa chỉ hiện tại",
   "cardTaskCommitCreditScope": "Mở lại “{task}” và dùng địa chỉ riêng của tài khoản GitHub cho các commit mới của tác vụ này.",
   "cardTaskCommitCreditTitle": "Dùng địa chỉ commit GitHub của bạn?",

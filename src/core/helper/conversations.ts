@@ -4,10 +4,12 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { signInServingProject } from "@shared/forgeAccounts";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf } from "@shared/i18n/said";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
+import { matchingGitHubCommitIdentity } from "@shared/taskCommitCredit";
 import type { PlacedSpec } from "@shared/work";
 import type { Questions } from "../../../worker-environments/drivers/container/runtimes.ts";
 import { checkMissingLogin } from "../accounts/loginMissing";
@@ -469,12 +471,17 @@ export async function startConversations(options: {
     tasks,
     copies,
     ...(options.load ? { stayBegan: options.load.beganStay.bind(options.load) } : {}),
-    commitName: async (cwd, taskId) =>
-      sessionCommitName(
-        cwd,
-        { taskId },
-        accountCommitNames(forgeStore, await copies.accountOfTask(taskId)),
-      ),
+    commitName: async (cwd, taskId, credit) => {
+      const account = await copies.accountOfTask(taskId);
+      return sessionCommitName(cwd, { taskId }, accountCommitNames(forgeStore, account), (host) => {
+        if (!credit || host !== "github.com") return undefined;
+        const key = signInServingProject({ host, account }, forgeStore.accounts(host));
+        const current = key ? forgeStore.facts(key) : undefined;
+        return current && current !== "unreadable" && current.user && current.address
+          ? matchingGitHubCommitIdentity(credit, { user: current.user, identity: current.address })
+          : undefined;
+      });
+    },
     secretRunsDir,
     ...(options.commandFolders ? { commandFolders: options.commandFolders } : {}),
     personal,

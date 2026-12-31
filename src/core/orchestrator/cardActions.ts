@@ -1260,11 +1260,14 @@ export class CardActions {
       // A reviewer's Review finding card (INF-4338's direction D): the
       // choice is the builder's to act on, with no first mate turn between.
       this.reviewChoice(card, card.taskId, hand, choice, kept);
-    } else if (card.taskId && !closedAnswer && card.author !== "host") {
+    } else if (
+      card.taskId &&
+      !closedAnswer &&
+      (card.author !== "host" || (chosen.declines && this.core.hostOps.taskCommitCredit.owns(card)))
+    ) {
       // The action round-trip: a declared choice on a crewmate's card
-      // reaches its still-running session as a steering message. A host
-      // card's choice with no effect only closes that card. The minus
-      // instead keeps it pending.
+      // reaches its still-running session as a steering message. The task
+      // asking for commit credit also needs its decline to carry on.
       this.stopAdvice(card);
       this.steerChoice(card.taskId, card, hand, choice, undefined, kept, undefined, stillAsks);
     } else tellFirstmate();

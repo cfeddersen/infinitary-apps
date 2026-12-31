@@ -18,6 +18,7 @@ import { PLACED_COPY_CHUNK_BYTES, placedCardAnswerSchema, placedSecretsSchema } 
 import { toolTextSchema, WORK_TOOL_REQUESTS, type WorkToolChannel } from "@shared/workTools";
 import { appTool } from "../axi/appToolWords";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { TASK_COMMIT_CREDIT } from "../connection/taskCommitCreditChange";
 import type { ProtectedPlaces } from "../files/fileReach";
 import { filesAskedOfHome, type TaskFiles } from "../files/taskFiles";
 import { PLACED_RELEASE_FILE_REFUSAL } from "../forge";
@@ -659,10 +660,10 @@ export function toolCallbacks(
       return words("inf:work:open-change", [input], signal);
     },
     onCheckChange: (input, signal) => {
-      if (input?.commitCredit)
+      if (input?.commitCredit && !listsChange(options.homeChanges?.() ?? null, TASK_COMMIT_CREDIT))
         return Promise.resolve(
           // i18n-exempt: the change command answers the crewmate in English
-          "Commit credit is available only for a task running on the first mate’s computer.",
+          "Update Infinitary on the first mate’s computer before asking for task commit credit. No approval was offered.",
         );
       const repair = input?.conflictRepair;
       const wire = repair

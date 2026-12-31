@@ -382,17 +382,6 @@ export class ForgeSignIns {
     options.cli?.onFound?.(() => this.pushView());
   }
 
-  privateGitHubCommitIdentity(account: string | null | undefined) {
-    const key = this.keyServing({ host: "github.com", account });
-    const signIn = key ? this.options.store.readable(key) : undefined;
-    if (!signIn?.address || !signIn.user) return undefined;
-    return {
-      user: signIn.user,
-      revision: commitIdentityRevision(signIn),
-      identity: signIn.address,
-    };
-  }
-
   commitNames(key: string): HostCommitNames {
     return this.options.store.commitNames(key);
   }

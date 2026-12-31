@@ -1037,7 +1037,7 @@
   "cardTabStripLabel": "タスクカード",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "アドレスを使って再開",
-  "cardTaskCommitCreditChanged": "タスクまたは GitHub 接続が変更されました。もう一度承認を求めてください。",
+  "cardTaskCommitCreditChanged": "タスクまたは GitHub 接続が変わりました。アドレスは適用されていません。",
   "cardTaskCommitCreditDecline": "現在のアドレスを維持",
   "cardTaskCommitCreditScope": "「{task}」を再開し、このタスクの新しいコミットに GitHub アカウントの非公開アドレスを使います。",
   "cardTaskCommitCreditTitle": "GitHub のコミット用アドレスを使いますか？",

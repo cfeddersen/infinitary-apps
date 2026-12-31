@@ -772,8 +772,6 @@ function appearanceFor(appearance: unknown, unread: readonly string[]): unknown 
   return grouped;
 }
 
-export const TASK_COMMIT_CREDIT = contractChange("task-commit-credit");
-
 export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");
 export const FSEVENTSD_AUTO_RESTART = contractChange("fseventsd-auto-restart");
 

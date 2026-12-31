@@ -4,6 +4,7 @@ import { UseOnLeftOut } from "@shared/accountUseOn";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import * as m from "@shared/i18n/messages.generated";
 import { NO_POLICY } from "@shared/managedPolicy";
+import { sameTaskGitHubCredit } from "@shared/taskCommitCredit";
 import type { PlacedEvent, PlacedSpec, PlacedState, WorkOrderResponse } from "@shared/work";
 import { heldCommandTool, READER_RECORD_REFUSALS } from "../axi/crewCommandTool";
 import { splitAppCommands } from "../axi/servedAppCommands";
@@ -188,7 +189,11 @@ export class SessionHostOpen {
       // Read before the personal copy and the granted commands: it fails
       // closed, and only a failed factory.open below releases the personal
       // copy's reader.
-      const commitName = await this.options.commitName?.(folders.work, held.task);
+      const commitName = await this.options.commitName?.(
+        folders.work,
+        held.task,
+        spec.githubCommitCredit,
+      );
       const instructions = `${spec.instructions}\n${sourceFacts}`;
       // This computer's own policy adds to what the home read for the task:
       // with personal resources off here, neither the kept copy nor this
@@ -546,6 +551,7 @@ export class SessionHostOpen {
           (this.options.accounts !== undefined &&
             spec.binding.accountId !== undefined &&
             spec.binding.accountId !== held.account))) ||
+      !sameTaskGitHubCredit(held.spec?.githubCommitCredit, spec.githubCommitCredit) ||
       !sameNames(opened.tools, spec.tools) ||
       opened.instructions !== spec.instructions ||
       opened.sourceContext !== sourceFacts ||

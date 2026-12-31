@@ -10,7 +10,11 @@ import { launchApp } from "./launch";
 import type { Scenario } from "./mockProvider";
 
 /** One isolated contributor, a public-looking upstream and a real local fork, with no real sign-ins. */
-export async function startContributionWorld(imported = false, scenarios: Scenario[] = []) {
+export async function startContributionWorld(
+  imported = false,
+  scenarios: Scenario[] = [],
+  modelsJson?: (port: number) => string,
+) {
   const root = scratchDir("infinitary-fork-journey-");
   const homeDir = scratchDir("infinitary-fork-home-");
   const userDataDir = scratchDir("infinitary-fork-app-");
@@ -43,6 +47,7 @@ export async function startContributionWorld(imported = false, scenarios: Scenar
   const app = await launchApp({
     withMockProvider: true,
     scenarios,
+    ...(modelsJson ? { modelsJson } : {}),
     userDataDir,
     homeDir,
     env: { ...forge.env, GIT_CONFIG_GLOBAL: join(homeDir, ".gitconfig"), GIT_CONFIG_NOSYSTEM: "1" },

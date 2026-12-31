@@ -1147,7 +1147,7 @@
   "cardTabStripLabel": "Tarjeta de la tarea",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "Usar la dirección y volver a abrir",
-  "cardTaskCommitCreditChanged": "La tarea o la conexión con GitHub ha cambiado. Pide una nueva aprobación.",
+  "cardTaskCommitCreditChanged": "La tarea o la conexión de GitHub cambió. No se aplicó ninguna dirección.",
   "cardTaskCommitCreditDecline": "Conservar la dirección actual",
   "cardTaskCommitCreditScope": "Vuelve a abrir «{task}» con la dirección privada de tu cuenta de GitHub para los nuevos commits de esta tarea.",
   "cardTaskCommitCreditTitle": "¿Usar tu dirección de GitHub para los commits?",

@@ -447,6 +447,7 @@ and a press with a reader row's From now on ticked,
 which grant beyond this card;
 a merge past the branch rules;
 a Run in Terminal step;
+Use address and reopen, which applies the connected GitHub identity to the task’s later sessions beyond the call;
 Keep and Bring into Secrets,
 which take typed values;
 and any open other than a task's browser,

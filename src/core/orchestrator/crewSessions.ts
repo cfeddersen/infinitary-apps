@@ -17,6 +17,7 @@ import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { isFolderRepair } from "@shared/routingPolicy";
 import { savedRunsIn } from "@shared/runsIn";
 import { type StayActor, StayRefused } from "@shared/stayDoors";
+import { creditForTaskPlacement } from "@shared/taskCommitCredit";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderSavedAppToolMentions } from "../axi/appToolWords";
 import {
@@ -338,6 +339,13 @@ export class CrewSessions {
     // A reader runs no command, so nothing of it needs a container.
     const runsIn = savedRunsIn(this.core.options.tasks.get(task.id)?.runsIn);
     if (runsIn && !spec.fenced) spec.runsIn = runsIn;
+    const record = this.core.options.tasks.get(task.id);
+    const credit = creditForTaskPlacement(
+      record?.shape?.github_commit_credit,
+      record?.repoId,
+      record?.deviceId,
+    );
+    if (credit) spec.githubCommitCredit = credit;
     // A computer that runs work resolves its own (`SessionHost`); a fenced
     // session has no shell to commit from.
     const commitName = this.core.options.commitName;

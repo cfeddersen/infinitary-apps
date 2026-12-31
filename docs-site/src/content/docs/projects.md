@@ -97,7 +97,7 @@ When neither names anyone, new commits carry the private commit address GitHub o
 On a GitHub Enterprise Server that address may not link to your account.
 This changes neither your sign-in nor past commits.
 
-For one GitHub contribution on the computer where your first mate lives, ask to use your connected account’s private commit address for that task.
+For one GitHub contribution, ask to use the private address of the account connected on the computer running that task.
 On **Use your GitHub commit address?**, press **Use address and reopen** to use it for new commits in that task, or **Keep current address** to leave the task as it is.
 This does not change **Commits as**, Git’s settings, or existing commits.
 

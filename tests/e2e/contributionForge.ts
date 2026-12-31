@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { STUB_LOGIN, startGitHubStub } from "./githubStub";
 
 /** Host-owned fork facts for the contribution journey, beside the shared ordinary forge. */
-export async function startContributionForge() {
+export async function startContributionForge(user = { id: 2, login: STUB_LOGIN }) {
   const base = await startGitHubStub();
   const upstream = {
     id: 101,
@@ -15,8 +15,6 @@ export async function startContributionForge() {
     private: false,
     visibility: "public",
   };
-  // Match the disposable sign-in fixture's identity, rather than another account.
-  const user = { id: 2, login: STUB_LOGIN };
   const fork = {
     ...upstream,
     id: 102,

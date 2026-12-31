@@ -42,13 +42,15 @@ An unreadable explicit identity stops session startup instead of substituting an
 Signing out or switching accounts on the same host removes the saved identity; renewing or signing in again to the same verified account keeps it, but a new sign-in invalidates outstanding editor saves.
 The choice changes neither authentication nor existing commits, running shells, batch credit or merge commits made by the host.
 
-For a started github.com change on the first mate’s computer, the crewmate can ask for the connected account’s private commit address with `infinitary-change-axi check --commit-credit`.
+For a started github.com change, the crewmate can ask for the private commit address of the account connected on the computer running the task with `infinitary-change-axi check --commit-credit`.
 The app’s card shows the name and address and asks whether to reopen the task with them.
 Only the approval button applies the address, and only to that task’s new sessions.
-An approval during a turn reopens the conversation at its end; declining keeps the current session and identity.
+An approval during a turn reopens the conversation at its end; declining tells the task to carry on in the current session, with the current identity.
 The app keeps the task’s branch, conversation, existing commits, and Commits as setting.
 It rechecks the project, working placement, and sign-in before accepting the offer; an account or address change does not carry the approval to a different identity.
-A worker computer uses its own connection, so it does not receive the first mate’s task approval.
+If an offer is out of date, the app updates the card for a fresh choice, or withdraws it and tells the crewmate if it cannot offer the address anymore.
+The approval stays with that task and computer; it does not apply on a different computer or to a different connected account.
+An older work computer that does not read task commit credit needs an app update before the approval is available.
 GitHub CLI connections do not have a private address on file and cannot use this action.
 
 A crewmate session's commits carry,

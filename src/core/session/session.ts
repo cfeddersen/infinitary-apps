@@ -273,6 +273,7 @@ export type PersistentAsk = NonNullable<z.infer<typeof persistentAskSchema>> | u
 export type { PersistentSelection };
 
 export type SessionSpec = {
+  githubCommitCredit?: import("@shared/taskCommitCredit").TaskGitHubCommitCredit;
   homeSource?: SourceIdentity;
   /**
    * The machine the session runs on (D-11): "local" for this Mac, or a

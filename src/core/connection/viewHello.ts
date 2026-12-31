@@ -79,7 +79,6 @@ import {
   SIZES_BELOW_100,
   SMALLER_SIZES,
   SYSTEM_PACKAGE_HELLO,
-  TASK_COMMIT_CREDIT,
   THEME_LOOKS,
   THEME_LOOKS_UNREAD,
   THREAD_LINE_SAID,
@@ -92,6 +91,7 @@ import {
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
 import { DEVICE_ABILITIES_CHANGE } from "./controlOff";
+import { TASK_COMMIT_CREDIT } from "./taskCommitCreditChange";
 
 /**
  * The additions major 16 folded in that a home and a view still check of

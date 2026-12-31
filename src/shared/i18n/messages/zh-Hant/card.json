@@ -1037,7 +1037,7 @@
   "cardTabStripLabel": "任務卡片",
   "cardTaskCommitCreditAddress": "{name} <{email}>",
   "cardTaskCommitCreditApprove": "使用此地址並重新開啟",
-  "cardTaskCommitCreditChanged": "任務或 GitHub 連線已變更。請重新請求核准。",
+  "cardTaskCommitCreditChanged": "任務或 GitHub 連線已變更。未套用任何地址。",
   "cardTaskCommitCreditDecline": "保留目前地址",
   "cardTaskCommitCreditScope": "重新開啟「{task}」，並為這項任務的新提交使用你的 GitHub 帳號的私人地址。",
   "cardTaskCommitCreditTitle": "使用你的 GitHub 提交地址？",
