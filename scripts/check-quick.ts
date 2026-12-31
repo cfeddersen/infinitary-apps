@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { taskRemoteName } from "../src/core/workspace/taskRemoteName.ts";
 import { biomeStep, changeBase, quickCheckLanes, runStep, sideBySide, type Step } from "./check-changed.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
 import { HOST_MODULES } from "./phone-card-modules.ts";
@@ -117,40 +116,9 @@ const git = (...args: string[]) =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 const paths = (...args: string[]) => git(...args, "-z").split("\0").filter(Boolean);
 
-export function quickCheckBase(cwd?: string): ReturnType<typeof changeBase> & { mainRef?: string } {
-  const read = (...args: string[]) => {
-    try {
-      return execFileSync("git", args, {
-        cwd,
-        encoding: "utf8",
-        env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
-        stdio: ["ignore", "pipe", "pipe"],
-        timeout: 10_000,
-      }).trim();
-    } catch {
-      return "";
-    }
-  };
-  const branch = read("branch", "--show-current");
-  const remote = branch && read("config", "--get", `branch.${branch}.remote`);
-  if (!branch || remote !== taskRemoteName(branch)) return changeBase(cwd);
-
-  const prefix = `refs/remotes/${remote}/`;
-  const trackedHead = read("symbolic-ref", "--quiet", `${prefix}HEAD`);
-  // Older Git fetches the branch without recording the remote's HEAD. Ask without fetching or writing it.
-  const declared = trackedHead ? undefined : /^ref: refs\/heads\/(\S+)\s+HEAD$/m.exec(
-    read("ls-remote", "--symref", "--", remote, "HEAD"),
-  )?.[1];
-  const mainRef = trackedHead || (declared && `${prefix}${declared}`);
-  if (!mainRef?.startsWith(prefix) || !read("rev-parse", "--verify", `${mainRef}^{commit}`)) {
-    throw new Error(`Cannot read the default-branch tracking ref for ${remote}. Run git fetch for this branch and try again.`);
-  }
-  return { ...changeBase(cwd, mainRef), mainRef };
-}
-
 async function main(): Promise<number> {
   const started = Date.now();
-  const { base, mainRef, unread } = quickCheckBase();
+  const { base, mainRef, unread } = changeBase();
   if (unread) console.log(`check:quick: could not list origin's batch and practice versions (${unread})`);
   // A deleted file or a rename's old path changes what a generator reads too.
   const touched = [...new Set([

@@ -1,7 +1,8 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { checkSteps, quickCheckBase } from "../scripts/check-quick.ts";
+import { baseRef, changeBase } from "../scripts/check-changed.ts";
+import { checkSteps } from "../scripts/check-quick.ts";
 import { batchedProject } from "./helpers/batchedProject.ts";
 
 function contributionWorktree() {
@@ -25,7 +26,7 @@ function contributionWorktree() {
   return { base, cwd, branch, main, remote, work, prefix: `refs/remotes/${remote}/`, upstream };
 }
 
-describe("the quick gate in a contribution worktree", () => {
+describe("the shared check base in a contribution worktree", () => {
   it.each(["cached", "declared"] as const)(
     "uses the %s default branch without changing refs",
     (headSource) => {
@@ -38,7 +39,7 @@ describe("the quick gate in a contribution worktree", () => {
       const refs = () => work("for-each-ref", "--format=%(refname) %(objectname) %(symref)");
       const before = refs();
 
-      const read = quickCheckBase(cwd);
+      const read = changeBase(cwd);
       expect(read).toEqual({ base, mainRef });
       expect(work("diff", "--name-only", read.base)).toBe("src/core/contribution.ts");
       expect(refs()).toBe(before);
@@ -58,25 +59,31 @@ describe("the quick gate in a contribution worktree", () => {
     },
   );
 
+  it("uses the task default for the merge-base-only readers too", () => {
+    const { base, cwd, prefix, work } = contributionWorktree();
+    work("symbolic-ref", `${prefix}HEAD`, `${prefix}trunk`);
+    expect(baseRef(cwd)).toBe(base);
+  });
+
   it("refuses a missing task tracking ref rather than checking against stale origin", () => {
     const { cwd, prefix, work } = contributionWorktree();
     work("update-ref", "-d", `${prefix}trunk`);
-    expect(() => quickCheckBase(cwd)).toThrow(/Cannot read the default-branch tracking ref/);
+    expect(() => changeBase(cwd)).toThrow(/Cannot read the default-branch tracking ref/);
   });
 });
 
-describe("the quick gate without a saved task remote", () => {
+describe("the shared check base without a saved task remote", () => {
   it("keeps origin as the base for a branch tracking a contributor's fork", () => {
     const { cwd, branch, main, upstream, work } = contributionWorktree();
     work("remote", "add", "fork", upstream);
     work("fetch", "-q", "fork");
     work("config", `branch.${branch}.remote`, "fork");
-    expect(quickCheckBase(cwd)).toEqual({ base: main });
+    expect(changeBase(cwd)).toEqual({ base: main });
   });
 
   it("keeps origin as the base when a fork pull request tracks a remote URL", () => {
     const { cwd, branch, main, upstream, work } = contributionWorktree();
     work("config", `branch.${branch}.remote`, pathToFileURL(upstream).href);
-    expect(quickCheckBase(cwd)).toEqual({ base: main });
+    expect(changeBase(cwd)).toEqual({ base: main });
   });
 });
