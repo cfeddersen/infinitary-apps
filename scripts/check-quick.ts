@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { taskRemoteName } from "../src/core/workspace/taskRemoteName.ts";
 import { biomeStep, changeBase, quickCheckLanes, runStep, sideBySide, type Step } from "./check-changed.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
 import { HOST_MODULES } from "./phone-card-modules.ts";
@@ -132,7 +133,7 @@ export function quickCheckBase(cwd?: string): ReturnType<typeof changeBase> & { 
   };
   const branch = read("branch", "--show-current");
   const remote = branch && read("config", "--get", `branch.${branch}.remote`);
-  if (!remote || remote === "origin" || remote === ".") return changeBase(cwd);
+  if (!branch || remote !== taskRemoteName(branch)) return changeBase(cwd);
 
   const prefix = `refs/remotes/${remote}/`;
   const trackedHead = read("symbolic-ref", "--quiet", `${prefix}HEAD`);

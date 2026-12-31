@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { checkSteps, quickCheckBase } from "../scripts/check-quick.ts";
 import { batchedProject } from "./helpers/batchedProject.ts";
@@ -21,10 +22,9 @@ function contributionWorktree() {
   work("config", `branch.${branch}.remote`, remote);
   work("config", `branch.${branch}.merge`, `refs/heads/${branch}`);
   work("fetch", "-q");
-  return { base, cwd, remote, work, prefix: `refs/remotes/${remote}/`, upstream };
+  return { base, cwd, branch, main, remote, work, prefix: `refs/remotes/${remote}/`, upstream };
 }
 
-// The contribution quick-gate fix keeps files already on the task's upstream out of its diff.
 describe("the quick gate in a contribution worktree", () => {
   it.each(["cached", "declared"] as const)(
     "uses the %s default branch without changing refs",
@@ -62,5 +62,21 @@ describe("the quick gate in a contribution worktree", () => {
     const { cwd, prefix, work } = contributionWorktree();
     work("update-ref", "-d", `${prefix}trunk`);
     expect(() => quickCheckBase(cwd)).toThrow(/Cannot read the default-branch tracking ref/);
+  });
+});
+
+describe("the quick gate without a saved task remote", () => {
+  it("keeps origin as the base for a branch tracking a contributor's fork", () => {
+    const { cwd, branch, main, upstream, work } = contributionWorktree();
+    work("remote", "add", "fork", upstream);
+    work("fetch", "-q", "fork");
+    work("config", `branch.${branch}.remote`, "fork");
+    expect(quickCheckBase(cwd)).toEqual({ base: main });
+  });
+
+  it("keeps origin as the base when a fork pull request tracks a remote URL", () => {
+    const { cwd, branch, main, upstream, work } = contributionWorktree();
+    work("config", `branch.${branch}.remote`, pathToFileURL(upstream).href);
+    expect(quickCheckBase(cwd)).toEqual({ base: main });
   });
 });
