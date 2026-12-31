@@ -34,6 +34,14 @@ const SET: { [K in keyof SessionSpec]?: Partial<HeldSpec> } = {
     },
   },
   binding: { binding: { backend: "pi", accountId: "acct_codex" } as HeldSpec["binding"] },
+  githubCommitCredit: {
+    githubCommitCredit: {
+      computerId: "mac-mini",
+      repoId: "meter-docs",
+      user: "84215",
+      identity: { name: "Casey Meter", email: "84215+casey-meter@users.noreply.github.com" },
+    },
+  },
   model: { model: STARTER },
   speed: { speed: { requested: () => "fast", record: () => undefined } },
   persistent: {
@@ -134,6 +142,18 @@ it("sends every SessionSpec field the coverage map names carried in the open a c
     );
     expect(moved, `${field} reaches ${specKeys.join(" or ")}`).not.toEqual([]);
   }
+});
+
+it("does not send task commit credit to a computer that cannot read it", () => {
+  const held = { ...BASE, ...SET.githubCommitCredit };
+  const older = {
+    ...THERE,
+    takes: {
+      ...TAKES_ALL,
+      listsChange: (_: string, change: string) => change !== "task-commit-credit",
+    },
+  };
+  expect(askedSpec("pi", held, older).githubCommitCredit).toBeUndefined();
 });
 
 it("sends a reader's fence to a computer that lists fenced-reader, and refuses any other", () => {

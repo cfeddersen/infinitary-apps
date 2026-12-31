@@ -651,6 +651,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/forge/gitEndpoint/gitEndpoint.integration.test.ts` | real git and Git LFS, each git on the computer, through the app's git endpoint to `git http-backend` and a Git LFS stand-in on local ports | 15 s (Mac fastest 2.4 s, the Git LFS case with the key every child carries) |
 | `src/core/workspace/repoRegistry.test.ts` | real git, at the run's own priority | 5 s default |
 | `src/core/workspace/commitName.test.ts` | real git, at the run's own priority | 5 s default |
+| `src/core/helper/taskCommitCreditSessions.test.ts` | real git reads in the shell of a task that changes placement or receives a stale address from home, at the run's own priority | 5 s default |
 | `src/core/workspace/projectContributions.test.ts` | disposable upstream and fork repositories, real fetch and branch pushes at the run's own priority | 15 s (Linux batch fastest of six runs 2.4 s, a prepared task kept on a detached checkout) |
 | `src/core/forge/signIns.test.ts` | the app's git sign-in helper script | 5 s default |
 | `src/core/pi/personalizeTool.test.ts` | real git | 5 s default |

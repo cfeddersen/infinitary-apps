@@ -716,6 +716,7 @@
         "!src/core/placed/placedMoveCrossing.test.ts",
         "!src/core/helper/workingCopies.test.ts",
         "!src/core/helper/projectAccount.integration.test.ts",
+        "!src/core/helper/taskCommitCreditSessions.test.ts",
         "!src/core/folderMove/copy.test.ts",
         "!src/core/folderMove/move.test.ts",
         "!src/core/folderMove/takeOver.integration.test.ts",

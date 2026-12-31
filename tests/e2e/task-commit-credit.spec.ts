@@ -220,8 +220,7 @@ function seedWorkModel(dataDir: string, port: number) {
   writeFileSync(join(dataDir, "pi-base", "models.json"), workModels(port));
 }
 
-// The captain chose coverage wherever tasks run. The same GitHub account has a newer
-// login on the worker, so the home’s older address cannot satisfy this journey.
+// The worker’s newer login for the same GitHub account makes the home’s older address distinguishable.
 test("the approval uses the paired work computer’s own GitHub sign-in", async () => {
   test.setTimeout(120_000);
   const { script, readings } = scriptedContribution();
