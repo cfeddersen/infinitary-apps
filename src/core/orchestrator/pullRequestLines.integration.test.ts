@@ -270,6 +270,42 @@ it("keeps the pull request target on both reads of a change on a paired computer
   }
 });
 
+// Upstream review: an existing merge card keeps its saved count across an update.
+it("keeps a legacy count while offline and records the target after reconnecting", async () => {
+  const change = await meterChange("main");
+  change.tasks.placement.setDevice(taskId, deviceId);
+  const base = await git(change.repoDir, ["rev-parse", "main"]);
+  change.target("main");
+  seedDelivery(change.tasks, taskId, {
+    changeLines: { head: change.headSha, base, added: 4, deleted: 1, at: 1 },
+  });
+  expect(change.lineReader()()).toBe("+4 −1");
+
+  const { machines, orders, revise, stop } = await pairMeter(
+    change,
+    ["working-branch-prepare"],
+    "main",
+  );
+  try {
+    change.lineReader(machines)();
+    await expect(revise.mock.results[0]?.value).resolves.toMatchObject({
+      headSha: change.headSha,
+      changeLines: { added: 4, deleted: 1 },
+    });
+    await expect
+      .poll(() => change.tasks.get(taskId)?.delivery?.changeLines)
+      .toMatchObject({
+        head: change.headSha,
+        targetBranch: "main",
+        added: 4,
+        deleted: 1,
+      });
+    expect(orders[0]).toMatchObject({ workingBranch: "main", freshReading: true });
+  } finally {
+    await stop();
+  }
+});
+
 // Independent review: an old computer can still count a request to the known default.
 it("lets an older computer count the known default without guessing at another target", async () => {
   const change = await meterChange("main");

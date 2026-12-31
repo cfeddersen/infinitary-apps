@@ -93,7 +93,7 @@ import { changeCountFrom } from "../batches/countFrom";
 import { recordSections } from "../forge/recordSections";
 import type { EmittedCardInput } from "../session/tools";
 import { currentChange, currentReceipt, mergingClose } from "../storage/changeProjection";
-import { offeredChangeLines } from "../storage/offeredChangeLines";
+import { measuredChangeLines, offeredChangeLines } from "../storage/offeredChangeLines";
 import type { RunWatch, TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { crewFilingStateOf } from "../tasks/queueWait";
 import { TaskService } from "../tasks/taskService";
@@ -1287,27 +1287,39 @@ export class SettleFacts {
         ? changeCountFrom(batch, record.id, offered)
         : { bases: [], ownEarlier: [] };
       const startedOn = this.options.tasks.graph.startedOn(record)?.head;
+      const machines = this.options.machines;
+      const ask = (machine: string) => {
+        const request = [machine, record.id, offered, startedOn] as const;
+        if (targetBranch)
+          return machines?.revision(
+            ...request,
+            batchBases.length ? batchBases : undefined,
+            measuredChangeLines(record.delivery) ? undefined : true,
+            undefined,
+            undefined,
+            ownEarlier.length ? ownEarlier : undefined,
+            targetBranch,
+          );
+        if (ownEarlier.length)
+          return machines?.revision(
+            ...request,
+            batchBases,
+            undefined,
+            undefined,
+            undefined,
+            ownEarlier,
+          );
+        if (batchBases.length) return machines?.revision(...request, batchBases);
+        return machines?.revision(...request);
+      };
       const there = deviceId
-        ? await this.options.machines
-            ?.revision(
-              deviceId,
-              record.id,
-              offered,
-              startedOn,
-              batchBases,
-              targetBranch && !offeredChangeLines(record.delivery) ? true : undefined,
-              undefined,
-              undefined,
-              ownEarlier,
-              targetBranch,
-            )
-            .then((reading) => ({ machine: deviceId, reading }))
+        ? await ask(deviceId)?.then((reading) => ({ machine: deviceId, reading }))
         : undefined;
       const head = deviceId
         ? there?.reading.headSha
         : (offered ?? (await workspace.branchHead(repoDir, branch as string)));
       if (!head || (offered && offered !== head)) return;
-      const refreshTarget = !offeredChangeLines(record.delivery, head);
+      const refreshTarget = !measuredChangeLines(record.delivery, head);
       const reading = await ownChangeLines(this.options, record, {
         head,
         batchBases,
@@ -1328,7 +1340,7 @@ export class SettleFacts {
       if (!reading) return;
       const current = this.options.tasks.get(record.id);
       if (!current || moved(current)) return;
-      const kept = offeredChangeLines(current.delivery, head);
+      const kept = measuredChangeLines(current.delivery, head);
       if (
         kept &&
         kept.base === reading.base &&
@@ -1350,7 +1362,7 @@ export class SettleFacts {
       });
     })()
       .catch(() => {
-        // An unreadable change keeps no reading: the strip shows no Lines cell.
+        // A failed read leaves the last saved reading in place.
       })
       .finally(() => {
         this.readingLines.delete(record.id);
