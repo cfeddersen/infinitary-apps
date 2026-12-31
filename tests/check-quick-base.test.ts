@@ -47,6 +47,7 @@ describe("the quick gate in a contribution worktree", () => {
       expect(steps.find(({ label }) => label === "size headroom")?.args).toEqual([
         "scripts/file-sizes.ts",
         "--headroom",
+        "--base",
         base,
       ]);
       expect(steps.find(({ label }) => label === "release note")?.args).toEqual([
