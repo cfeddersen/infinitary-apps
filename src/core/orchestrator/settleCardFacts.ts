@@ -1295,7 +1295,7 @@ export class SettleFacts {
               offered,
               startedOn,
               batchBases,
-              undefined,
+              targetBranch && !offeredChangeLines(record.delivery) ? true : undefined,
               undefined,
               undefined,
               ownEarlier,
@@ -1307,6 +1307,7 @@ export class SettleFacts {
         ? there?.reading.headSha
         : (offered ?? (await workspace.branchHead(repoDir, branch as string)));
       if (!head || (offered && offered !== head)) return;
+      const refreshTarget = !offeredChangeLines(record.delivery, head);
       const reading = await ownChangeLines(this.options, record, {
         head,
         batchBases,
@@ -1315,8 +1316,12 @@ export class SettleFacts {
           ? { there, targetBranch }
           : {
               defaultBranch: targetBranch
-                ? ((await workspace.routedReviewBase(repoDir, branch, targetBranch)) ??
-                  (await workspace.workingReviewBase(repoDir, targetBranch, false)))
+                ? ((await workspace.routedReviewBase(
+                    repoDir,
+                    branch,
+                    targetBranch,
+                    refreshTarget,
+                  )) ?? (await workspace.workingReviewBase(repoDir, targetBranch, refreshTarget)))
                 : await workspace.taskReviewBase(repoDir, record.id, false),
             }),
       });

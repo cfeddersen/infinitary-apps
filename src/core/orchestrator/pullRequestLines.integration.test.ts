@@ -1,9 +1,18 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { PROTOCOL_VERSION } from "@shared/protocolVersion";
+import { workOrders } from "@shared/work";
 import { expect, it, vi } from "vitest";
+import { computerSelectors } from "../../../tests/helpers/accountSelectors";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { mergeApproval } from "../../../tests/helpers/mergeApproval";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { WorkingCopies } from "../helper/workingCopies";
 import { appPathsFor } from "../paths";
+import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
+import { PlacedSessions } from "../placed/placedSessions";
+import { WorkDevices } from "../placed/workDevices";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { git } from "../workspace/git";
@@ -17,10 +26,13 @@ vi.mock("../utilityQos", async (importOriginal) =>
 );
 vi.setConfig({ testTimeout: 10_000 });
 
-async function meterChange(workingBranch: "main" | "beta") {
-  const workspace = new WorkspaceService(appPathsFor(scratchDir("pull-request-lines-")), {
-    workingBranch: () => workingBranch,
-  });
+const taskId = "meter-unit";
+const deviceId = "work-computer";
+const revisionOrder = workOrders["inf:working-copy:revision"];
+
+async function meterChange(workingBranch: "main" | "beta", placed = false) {
+  const paths = appPathsFor(scratchDir("pull-request-lines-"));
+  const workspace = new WorkspaceService(paths, { workingBranch: () => workingBranch });
   const repoDir = await workspace.ensureDefaultRepo();
   const commit = async (subject: string, file: string, content: string) => {
     writeFileSync(join(repoDir, file), content);
@@ -31,6 +43,17 @@ async function meterChange(workingBranch: "main" | "beta") {
   await git(repoDir, ["switch", "-c", "beta"]);
   await commit("feat: collect monthly readings", "readings.csv", "month,total\nApril,24\nMay,39\n");
   const branch = "inf/meter-unit";
+  const calibration = "inf/calibration";
+  let approved: string | undefined;
+  if (placed) {
+    await git(repoDir, ["switch", "-c", calibration]);
+    await commit(
+      "docs: name the calibration interval",
+      "calibration.md",
+      "Calibrate every July.\n",
+    );
+    approved = await git(repoDir, ["rev-parse", "HEAD"]);
+  }
   await git(repoDir, ["switch", "-c", branch]);
   await commit("fix: correct meter units", "meter.md", "Monthly totals are in kilowatt-hours.\n");
   const headSha = await git(repoDir, ["rev-parse", "HEAD"]);
@@ -44,29 +67,76 @@ async function meterChange(workingBranch: "main" | "beta") {
     delivery: "direct-pr",
   });
   const tasks = new TaskService({ db, strict: true });
-  const id = "meter-unit";
   seedTask(tasks, {
-    id,
+    id: taskId,
     title: "Correct the meter unit",
     status: "idle",
     repoId: "meter",
     repoDir,
     branch,
+    ...(placed ? { deviceId } : {}),
   });
-  const facts = new SettleFacts(
-    { tasks, workspace, repos: { get: () => undefined } } as unknown as CrewSupervisorOptions,
-    { now: () => 3_000, taskDelivery: () => "direct-pr", reviewOpen: () => false },
-  );
+  if (approved) {
+    seedTask(tasks, {
+      id: "calibration",
+      title: "Name the calibration interval",
+      repoId: "meter",
+      repoDir,
+      branch: calibration,
+      status: "idle",
+    });
+    const approval = mergeApproval("meter", [approved]);
+    seedDelivery(tasks, "calibration", {
+      mode: "direct-pr",
+      prNumber: 70,
+      prUrl: "https://github.com/octo/meter/pull/70",
+      prBase: "beta",
+      headSha: approved,
+      mergeAuthorization: {
+        ...approval,
+        target: {
+          ...approval.target,
+          branch: calibration,
+          owner: "octo",
+          name: "meter",
+          prNumber: 70,
+        },
+      },
+    });
+  }
+  const origin = join(scratchDir("meter-forge-"), "meter.git");
+  await git(repoDir, ["clone", "--bare", "--quiet", ".", origin]);
+  await git(origin, ["symbolic-ref", "HEAD", "refs/heads/main"]);
+  await git(repoDir, ["remote", "add", "origin", origin]);
+  const facts = (machines?: PlacedSessions) =>
+    new SettleFacts(
+      {
+        tasks,
+        workspace,
+        machines,
+        repos: { get: () => undefined },
+      } as unknown as CrewSupervisorOptions,
+      { now: () => 3_000, taskDelivery: () => "direct-pr", reviewOpen: () => false },
+    );
   return {
+    origin,
+    paths,
+    repoDir,
+    headSha,
+    approved,
+    tasks,
     target(prBase: "main" | "beta") {
-      tasks.delivery.recordChangeEvidence(id, {
+      tasks.delivery.recordChangeEvidence(taskId, {
         prNumber: 71,
         prUrl: "https://github.com/octo/meter/pull/71",
         prBase,
         headSha,
       });
     },
-    lines: () => facts.strip(id)?.match(/data-fact="lines"[^>]*><span[^>]*>([^<]+)/)?.[1],
+    lineReader(machines?: PlacedSessions) {
+      const strip = facts(machines);
+      return () => strip.strip(taskId)?.match(/data-fact="lines"[^>]*><span[^>]*>([^<]+)/)?.[1];
+    },
   };
 }
 
@@ -80,15 +150,103 @@ it.each([
   async ({ target, configured, expected }) => {
     const change = await meterChange(configured);
     change.target(target);
-    await expect.poll(change.lines).toBe(expected);
+    await expect.poll(change.lineReader()).toBe(expected);
   },
 );
 
 it("does not present a previous target’s count after retargeting the same head", async () => {
   const change = await meterChange("main");
+  const lines = change.lineReader();
   change.target("main");
-  await expect.poll(change.lines).toBe("+4 −1");
+  await expect.poll(lines).toBe("+4 −1");
   change.target("beta");
-  expect(change.lines()).toBeUndefined();
-  await expect.poll(change.lines).toBe("+1 −1");
+  expect(lines()).toBeUndefined();
+  await expect.poll(lines).toBe("+1 −1");
+});
+
+// Independent review: beta moved at the forge since this clone last fetched it.
+it("fetches a stale pull request target before counting its shared commits", async () => {
+  const change = await meterChange("main");
+  await git(change.repoDir, ["update-ref", "refs/remotes/origin/beta", "main"]);
+  change.target("beta");
+  await expect.poll(change.lineReader()).toBe("+1 −1");
+});
+
+// Independent review: the first read and the recount excluding approved work both need the target.
+it("keeps the pull request target on both reads of a change on a paired computer", async () => {
+  const change = await meterChange("main", true);
+  const copies = new WorkingCopies(scratchDir("meter-computer-"), { pool: false });
+  const { dir } = await copies.prepare(taskId, { origin: change.origin });
+  await git(dir, ["fetch", "--quiet", "origin", "inf/meter-unit"]);
+  await git(dir, ["update-ref", "refs/remotes/origin/beta", "refs/remotes/origin/main"]);
+  const devices = new WorkDevices();
+  const revise = vi.spyOn(copies, "revision");
+  const orders: unknown[] = [];
+  const detach = devices.attach({
+    onWorkDevice: () => () => {},
+    onViewDevice: () => () => {},
+    welcomedNow: () => ({
+      work: [],
+      views: [],
+      versions: [
+        [
+          deviceId,
+          { contract: PROTOCOL_VERSION, takesWork: true, changes: ["working-branch-prepare"] },
+        ],
+      ],
+    }),
+    ask: async (_device, channel, args) => {
+      if (channel !== "inf:working-copy:revision") throw new Error(`Unexpected order: ${channel}`);
+      const [order] = revisionOrder.request.parse(args);
+      orders.push(order);
+      return copies.revision(
+        order.task,
+        order.headSha,
+        order.builtOn,
+        order.batchBases,
+        order.freshReading,
+        order.workingBranch,
+        order.since,
+        order.fileStats,
+        order.countFrom?.map((head) => ({ head })),
+        order.ownEarlier,
+      );
+    },
+  });
+  const machines = new PlacedSessions({
+    selectors: () => computerSelectors(() => null),
+    tasks: change.tasks,
+    paths: change.paths,
+    devices,
+    profiles: { pi: PI_CONTROL_PROFILE },
+    deviceName: () => "Work computer",
+    projectName: () => "Meter",
+    workingBranch: () => "main",
+    broadcastEvent: () => {},
+    now: () => 3_000,
+  });
+  try {
+    change.target("beta");
+    change.lineReader(machines)();
+    await expect(revise.mock.results[0]?.value).resolves.toMatchObject({
+      headSha: change.headSha,
+      commitsUnder: [change.approved],
+    });
+    await expect.poll(() => orders.length).toBe(2);
+    expect(orders).toEqual([
+      { task: taskId, headSha: change.headSha, workingBranch: "beta", freshReading: true },
+      {
+        task: taskId,
+        headSha: change.headSha,
+        workingBranch: "beta",
+        countFrom: [change.approved],
+      },
+    ]);
+    await expect
+      .poll(() => change.tasks.get(taskId)?.delivery?.changeLines)
+      .toMatchObject({ added: 1, deleted: 1 });
+  } finally {
+    detach();
+    await machines.stopCopies();
+  }
 });

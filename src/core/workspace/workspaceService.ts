@@ -627,8 +627,9 @@ export class WorkspaceService {
     repoDir: string,
     branch: string,
     workingBranch?: string,
+    refresh?: boolean,
   ): Promise<string | undefined> {
-    return this.reviewBases.routedReviewBase(repoDir, branch, workingBranch);
+    return this.reviewBases.routedReviewBase(repoDir, branch, workingBranch, refresh);
   }
 
   /**

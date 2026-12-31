@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ComputerBehindError } from "../connection/contractChanges";
+import { git } from "../workspace/git";
 import { PlacedCopies } from "./placedCopies";
 
 // Intent: the working-branch setting. A computer that lists the prepare
@@ -10,6 +12,7 @@ describe("a placed start from the working branch", () => {
     changes: string[],
     branch: string | null | (() => string | undefined) = "staging",
     answer: unknown = { dir: "/copies/t-staged", branch: "fm/task-staged", cloned: false },
+    repoDir?: string,
   ) {
     const sent: unknown[] = [];
     const placed = new PlacedCopies({
@@ -23,7 +26,7 @@ describe("a placed start from the working branch", () => {
         takesCurrentWork: () => true,
       },
       paths: {},
-      homeRepo: async () => undefined,
+      homeRepo: async () => repoDir,
       projectOrigin: () => "https://github.com/examples/meter.git",
       workingBranch: () => (typeof branch === "function" ? branch() : (branch ?? undefined)),
       projects: () => ["repo-meter"],
@@ -107,6 +110,33 @@ describe("a placed start from the working branch", () => {
     const { placed, sent } = copies([], null, reading);
     await placed.revision("device-1", "t-staged", head);
     expect(sent).toEqual([[{ task: "t-staged", headSha: head }]]);
+  });
+
+  // Independent review of pull request line counts: an old computer can still count its default.
+  it("lets an older computer count a pull request to the known default but not to another branch", async () => {
+    const repoDir = scratchDir("meter-default-");
+    await git(repoDir, ["init", "--quiet", "--initial-branch=main"]);
+    await git(repoDir, ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"]);
+    const { placed, sent } = copies([], null, reading, repoDir);
+    const count = (target: string) =>
+      placed.revision(
+        "device-1",
+        "t-staged",
+        head,
+        undefined,
+        undefined,
+        true,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        target,
+      );
+    await count("main");
+    await expect(count("staging")).rejects.toThrow(ComputerBehindError);
+    await git(repoDir, ["symbolic-ref", "--delete", "refs/remotes/origin/HEAD"]);
+    await expect(count("main")).rejects.toThrow(ComputerBehindError);
+    expect(sent).toEqual([[{ task: "t-staged", headSha: head, freshReading: true }]]);
   });
 
   // INF-11899's plan, part b: a review handoff asks the computer that runs the builder for the
