@@ -2973,6 +2973,9 @@ whose last batch goes through Bitbucket's merge queue.
 
 ### Line counts on merge cards
 
+When a merge card names a pull request whose target branch the host has read, the line count uses that branch rather than the configured working branch.
+If the request changes targets, the card leaves out the old count until it can read against the new target.
+
 The merge card measures a change built on a batch from the version the combine reads it from,
 using the same recorded versions and Git ancestry as the batch (`changeCountFrom`,
 `src/core/batches/countFrom.ts`).

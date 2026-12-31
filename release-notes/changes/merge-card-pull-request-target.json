@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "merge-card-pull-request-target",
+      "kind": "fix",
+      "title": "Merge cards count lines against the pull request’s target branch",
+      "body": "The line count no longer includes edits already on the target branch. If a pull request changes targets, the card waits for the new count instead of showing the old one.",
+      "area": "cards",
+      "picture": {
+        "dark": "merge-card-pull-request-target-dark.webp",
+        "light": "merge-card-pull-request-target-light.webp",
+        "alt": "The merge card footer shows one line added and one removed beside the pull request link."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

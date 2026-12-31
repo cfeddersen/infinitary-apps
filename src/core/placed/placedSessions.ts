@@ -743,6 +743,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     since?: string,
     countFrom?: readonly ApprovedVersion[],
     ownEarlier?: readonly OwnEarlierAt[],
+    targetBranch?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     return this.copies.revision(
       machine,
@@ -755,6 +756,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       undefined,
       countFrom,
       ownEarlier,
+      targetBranch,
     );
   }
 

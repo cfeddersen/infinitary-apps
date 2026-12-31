@@ -468,14 +468,14 @@ export class PlacedCopies {
     countFrom?: readonly ApprovedVersion[],
     /** Sent only to a computer that lists `own-earlier-line-count.md`. */
     ownEarlier?: readonly OwnEarlierAt[],
+    targetBranch?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const repoId = this.options.tasks.get(taskId)?.repoId;
     const working =
       typeof fileStats === "object"
         ? fileStats.base
-        : repoId
-          ? this.options.workingBranch?.(repoId, taskId)?.trim()
-          : undefined;
+        : (targetBranch ??
+          (repoId ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined));
     if (
       fileStats &&
       !listsChange(this.options.devices.version(deviceId)?.changes, MERGE_FILE_STATS)
