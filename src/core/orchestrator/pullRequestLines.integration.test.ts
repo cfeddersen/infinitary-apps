@@ -165,7 +165,7 @@ it("does not present a previous target’s count after retargeting the same head
   await expect.poll(lines).toBe("+1 −1");
 });
 
-// Independent review: beta moved at the forge since this clone last fetched it.
+// The clone has a beta ref, but the forge tip has advanced past it.
 it("fetches a stale pull request target before counting its shared commits", async () => {
   const change = await meterChange("main");
   await git(change.repoDir, ["update-ref", "refs/remotes/origin/beta", "main"]);
@@ -236,7 +236,7 @@ async function pairMeter(
   };
 }
 
-// Independent review: the first read and the recount excluding approved work both need the target.
+// The recount must exclude approved work without falling back to the working branch.
 it("keeps the pull request target on both reads of a change on a paired computer", async () => {
   const change = await meterChange("main", true);
   const { dir, machines, orders, revise, stop } = await pairMeter(
@@ -270,7 +270,7 @@ it("keeps the pull request target on both reads of a change on a paired computer
   }
 });
 
-// Upstream review: an existing merge card keeps its saved count across an update.
+// An existing merge card keeps its saved count across an app update.
 it("keeps a legacy count while offline and records the target after reconnecting", async () => {
   const change = await meterChange("main");
   change.tasks.placement.setDevice(taskId, deviceId);
@@ -306,7 +306,7 @@ it("keeps a legacy count while offline and records the target after reconnecting
   }
 });
 
-// Independent review: an old computer can still count a request to the known default.
+// An older reader can count the known default but cannot resolve an explicit target.
 it("lets an older computer count the known default without guessing at another target", async () => {
   const change = await meterChange("main");
   await git(change.repoDir, ["fetch", "--quiet", "origin", "main"]);
