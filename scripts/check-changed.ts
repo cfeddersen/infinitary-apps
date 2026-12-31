@@ -105,8 +105,8 @@ export function listedVersions(cwd?: string): { versions: string[] } | { unread:
  * base the very version checked. GitHub's record of earlier batch versions
  * needs a run's token, so it is not read here.
  */
-export function changeBase(cwd?: string): { base: string; batch?: string; unread?: string } {
-  const left = baseRef(cwd);
+export function changeBase(cwd?: string, mainRef?: string): { base: string; batch?: string; unread?: string } {
+  const left = mainRef ? git(["merge-base", "HEAD", mainRef], cwd) : baseRef(cwd);
   // No version can sit between a branch with no commit of its own and main.
   if (left === git(["rev-parse", "HEAD"], cwd)) return { base: left };
   const listed = listedVersions(cwd);
