@@ -375,6 +375,12 @@ export const CHECK_CHANGE_TOOL = crewmateTool({
   label: "Check change",
   description: CHECK_CHANGE_TOOL_DESCRIPTION,
   parameters: Type.Object({
+    commitCredit: Type.Optional(
+      Type.Literal(true, {
+        description:
+          "Ask to use the connected GitHub account’s private commit address on this task only. Pass no other options. The app shows its own approval card; end your turn. Approval reopens the task, not its existing commits or account settings.",
+      }),
+    ),
     change: Type.Optional(
       Type.String({
         description:

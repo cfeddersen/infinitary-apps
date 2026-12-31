@@ -44,6 +44,13 @@ export class TaskPlacement {
    */
   stayChanged: (id: string) => void = () => {};
 
+  setGitHubCommitCredit(id: string, credit: NonNullable<WorkShape["github_commit_credit"]>): void {
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      this.writer.patch(id, { shape: withShapeKey(record.shape, "github_commit_credit", credit) });
+    })();
+  }
+
   constructor(private readonly writer: TaskWriter) {}
 
   /**

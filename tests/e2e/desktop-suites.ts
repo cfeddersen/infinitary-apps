@@ -365,6 +365,7 @@ export const DESKTOP_SUITES = [
   "task-browser-rules.spec.ts",
   "task-browser-small-view.spec.ts",
   "task-browser-start.spec.ts",
+  "task-commit-credit.spec.ts",
   "task-files-tab.spec.ts",
   "task-heavy-run-kept.spec.ts",
   "task-load.spec.ts",

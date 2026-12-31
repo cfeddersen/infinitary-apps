@@ -659,6 +659,11 @@ export function toolCallbacks(
       return words("inf:work:open-change", [input], signal);
     },
     onCheckChange: (input, signal) => {
+      if (input?.commitCredit)
+        return Promise.resolve(
+          // i18n-exempt: the change command answers the crewmate in English
+          "Commit credit is available only for a task running on the first mate’s computer.",
+        );
       const repair = input?.conflictRepair;
       const wire = repair
         ? { ...input, conflictRepair: { ...repair, impact: wireRepairImpact(repair.impact) } }

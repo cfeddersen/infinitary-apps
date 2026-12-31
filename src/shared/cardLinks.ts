@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Card } from "./cards";
+import { APPLY_TASK_COMMIT_CREDIT } from "./hostOps.ts";
 import { CHANGE_SETTING_OP } from "./settingPress";
 import { SHARED_NAME_MAX } from "./share/noteLimits";
 
@@ -270,6 +271,7 @@ const UNSHAREABLE_HOST_OPS: ReadonlySet<string> = new Set([
   "add-plugin",
   "add-project",
   "apply-project-change",
+  APPLY_TASK_COMMIT_CREDIT,
   "turn-on-event-screen",
   CHANGE_SETTING_OP,
   "confirm-required-action",

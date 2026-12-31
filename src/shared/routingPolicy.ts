@@ -26,6 +26,7 @@ import {
 } from "./placement";
 import { repoDeliverySchema } from "./repos";
 import { rigorSchema } from "./rigor";
+import { taskGitHubCommitCreditSchema } from "./taskCommitCredit";
 import { startDirectionSchema, taskPolicyStateSchema } from "./taskPolicies";
 
 /**
@@ -180,6 +181,8 @@ export type Escalation = z.infer<typeof escalationSchema>;
  * are snake_case like the tool's other parameters.
  */
 export const workShapeSchema = z.object({
+  /** The GitHub identity this task alone may use in new sessions on the first mate’s computer. */
+  github_commit_credit: taskGitHubCommitCreditSchema.optional(),
   /** Current edits; original asks and dispatch stamps remain provenance. */
   policies: taskPolicyStateSchema.optional(),
   kind: workKindSchema,
@@ -655,6 +658,7 @@ export const HOST_STAMP_FIELDS = [
  * edit, and not part of the verdict a stamp writes.
  */
 export const HOST_KEPT_SHAPE_FIELDS = [
+  "github_commit_credit",
   "placement_fallback_accepted",
   "placement_wait",
   "start_wait_since",

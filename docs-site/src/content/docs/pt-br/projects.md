@@ -97,6 +97,10 @@ Se nenhum dos dois definir um nome, os novos commits levam o endereço privado d
 Em um GitHub Enterprise Server, esse endereço pode não ser vinculado à sua conta.
 Isso não altera seu login nem os commits anteriores.
 
+Para uma contribuição ao GitHub no computador onde seu imediato mora, peça para usar o endereço privado da sua conta conectada nessa tarefa.
+Em **Usar seu endereço do GitHub para commits?**, pressione **Usar o endereço e reabrir** para usá-lo nos novos commits dessa tarefa ou **Manter o endereço atual** para deixar a tarefa como está.
+Isso não muda **Commits como**, as configurações do Git nem os commits existentes.
+
 ## Vários repositórios em um projeto {#several-repositories-in-one-project}
 
 Um projeto começa com um repositório e pode ter mais.

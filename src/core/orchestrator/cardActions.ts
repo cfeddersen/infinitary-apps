@@ -592,7 +592,11 @@ export class CardActions {
           }
         : undefined;
     // A card for a step only the captain can do (docs/required-actions.md).
-    const stepCard = Boolean(card.taskId && associated?.delivery?.captainAction);
+    const stepCard = Boolean(
+      card.taskId &&
+        associated?.delivery?.captainAction &&
+        !this.core.hostOps.taskCommitCredit.owns(card),
+    );
     // The captain's no on it - the app's Decline, which such a card always
     // takes - drops the step and closes the card (INF-7234), instead of
     // reaching its thread the way It failed does.
@@ -857,6 +861,7 @@ export class CardActions {
     const keptDraft = chosen.until
       ? keptDraftOfAnswers(answers, this.core.options.keptCardDraft?.(card.id))
       : undefined;
+    const commitCredit = this.core.hostOps.taskCommitCredit.checkedPress(card, chosen, source);
     let answered: ReturnType<CardService["resolve"]>;
     try {
       answered = this.core.cards.resolve(card, actionId, actionId, answers, by, evidence, () => {
@@ -902,6 +907,7 @@ export class CardActions {
             at: this.core.now(),
             ...(allowanceOffer.gate ? { gate: allowanceOffer.gate } : {}),
           });
+        if (commitCredit) this.core.hostOps.taskCommitCredit.keep(commitCredit);
         carryOffer?.();
         if (card.taskId && associated?.delivery?.captainAction) {
           if (effect?.kind === "host" && effect.op === "confirm-required-action") {
@@ -1201,6 +1207,7 @@ export class CardActions {
           this.answerRunCard(card, effect.arg, answers, source);
           return {};
         }
+        if (this.core.hostOps.taskCommitCredit.afterPress(card, effect)) return {};
         return this.core.hostOps.runHostOp(effect, answers);
       default:
         break;

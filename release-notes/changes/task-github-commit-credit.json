@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "task-github-commit-credit",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "Use your GitHub commit address for one task",
+      "body": "A task can ask to use your connected GitHub account’s private commit address. Approve to reopen it with that address for new commits, without editing Git settings or copying an address.",
+      "picture": {
+        "dark": "task-github-commit-credit-dark.webp",
+        "light": "task-github-commit-credit-light.webp",
+        "alt": "A task’s GitHub commit address card with the address redacted and the buttons Use address and reopen and Keep current address."
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

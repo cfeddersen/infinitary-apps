@@ -97,6 +97,10 @@ Si ninguno indica un nombre, las nuevas confirmaciones llevan la dirección priv
 En un GitHub Enterprise Server, esa dirección puede no vincularse con tu cuenta.
 Esto no cambia tu inicio de sesión ni los commits anteriores.
 
+Para una contribución a GitHub en la computadora donde vive tu primer oficial, pide usar la dirección privada de tu cuenta conectada para esa tarea.
+En **¿Usar tu dirección de GitHub para los commits?**, pulsa **Usar la dirección y volver a abrir** para usarla en los nuevos commits de esa tarea o **Conservar la dirección actual** para dejar la tarea tal como está.
+Esto no cambia **Confirma como**, la configuración de Git ni los commits existentes.
+
 ## Varios repositorios en un proyecto {#several-repositories-in-one-project}
 
 Un proyecto empieza con un repositorio y puede tener más.

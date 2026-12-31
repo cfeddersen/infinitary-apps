@@ -25,7 +25,7 @@
 - `infinitary-change-axi`: Prepare change stories, open pull or merge requests, check CI status, and show merge cards.
   - `infinitary-change-axi prepare --story <json|@file>`
   - `infinitary-change-axi open --title "<The pull request's title>" --presentation <The revision prepare gave>`
-  - `infinitary-change-axi check [--diagnosis <{headSha: string; check: string; classification: 'own-regression'|'baseline-blocked'|'suspected-flake'|'unknown'; evidence: string; dependencyTask?: string; changedTest?: boolean}>]`
+  - `infinitary-change-axi check [--commit-credit] [--diagnosis <{headSha: string; check: string; classification: 'own-regression'|'baseline-blocked'|'suspected-flake'|'unknown'; evidence: string; dependencyTask?: string; changedTest?: boolean}>]`
   - `infinitary-change-axi merge-card --id "<The merge card's stable kebab-case id>"`
 - `infinitary-forge-axi`: Read and write where your project lives, inspect CI workflow runs and logs, and download CI artifacts.
   - `infinitary-forge-axi read --path "<path>" --fields "<fields>" --fields "<fields>"`
@@ -68,7 +68,7 @@
 - `infinitary-change-axi`: Prepare change stories, open pull or merge requests, check CI status, and show merge cards.
   - `infinitary-change-axi prepare --story <json>`
   - `infinitary-change-axi open --title "<The pull request's title>" --presentation <The revision prepare gave>`
-  - `infinitary-change-axi check [--diagnosis-json <{headSha: string; check: string; classification: 'own-regression'|'baseline-blocked'|'suspected-flake'|'unknown'; evidence: string; dependencyTask?: string; changedTest?: boolean}>]`
+  - `infinitary-change-axi check [--commit-credit] [--diagnosis-json <{headSha: string; check: string; classification: 'own-regression'|'baseline-blocked'|'suspected-flake'|'unknown'; evidence: string; dependencyTask?: string; changedTest?: boolean}>]`
   - `infinitary-change-axi merge-card --id "<The merge card's stable kebab-case id>"`
 - `infinitary-forge-axi`: Read and write where your project lives, inspect CI workflow runs and logs, and download CI artifacts.
   - `infinitary-forge-axi read --path "<path>" --fields "<fields>" --fields "<fields>"`

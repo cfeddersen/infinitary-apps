@@ -97,6 +97,10 @@ Si aucun des deux ne donne de nom, les nouveaux commits portent l’adresse de c
 Sur un GitHub Enterprise Server, cette adresse peut ne pas être rattachée à votre compte.
 Votre connexion et les commits précédents ne changent pas.
 
+Pour une contribution GitHub sur l’ordinateur où vit votre second, demandez d’utiliser l’adresse privée de votre compte connecté pour cette tâche.
+Sur **Utiliser votre adresse de commit GitHub ?**, appuyez sur **Utiliser cette adresse et rouvrir** pour l’utiliser dans les nouveaux commits de cette tâche, ou sur **Garder l’adresse actuelle** pour ne rien changer à la tâche.
+Cela ne modifie ni **Commits au nom de**, ni les réglages Git, ni les commits existants.
+
 ## Plusieurs dépôts dans un même projet {#several-repositories-in-one-project}
 
 Un projet commence avec un seul dépôt et peut en contenir d’autres.

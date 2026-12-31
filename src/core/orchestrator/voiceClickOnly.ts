@@ -1,4 +1,5 @@
 import type { CardAction, CardActionSource } from "@shared/cards";
+import { APPLY_TASK_COMMIT_CREDIT } from "@shared/hostOps";
 import { secretUseAnswerOf } from "@shared/secrets";
 import { CHANGE_SETTING_OP } from "@shared/settingPress";
 import { TERMINAL_STEP_OP } from "@shared/terminalStep";
@@ -60,6 +61,7 @@ export function clickOnlyForVoice(
     return (
       effect.op === TERMINAL_STEP_OP ||
       effect.op === CHANGE_SETTING_OP ||
+      effect.op === APPLY_TASK_COMMIT_CREDIT ||
       effect.op === "secrets-keep" ||
       effect.op === "secrets-bring" ||
       (effect.op === "secrets-decision" &&

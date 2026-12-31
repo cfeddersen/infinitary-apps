@@ -44224,6 +44224,7 @@
                           "op": {
                             "type": "string",
                             "enum": [
+                              "apply-task-commit-credit",
                               "restart-fseventsd",
                               "restart-fseventsd-automatic",
                               "turn-off-fseventsd-automatic",
@@ -46937,6 +46938,7 @@
                             "op": {
                               "type": "string",
                               "enum": [
+                                "apply-task-commit-credit",
                                 "restart-fseventsd",
                                 "restart-fseventsd-automatic",
                                 "turn-off-fseventsd-automatic",
@@ -55792,6 +55794,7 @@
                               "op": {
                                 "type": "string",
                                 "enum": [
+                                  "apply-task-commit-credit",
                                   "restart-fseventsd",
                                   "restart-fseventsd-automatic",
                                   "turn-off-fseventsd-automatic",
@@ -194493,6 +194496,7 @@
                                 "op": {
                                   "type": "string",
                                   "enum": [
+                                    "apply-task-commit-credit",
                                     "restart-fseventsd",
                                     "restart-fseventsd-automatic",
                                     "turn-off-fseventsd-automatic",
@@ -201023,6 +201027,10 @@
               "input": {
                 "type": "object",
                 "properties": {
+                  "commitCredit": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "change": {
                     "type": "string"
                   },
@@ -220007,6 +220015,7 @@
                           "op": {
                             "type": "string",
                             "enum": [
+                              "apply-task-commit-credit",
                               "restart-fseventsd",
                               "restart-fseventsd-automatic",
                               "turn-off-fseventsd-automatic",

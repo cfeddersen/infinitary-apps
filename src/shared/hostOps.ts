@@ -62,7 +62,10 @@ export const FSEVENTSD_AUTO_OFF_OP = "turn-off-fseventsd-automatic" as const;
 /** Interrupts the first mate's turn from its quiet card (`arg` = the turn's id, so a late press ends no later one). */
 export const INTERRUPT_FIRSTMATE_OP = "interrupt-firstmate" as const;
 
+export const APPLY_TASK_COMMIT_CREDIT = "apply-task-commit-credit";
+
 export const HOST_OPS = [
+  APPLY_TASK_COMMIT_CREDIT,
   FSEVENTSD_RESTART_OP,
   FSEVENTSD_AUTO_RESTART_OP,
   FSEVENTSD_AUTO_OFF_OP,

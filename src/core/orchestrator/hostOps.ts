@@ -1,6 +1,7 @@
 import type { CardAction, CardAnswer, HostEffect, ShellEffect, TaskMoveFrom } from "@shared/cards";
 import { softHoldWords } from "@shared/holds";
 import {
+  APPLY_TASK_COMMIT_CREDIT,
   FSEVENTSD_AUTO_OFF_OP,
   FSEVENTSD_AUTO_RESTART_OP,
   FSEVENTSD_RESTART_OP,
@@ -54,6 +55,7 @@ import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
 import type { SettingPressCards } from "./settingPressCards";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
+import { TaskCommitCredit } from "./taskCommitCredit";
 import type { ChoiceSource } from "./voiceClickOnly";
 import { chainHead } from "./waitOwner";
 
@@ -283,7 +285,11 @@ export class HostOps {
 
   private projectSetup: ProjectSetupHandler | null = null;
 
-  constructor(private readonly core: CrewCore) {}
+  readonly taskCommitCredit: TaskCommitCredit;
+
+  constructor(private readonly core: CrewCore) {
+    this.taskCommitCredit = new TaskCommitCredit(core);
+  }
 
   /** The installer answers the consent card's host ops (A2a). */
   setPluginConsent(handler: PluginConsentHandler): void {
@@ -396,6 +402,9 @@ export class HostOps {
         return {};
       case "decline-plugin":
         if (effect.arg) this.pluginConsent?.decline(effect.arg);
+        return {};
+      case APPLY_TASK_COMMIT_CREDIT:
+        // CardActions binds this effect to its resolved task and approval.
         return {};
       case "apply-project-change":
         this.projectChange?.apply(effect.arg);

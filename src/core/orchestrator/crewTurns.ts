@@ -1574,6 +1574,8 @@ export class CrewTurns {
     const deliver = () => this.deliverPendingToTask(task, { announce: true });
     if (settleWaited || this.core.options.tasks.get(task.id)?.pendingSettle) {
       // The settle's own outcome speaks for this boundary.
+    } else if (this.core.hostOps.taskCommitCredit.reopenIfIdle(task.id)) {
+      // The approved identity must reach the shell before another turn uses it.
     } else if (recoverContext) {
       void this.renewals.recoverContext(task);
     } else if (this.core.options.tasks.get(task.id)?.shape?.model_switch) {

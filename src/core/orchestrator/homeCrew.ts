@@ -6,6 +6,7 @@ import { saidLine } from "@shared/i18n/said";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { isFolderRepair } from "@shared/routingPolicy";
+import { approvedGitHubCommitIdentity } from "@shared/taskCommitCredit";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
@@ -349,6 +350,7 @@ export function startHomeCrew({
     ...(later.projectRunbooks ? { projectRunbooks: later.projectRunbooks } : {}),
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
     forgeAccounts: (host) => forgeSignIns.accounts(host),
+    privateGitHubCommitIdentity: (account) => forgeSignIns.privateGitHubCommitIdentity(account),
     theirStories,
     projectReading: (computerId, origin, account) =>
       automaticPlacement.projectReading(computerId, origin, account),
@@ -368,6 +370,14 @@ export function startHomeCrew({
         cwd,
         branch ? { branch } : { taskId },
         projectCommitNames(forgeSignIns, project),
+        (host) =>
+          host === "github.com" && project?.host?.name === host && task?.shape?.github_commit_credit
+            ? approvedGitHubCommitIdentity(
+                task.shape.github_commit_credit,
+                project.id,
+                forgeSignIns.privateGitHubCommitIdentity(project.forgeAccount),
+              )
+            : undefined,
       );
     },
     mergeDecision: {

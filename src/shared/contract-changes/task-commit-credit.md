@@ -1,0 +1,1 @@
+A task’s `check_change` can request use of the connected GitHub account’s private commit address. The host-owned card carries an `apply-task-commit-credit` action. Older desktop windows receive the same buttons without the new effect metadata; the home validates and runs the chosen action.

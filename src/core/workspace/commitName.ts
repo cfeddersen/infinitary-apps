@@ -74,8 +74,8 @@ export const NO_HOST_NAMES: HostCommitNames = { commitsAs: null, account: null }
 
 /**
  * The name a crewmate session commits under (`docs/forge.md`, "Commit
- * identity on a connection"), highest first: the task's host connection's
- * Commits as, Git's saved settings, the account's private commit address,
+ * identity on a connection"), highest first: the task's approved identity,
+ * the connection's Commits as, Git's saved settings, the account's private address,
  * then Infinitary. Git's settings outrank the address because a person who
  * saved a name there chose it, and the address only stands in for no choice.
  */
@@ -83,6 +83,7 @@ export async function sessionCommitName(
   cwd: string,
   task: { branch: string | null | undefined } | { taskId: string },
   names: (host: string) => HostCommitNames,
+  approved?: (host: string) => CommitName | undefined,
 ): Promise<CommitName> {
   // A task's own clone has settings its container can write, so its project's say who commits.
   const from = taskCloneAt(cwd)?.repoDir ?? cwd;
@@ -99,6 +100,8 @@ export async function sessionCommitName(
   const url = effectiveConfigValues(settings.get(`remote.${remote || "origin"}.url`) ?? [])[0];
   if (remote && remote !== "." && !url) throw new Error("The task's saved remote has no address.");
   const host = forgeOf(url).host;
+  const taskName = host ? approved?.(host) : undefined;
+  if (taskName) return taskName;
   const named = host && isForgeHostName(host) ? names(host) : NO_HOST_NAMES;
   if (named.commitsAs) return named.commitsAs;
   return (await savedCommitName(from)) ?? named.account ?? CREW_FALLBACK_COMMIT_NAME;

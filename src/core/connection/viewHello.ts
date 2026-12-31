@@ -79,6 +79,7 @@ import {
   SIZES_BELOW_100,
   SMALLER_SIZES,
   SYSTEM_PACKAGE_HELLO,
+  TASK_COMMIT_CREDIT,
   THEME_LOOKS,
   THEME_LOOKS_UNREAD,
   THREAD_LINE_SAID,
@@ -176,6 +177,7 @@ export function cardReadsFor(hello: ViewHello): CardReads {
     // An older desktop reads a change link strictly, so it reads its English label alone.
     revisionSaid: listsChange(hello.changes, REVISION_LINK_SAID),
     planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
+    taskCommitCredit: isPhoneSystem(hello.system) || listsChange(hello.changes, TASK_COMMIT_CREDIT),
     fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
     fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),
     modelEffort: isPhoneSystem(hello.system) || listsChange(hello.changes, FIRSTMATE_CARD_EFFORT),

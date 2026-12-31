@@ -175,6 +175,8 @@ export type CheckDeclarationEntry =
 
 /** Optional declarations on the existing check_change seam, shared by both seats. */
 export type CheckChangeInput = {
+  /** Ask on the app’s card to use the connected GitHub account’s private address for this task. */
+  commitCredit?: true;
   /**
    * The change the reading is of, by the id the task's change record carries
    * (INF-1873). A task reads only its own change; another's id is refused.
@@ -311,6 +313,7 @@ export function everyFailureDiagnosed(delivery: {
 
 /** check_change's declarations, as the crewmate's tool takes them and the work channel carries them. */
 export const checkChangeInputSchema = z.object({
+  commitCredit: z.literal(true).optional(),
   change: z.string().optional(),
   declaration: z
     .object({

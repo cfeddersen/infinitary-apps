@@ -556,6 +556,9 @@ export type CrewSupervisorOptions = {
    * host, no pull request reads as someone else's.
    */
   forgeAccounts?: (host: string) => import("@shared/forgeAccounts").HeldAccount[];
+  privateGitHubCommitIdentity?: (
+    account: string | null | undefined,
+  ) => (import("@shared/taskCommitCredit").GitHubCommitAccount & { revision: string }) | undefined;
   /** Draws someone else's own story on a card about their pull request; absent, none is drawn. */
   theirStories?: Pick<import("./theirStory").TheirStories, "draw">;
   /** Resolve a project's contribution destination before starting code work, on either computer. */

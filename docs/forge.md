@@ -42,7 +42,23 @@ An unreadable explicit identity stops session startup instead of substituting an
 Signing out or switching accounts on the same host removes the saved identity; renewing or signing in again to the same verified account keeps it, but a new sign-in invalidates outstanding editor saves.
 The choice changes neither authentication nor existing commits, running shells, batch credit or merge commits made by the host.
 
-A crewmate session's commits carry, highest first: the connection's Commits as, Git's saved settings in the working copy, the signed-in account's private commit address, then `Infinitary <infinitary@localhost>` (`sessionCommitName`, `src/core/workspace/commitName.ts`).
+For a started github.com change on the first mate’s computer, the crewmate can ask for the connected account’s private commit address with `infinitary-change-axi check --commit-credit`.
+The app’s card shows the name and address and asks whether to reopen the task with them.
+Only the approval button applies the address, and only to that task’s new sessions.
+An approval during a turn reopens the conversation at its end; declining keeps the current session and identity.
+The app keeps the task’s branch, conversation, existing commits, and Commits as setting.
+It rechecks the project, working placement, and sign-in before accepting the offer; an account or address change does not carry the approval to a different identity.
+A worker computer uses its own connection, so it does not receive the first mate’s task approval.
+GitHub CLI connections do not have a private address on file and cannot use this action.
+
+A crewmate session's commits carry,
+highest first:
+the task’s approved GitHub address,
+the connection's Commits as,
+Git's saved settings in the working copy,
+the signed-in account's private commit address,
+then `Infinitary <infinitary@localhost>` (`sessionCommitName`,
+`src/core/workspace/commitName.ts`).
 The private address is the one the host issues so a commit links to the account without its own email: `<id>+<login>@users.noreply.<host>` on GitHub and GitHub Enterprise, and `<id>-<username>@users.noreply.<host>` on GitLab, named by the account's display name, else its login (`src/core/forge/accountAddress.ts`).
 A self-managed GitLab whose administrator renamed its private commit domain issues another address, which the app cannot read, so commits there link to no account until Commits as or Git's settings name one.
 GitHub documents the private address for github.com and GitHub Enterprise Cloud only, so on a GitHub Enterprise Server the address may link to no account; Commits as or Git's settings name one that does.

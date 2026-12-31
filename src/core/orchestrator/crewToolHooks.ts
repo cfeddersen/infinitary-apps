@@ -961,6 +961,16 @@ export class CrewToolHooks {
                 }
               : {}),
             onCheckChange: async (input?: CheckChangeInput) => {
+              if (input?.commitCredit) {
+                if (
+                  Object.entries(input).some(
+                    ([key, value]) => key !== "commitCredit" && value !== undefined,
+                  )
+                )
+                  // i18n-exempt: the change command answers the crewmate in English
+                  return "Ask for commit credit on its own, without other check options.";
+                return this.core.hostOps.taskCommitCredit.offer(task.id);
+              }
               const read = await checkChange(task.id, input);
               // A declaration that ended the approval in front with a hold
               // ends the task's other approvals now, not at the next run

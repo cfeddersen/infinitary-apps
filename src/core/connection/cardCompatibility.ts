@@ -14,6 +14,7 @@ import {
 } from "@shared/decisions";
 import { type DeviceAbilities, narrowedKind } from "@shared/deviceAbilities";
 import {
+  APPLY_TASK_COMMIT_CREDIT,
   FSEVENTSD_AUTO_OFF_OP,
   FSEVENTSD_AUTO_RESTART_OP,
   FSEVENTSD_RESTART_OP,
@@ -771,12 +772,24 @@ function appearanceFor(appearance: unknown, unread: readonly string[]): unknown 
   return grouped;
 }
 
+export const TASK_COMMIT_CREDIT = contractChange("task-commit-credit");
+
 export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");
 export const FSEVENTSD_AUTO_RESTART = contractChange("fseventsd-auto-restart");
 
 function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
   if (!Array.isArray(actions)) return actions;
   return actions.filter((action) => !ops.includes(action?.effect?.op)) as T;
+}
+
+function taskCommitCreditActions(actions: unknown, reads: boolean | undefined): unknown {
+  if (reads || !Array.isArray(actions)) return actions;
+  // The home alone runs this effect; an older window can still show and send the button's id.
+  return actions.map((action) => {
+    if (action?.effect?.op !== APPLY_TASK_COMMIT_CREDIT) return action;
+    const { effect: _hostOnly, ...button } = action;
+    return button;
+  });
 }
 
 function unreadFseventsdOps(reads: CardReads): string[] {
@@ -817,6 +830,7 @@ export type CardReads = {
   revisionSaid?: boolean;
   /** Whether the view leaves out its own steps lead for a body holding the host's (`PLAN_STEPS_IN_BODY`). */
   planSteps?: boolean;
+  taskCommitCredit?: boolean;
   fseventsd?: boolean;
   /** Whether the view reads the automatic restart's op (`fseventsd-auto-restart.md`). */
   fseventsdAutomatic?: boolean;
@@ -873,7 +887,10 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       ...(!reads.planSteps && typeof card.body === "string"
         ? { body: withoutPlanStepsPanel(card.body) }
         : {}),
-      actions: withoutFseventsdAction(actions, unreadFseventsdOps(reads)),
+      actions: taskCommitCreditActions(
+        withoutFseventsdAction(actions, unreadFseventsdOps(reads)),
+        reads.taskCommitCredit,
+      ),
       ...(reads.updates ? { currentUpdateId, currentUpdateSeen } : {}),
       ...(reads.ended ? { ended: endedFor(ended, reads) } : {}),
       ...(reads.files && files
@@ -911,6 +928,7 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.liveReads &&
     reads.answeredByCrewmate &&
     reads.planSteps === true &&
+    reads.taskCommitCredit === true &&
     reads.fseventsd === true &&
     reads.fseventsdAutomatic === true &&
     reads.askedReplied === true &&

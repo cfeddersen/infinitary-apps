@@ -353,6 +353,7 @@ export type SetupExtras = {
   projectReading?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["projectReading"];
   /** This computer's key and login for an account a project records. */
   forgeAccountOf?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["forgeAccountOf"];
+  privateGitHubCommitIdentity?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["privateGitHubCommitIdentity"];
   reasoningChoice?: import("@core/routing/router").Router["reasoningChoice"];
   /** The level a session opens at for an asked one; absent, the stand-in router cannot say. */
   servedReasoning?: import("@core/routing/router").Router["servedReasoning"];
@@ -834,6 +835,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.accounts ? { accounts: extras.accounts } : {}),
     ...(extras.projectReading ? { projectReading: extras.projectReading } : {}),
     ...(extras.forgeAccountOf ? { forgeAccountOf: extras.forgeAccountOf } : {}),
+    privateGitHubCommitIdentity: extras.privateGitHubCommitIdentity,
     ...(extras.integrations ? { integrations: extras.integrations } : {}),
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),
