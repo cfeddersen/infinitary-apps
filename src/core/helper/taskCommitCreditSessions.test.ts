@@ -53,11 +53,13 @@ async function initializeGit(cwd: string) {
 }
 
 async function expectUsualGitIdentity(spec: SessionSpec | undefined) {
-  if (!spec?.shell?.env) throw new Error("The task session started without its shell");
-  for (const role of ["AUTHOR", "COMMITTER"]) {
-    const ident = await git(spec.cwd, ["var", `GIT_${role}_IDENT`], { env: spec.shell.env });
-    expect(ident.split(">", 1)[0]).toBe(`${GIT_NAME} <${GIT_EMAIL}`);
-  }
+  const env = spec?.shell?.env;
+  if (!spec || !env) throw new Error("The task session started without its shell");
+  const identities = await Promise.all(
+    ["AUTHOR", "COMMITTER"].map((role) => git(spec.cwd, ["var", `GIT_${role}_IDENT`], { env })),
+  );
+  const expected = `${GIT_NAME} <${GIT_EMAIL}`;
+  expect(identities.map((ident) => ident.split(">", 1)[0])).toEqual([expected, expected]);
 }
 
 // The approval belongs to its work placement, not to a task ID wherever it reopens (docs/forge.md).
@@ -67,7 +69,9 @@ it.each([
 ] as const)("leaves approval out of the session opened on a different %s", async (_, credit) => {
   const cwd = scratchDir("infinitary-moved-credit-");
   await initializeGit(cwd);
-  const h = setup(fakeCrewmate(), { commitName: resolveCommitName });
+  const h = setup(fakeCrewmate(), {
+    commitName: async (dir, _, credit) => credit?.identity ?? resolveCommitName(dir),
+  });
   seedProject(h.db, {
     id: REPO,
     name: "Meter docs",
@@ -89,8 +93,8 @@ it.each([
 
   await h.supervisor.sessions.resumeTask(TASK, "lane-resume");
   const opened = h.sessionSpecs[0];
-  expect(opened?.githubCommitCredit).toBeUndefined();
   await expectUsualGitIdentity(opened);
+  expect(opened?.githubCommitCredit).toBeUndefined();
 });
 
 // GitHub keeps the account ID through a login rename; matching that ID alone would trust the old address.

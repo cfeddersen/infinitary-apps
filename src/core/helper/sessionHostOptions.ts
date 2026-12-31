@@ -12,7 +12,7 @@ import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
 import type { SelfSourceReader } from "../selfSource/resolve";
 import type { SessionBinding, SessionFactories, TaskShell } from "../session/session";
 import type { BoundTool, CrewmateTool } from "../session/tools";
-import type { CommitName } from "../workspace/commitName";
+import type { TaskCommitName } from "../workspace/commitName";
 import type { BesideImagesHere } from "./besideImages";
 import type { BesideVideosHere } from "./besideVideos";
 import type { BesideWebSearchOptions } from "./besideWebSearch";
@@ -135,11 +135,7 @@ export type SessionHostOptions = {
    * copy here as it opens (`workspace/commitName.ts`). Absent, as in tests
    * with no real git, the shell carries none.
    */
-  commitName?: (
-    cwd: string,
-    taskId: string,
-    credit: PlacedSpec["githubCommitCredit"],
-  ) => Promise<CommitName>;
+  commitName?: TaskCommitName;
   /**
    * This computer's task channel and its task browsers (docs/task-browser.md,
    * "On another computer"): a conversation whose task the home says has a

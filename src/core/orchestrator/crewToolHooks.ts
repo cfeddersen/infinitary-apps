@@ -60,7 +60,7 @@ import {
   type TaskQueryResult,
 } from "../tasks/taskQuery";
 import type { WebReadInput } from "../web/publicPage";
-import { withCommitName } from "../workspace/commitName";
+import { type TaskCommitName, withCommitName } from "../workspace/commitName";
 import { withCopyReadings } from "../workspace/copyReadings";
 import { cardMutationText } from "./cardMutationText";
 import { declareRunCheck } from "./checkRepair";
@@ -544,12 +544,9 @@ export class CrewToolHooks {
     taskId: string,
     spec: Pick<
       import("../session/session").SessionSpec,
-      "appCommands" | "appCommandTool" | "shell" | "cwd"
+      "appCommands" | "appCommandTool" | "shell" | "cwd" | "githubCommitCredit"
     >,
-    commitName?: (
-      cwd: string,
-      taskId: string,
-    ) => Promise<import("../workspace/commitName").CommitName>,
+    commitName?: TaskCommitName,
   ): Promise<import("../session/session").TaskShell | undefined> {
     let shell = spec.shell;
     const taskCommands = this.core.options.taskCommands;
@@ -564,7 +561,9 @@ export class CrewToolHooks {
     // Its git reaches a code host only through the app's endpoint, with this
     // task's own key (docs/forge.md, "Crew git through the app").
     shell = withTaskGitKey(shell, taskId);
-    return commitName ? withCommitName(shell, await commitName(spec.cwd, taskId)) : shell;
+    return commitName
+      ? withCommitName(shell, await commitName(spec.cwd, taskId, spec.githubCommitCredit))
+      : shell;
   }
 
   /** Read-only task state shown by a bare bridged app-tool command (INF-9584 part 1). */

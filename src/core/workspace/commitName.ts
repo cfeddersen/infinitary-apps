@@ -1,11 +1,17 @@
 import { forgeOf } from "@shared/forge";
 import { isForgeHostName } from "@shared/forges";
+import type { TaskGitHubCommitCredit } from "@shared/taskCommitCredit";
 import type { TaskShell } from "../session/session";
 import { APP_GIT_EMAIL, APP_GIT_NAME, configMatching, effectiveConfigValues, git } from "./git";
 import { branchOfTaskFrom, TASK_MARKS } from "./taskBranches";
 import { taskCloneAt } from "./taskCloneFile";
 
 export type CommitName = { name: string; email: string };
+export type TaskCommitName = (
+  cwd: string,
+  taskId: string,
+  credit: TaskGitHubCommitCredit | undefined,
+) => Promise<CommitName>;
 
 /**
  * The name a crew commit carries when nothing else names anyone: the app's
