@@ -1,12 +1,43 @@
 import { COMMITS_UNDER_READ, type WorkOrderResponse } from "@shared/work";
 import type { OwnEarlierAt } from "@shared/workCopies";
 import type { CrewMachines } from "../placed/crewMachines";
+import { measuredChangeLines } from "../storage/offeredChangeLines";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { ApprovedVersion } from "../workspace/stackedBase";
 import type { ChangeLineCount, WorkspaceService } from "../workspace/workspaceService";
 
 type Reading = WorkOrderResponse<"inf:working-copy:revision">;
+
+export function pairedChangeRevision(
+  machines: Pick<CrewMachines, "revision"> | undefined,
+  record: TaskRecord,
+  read: {
+    machine: string;
+    offered?: string;
+    startedOn?: string;
+    batchBases: readonly string[];
+    ownEarlier: readonly OwnEarlierAt[];
+    targetBranch?: string;
+  },
+): Promise<Reading> | undefined {
+  const { machine, offered, startedOn, batchBases, ownEarlier, targetBranch } = read;
+  const request = [machine, record.id, offered, startedOn] as const;
+  if (targetBranch)
+    return machines?.revision(
+      ...request,
+      batchBases.length ? batchBases : undefined,
+      measuredChangeLines(record.delivery) ? undefined : true,
+      undefined,
+      undefined,
+      ownEarlier.length ? ownEarlier : undefined,
+      targetBranch,
+    );
+  if (ownEarlier.length)
+    return machines?.revision(...request, batchBases, undefined, undefined, undefined, ownEarlier);
+  if (batchBases.length) return machines?.revision(...request, batchBases);
+  return machines?.revision(...request);
+}
 
 /**
  * The lines a task's change adds and deletes at `head`, as the merge

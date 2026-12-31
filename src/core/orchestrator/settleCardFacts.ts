@@ -103,7 +103,7 @@ import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { draftApprovalWords, draftOnlyWords } from "./draftApprovalWords";
 import { currentHandoff } from "./draftHandoff";
-import { ownChangeLines } from "./ownChangeLines";
+import { ownChangeLines, pairedChangeRevision } from "./ownChangeLines";
 import { offeredDraftReview, offeredPullReview, owedProjectReview } from "./pullReviews";
 import { reviewCoversHead, reviewPassesUnpushed, reviewSameFilesAt } from "./reviewCarry";
 import { reviewSlot, type TheirChange, type TheirStory, theirChangeOf } from "./theirChange";
@@ -1287,33 +1287,15 @@ export class SettleFacts {
         ? changeCountFrom(batch, record.id, offered)
         : { bases: [], ownEarlier: [] };
       const startedOn = this.options.tasks.graph.startedOn(record)?.head;
-      const machines = this.options.machines;
-      const ask = (machine: string) => {
-        const request = [machine, record.id, offered, startedOn] as const;
-        if (targetBranch)
-          return machines?.revision(
-            ...request,
-            batchBases.length ? batchBases : undefined,
-            measuredChangeLines(record.delivery) ? undefined : true,
-            undefined,
-            undefined,
-            ownEarlier.length ? ownEarlier : undefined,
-            targetBranch,
-          );
-        if (ownEarlier.length)
-          return machines?.revision(
-            ...request,
-            batchBases,
-            undefined,
-            undefined,
-            undefined,
-            ownEarlier,
-          );
-        if (batchBases.length) return machines?.revision(...request, batchBases);
-        return machines?.revision(...request);
-      };
       const there = deviceId
-        ? await ask(deviceId)?.then((reading) => ({ machine: deviceId, reading }))
+        ? await pairedChangeRevision(this.options.machines, record, {
+            machine: deviceId,
+            offered,
+            startedOn,
+            batchBases,
+            ownEarlier,
+            targetBranch,
+          })?.then((reading) => ({ machine: deviceId, reading }))
         : undefined;
       const head = deviceId
         ? there?.reading.headSha
